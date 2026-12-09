@@ -7,5 +7,9 @@ final class GetTasks {
 
   final TasksRepository _repository;
 
-  Future<Result<List<Task>>> call() => _repository.getTasks();
+  Future<Result<List<Task>>> call(String userId) =>
+      _repository.getTasks(userId);
+
+  Stream<Result<List<Task>>> watch(String userId) =>
+      _repository.watchTasks(userId);
 }

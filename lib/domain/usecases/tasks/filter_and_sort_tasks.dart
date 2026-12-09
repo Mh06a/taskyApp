@@ -10,6 +10,8 @@ final class FilterAndSortTasks {
     final search = query.searchText.trim().toLowerCase();
 
     final result = tasks.where((task) {
+      if (task.isDeleted) return false;
+
       final statusMatches = switch (query.status) {
         TaskStatusFilter.all => true,
         TaskStatusFilter.todo => !task.isDone,
@@ -17,7 +19,7 @@ final class FilterAndSortTasks {
       };
       if (!statusMatches) return false;
 
-      if (query.onlyHighPriority && !task.isHighPriority) return false;
+      if (query.onlyImportant && !task.isImportant) return false;
 
       if (search.isEmpty) return true;
       return task.title.toLowerCase().contains(search) ||
@@ -32,18 +34,15 @@ final class FilterAndSortTasks {
     return switch (sort) {
       TaskSort.newest => _byNewest,
       TaskSort.dueDate => _byDueDate,
-      TaskSort.priority => _byPriority,
+      TaskSort.priority => _byImportant,
     };
   }
 
-  // Newest first. The id is the final tie-breaker so the order is always the
-  // same, because Dart's List.sort is not guaranteed to be stable.
   int _byNewest(Task a, Task b) {
     final byDate = b.createdAt.compareTo(a.createdAt);
     return byDate != 0 ? byDate : a.id.compareTo(b.id);
   }
 
-  // Earliest due day first; tasks without a due date go last.
   int _byDueDate(Task a, Task b) {
     final dueA = a.dueDate;
     final dueB = b.dueDate;
@@ -64,10 +63,9 @@ final class FilterAndSortTasks {
     return _byNewest(a, b);
   }
 
-  // High priority first, then newest.
-  int _byPriority(Task a, Task b) {
-    if (a.isHighPriority != b.isHighPriority) {
-      return a.isHighPriority ? -1 : 1;
+  int _byImportant(Task a, Task b) {
+    if (a.isImportant != b.isImportant) {
+      return a.isImportant ? -1 : 1;
     }
     return _byNewest(a, b);
   }

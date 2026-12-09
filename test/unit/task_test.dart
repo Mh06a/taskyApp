@@ -11,6 +11,7 @@ void main() {
         id: '1',
         title: 'Title',
         createdAt: now,
+        updatedAt: now,
         dueDate: due,
         hasDueTime: true,
         completedAt: now,
@@ -23,11 +24,14 @@ void main() {
       expect(updated.completedAt, now);
     });
 
-    test('allows setting dueDate, hasDueTime, and completedAt to null explicitly', () {
+    test(
+        'allows setting dueDate, hasDueTime, and completedAt to null explicitly',
+        () {
       final task = Task(
         id: '1',
         title: 'Title',
         createdAt: now,
+        updatedAt: now,
         dueDate: due,
         hasDueTime: true,
         completedAt: now,
