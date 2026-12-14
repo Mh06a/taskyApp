@@ -15,10 +15,7 @@ import 'package:tasky/presentation/controllers/settings_controller.dart';
 import 'package:tasky/presentation/controllers/tasks_controller.dart';
 
 class TaskyApp extends StatelessWidget {
-  const TaskyApp({
-    super.key,
-    required this.dependencies,
-  });
+  const TaskyApp({super.key, required this.dependencies});
 
   final AppDependencies dependencies;
 
@@ -77,10 +74,7 @@ class _TaskyMaterialApp extends StatelessWidget {
           themeMode: settings.materialThemeMode,
 
           locale: settings.locale,
-          supportedLocales: const [
-            Locale('en'),
-            Locale('ar'),
-          ],
+          supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,

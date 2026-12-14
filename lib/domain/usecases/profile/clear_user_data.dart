@@ -7,5 +7,6 @@ final class ClearUserData {
 
   final UserDataRepository _repository;
 
-  Future<Result<void>> call(String userId) => _repository.clearAllUserData(userId);
+  Future<Result<void>> call(String userId) =>
+      _repository.clearAllUserData(userId);
 }

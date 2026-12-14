@@ -14,24 +14,12 @@ class MainScreen extends StatelessWidget {
   const MainScreen({super.key});
 
   static const _navigationItems = [
-    NavigationItem(
-      label: 'Home',
-      iconPath: AppAssets.homeIcon,
-    ),
-    NavigationItem(
-      label: 'Tasks',
-      iconPath: AppAssets.tasksIcon,
-    ),
-    NavigationItem(
-      label: 'Profile',
-      iconPath: AppAssets.profileIcon,
-    ),
+    NavigationItem(label: 'Home', iconPath: AppAssets.homeIcon),
+    NavigationItem(label: 'Tasks', iconPath: AppAssets.tasksIcon),
+    NavigationItem(label: 'Profile', iconPath: AppAssets.profileIcon),
   ];
 
-  BottomNavigationBarItem _buildItem(
-      String label,
-      String iconPath,
-      ) {
+  BottomNavigationBarItem _buildItem(String label, String iconPath) {
     return BottomNavigationBarItem(
       label: label,
       icon: Builder(
@@ -64,21 +52,18 @@ class MainScreen extends StatelessWidget {
           const ProfileScreen(),
         ],
       ),
-      floatingActionButton: currentIndex == 2 ? null : FloatingActionButton(
-        onPressed: () => AppNavigator.openTaskForm(context),
-        tooltip: 'Add task',
-        child: const Icon(Icons.add_rounded),
-      ),
+      floatingActionButton: currentIndex == 2
+          ? null
+          : FloatingActionButton(
+              onPressed: () => AppNavigator.openTaskForm(context),
+              tooltip: 'Add task',
+              child: const Icon(Icons.add_rounded),
+            ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex,
         onTap: controller.setIndex,
         items: _navigationItems
-            .map(
-              (item) => _buildItem(
-            item.label,
-            item.iconPath,
-          ),
-        )
+            .map((item) => _buildItem(item.label, item.iconPath))
             .toList(),
       ),
     );

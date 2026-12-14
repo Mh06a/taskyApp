@@ -49,29 +49,45 @@ class FakeAvatarRepository implements AvatarRepository {
 
 void main() {
   group('SaveProfile usecase', () {
-    test('saves profile successfully and cleans old avatar if changed', () async {
-      final repo = FakeProfileRepository();
-      repo.profile = const UserProfile(userId: 'u1', name: 'Old Name', avatarPath: 'old.jpg');
+    test(
+      'saves profile successfully and cleans old avatar if changed',
+      () async {
+        final repo = FakeProfileRepository();
+        repo.profile = const UserProfile(
+          userId: 'u1',
+          name: 'Old Name',
+          avatarPath: 'old.jpg',
+        );
 
-      final deleteAvatar = DeleteAvatarUseCase(FakeAvatarRepository());
-      final saveProfile = SaveProfile(repo, deleteAvatar);
-      final result = await saveProfile(const UserProfile(userId: 'u1', name: 'New Name', avatarPath: 'new.jpg'));
+        final deleteAvatar = DeleteAvatarUseCase(FakeAvatarRepository());
+        final saveProfile = SaveProfile(repo, deleteAvatar);
+        final result = await saveProfile(
+          const UserProfile(
+            userId: 'u1',
+            name: 'New Name',
+            avatarPath: 'new.jpg',
+          ),
+        );
 
-      expect(result.isOk, true);
-      expect(result.valueOrNull?.name, 'New Name');
-      expect(repo.profile?.avatarPath, 'new.jpg');
-    });
+        expect(result.isOk, true);
+        expect(result.valueOrNull?.name, 'New Name');
+        expect(repo.profile?.avatarPath, 'new.jpg');
+      },
+    );
   });
 
   group('ClearUserData usecase', () {
-    test('success clears user data successfully through UserDataRepository', () async {
-      final userDataRepo = FakeUserDataRepository();
-      final clearUserData = ClearUserData(userDataRepo);
+    test(
+      'success clears user data successfully through UserDataRepository',
+      () async {
+        final userDataRepo = FakeUserDataRepository();
+        final clearUserData = ClearUserData(userDataRepo);
 
-      final result = await clearUserData('u1');
-      expect(result.isOk, true);
-      expect(userDataRepo.isCleared, true);
-    });
+        final result = await clearUserData('u1');
+        expect(result.isOk, true);
+        expect(userDataRepo.isCleared, true);
+      },
+    );
 
     test('failure returns failure when repository fails', () async {
       final userDataRepo = FakeUserDataRepository()..shouldFail = true;

@@ -46,7 +46,8 @@ class FakeSettingsRepo implements SettingsRepository {
   Future<Result<AppSettings>> getSettings() async => const Ok(AppSettings());
 
   @override
-  Future<Result<bool>> saveSettings(AppSettings settings) async => const Ok(true);
+  Future<Result<bool>> saveSettings(AppSettings settings) async =>
+      const Ok(true);
 }
 
 class FakeProfileRepo implements ProfileRepository {
@@ -87,22 +88,25 @@ class FakeIdGenerator implements IdGenerator {
 
 class FakeSettingsController extends SettingsController {
   FakeSettingsController()
-      : super(
-          getSettings: GetSettings(FakeSettingsRepo()),
-          saveSettings: SaveSettings(FakeSettingsRepo()),
-        );
+    : super(
+        getSettings: GetSettings(FakeSettingsRepo()),
+        saveSettings: SaveSettings(FakeSettingsRepo()),
+      );
 }
 
 class FakeProfileController extends ProfileController {
   FakeProfileController({this.userProfile})
-      : super(
-          getProfile: GetProfile(FakeProfileRepo()),
-          saveProfile: SaveProfile(FakeProfileRepo(), DeleteAvatarUseCase(FakeAvatarRepo())),
-          clearUserData: ClearUserData(
-            tasksRepository: FakeTasksRepo(),
-            profileRepository: FakeProfileRepo(),
-          ),
-        );
+    : super(
+        getProfile: GetProfile(FakeProfileRepo()),
+        saveProfile: SaveProfile(
+          FakeProfileRepo(),
+          DeleteAvatarUseCase(FakeAvatarRepo()),
+        ),
+        clearUserData: ClearUserData(
+          tasksRepository: FakeTasksRepo(),
+          profileRepository: FakeProfileRepo(),
+        ),
+      );
 
   final UserProfile? userProfile;
 
@@ -115,17 +119,24 @@ class FakeProfileController extends ProfileController {
 
 class FakeTasksController extends TasksController {
   FakeTasksController()
-      : super(
-          getTasks: GetTasks(FakeTasksRepo()),
-          addTask: AddTask(repository: FakeTasksRepo(), idGenerator: FakeIdGenerator(), clock: DateTime.now),
-          updateTask: UpdateTask(FakeTasksRepo()),
-          deleteTask: DeleteTask(FakeTasksRepo()),
-          toggleTaskDone: ToggleTaskDone(repository: FakeTasksRepo(), clock: DateTime.now),
-          filterAndSortTasks: const FilterAndSortTasks(),
-          getTaskStats: const GetTaskStats(),
-          restoreTask: RestoreTask(FakeTasksRepo()),
+    : super(
+        getTasks: GetTasks(FakeTasksRepo()),
+        addTask: AddTask(
+          repository: FakeTasksRepo(),
+          idGenerator: FakeIdGenerator(),
           clock: DateTime.now,
-        );
+        ),
+        updateTask: UpdateTask(FakeTasksRepo()),
+        deleteTask: DeleteTask(FakeTasksRepo()),
+        toggleTaskDone: ToggleTaskDone(
+          repository: FakeTasksRepo(),
+          clock: DateTime.now,
+        ),
+        filterAndSortTasks: const FilterAndSortTasks(),
+        getTaskStats: const GetTaskStats(),
+        restoreTask: RestoreTask(FakeTasksRepo()),
+        clock: DateTime.now,
+      );
 
   @override
   Future<void> loadTasks() async {}
@@ -146,37 +157,45 @@ void main() {
       expect(dest, SplashDestination.onboarding);
     });
 
-    test('treats onboarding flag unreadable (Err) as not completed (onboarding)', () async {
-      final repo = FakeOnboardingRepo()..result = Err(StorageFailure());
-      final splash = SplashController(
-        settingsController: FakeSettingsController(),
-        profileController: FakeProfileController(),
-        tasksController: FakeTasksController(),
-        getOnboardingStatus: GetOnboardingStatus(repo),
-      );
+    test(
+      'treats onboarding flag unreadable (Err) as not completed (onboarding)',
+      () async {
+        final repo = FakeOnboardingRepo()..result = Err(StorageFailure());
+        final splash = SplashController(
+          settingsController: FakeSettingsController(),
+          profileController: FakeProfileController(),
+          tasksController: FakeTasksController(),
+          getOnboardingStatus: GetOnboardingStatus(repo),
+        );
 
-      final dest = await splash.resolveDestination();
-      expect(dest, SplashDestination.onboarding);
-    });
+        final dest = await splash.resolveDestination();
+        expect(dest, SplashDestination.onboarding);
+      },
+    );
 
-    test('returns welcome when onboarding completed but profile is null', () async {
-      final repo = FakeOnboardingRepo()..result = const Ok(true);
-      final splash = SplashController(
-        settingsController: FakeSettingsController(),
-        profileController: FakeProfileController(userProfile: null),
-        tasksController: FakeTasksController(),
-        getOnboardingStatus: GetOnboardingStatus(repo),
-      );
+    test(
+      'returns welcome when onboarding completed but profile is null',
+      () async {
+        final repo = FakeOnboardingRepo()..result = const Ok(true);
+        final splash = SplashController(
+          settingsController: FakeSettingsController(),
+          profileController: FakeProfileController(userProfile: null),
+          tasksController: FakeTasksController(),
+          getOnboardingStatus: GetOnboardingStatus(repo),
+        );
 
-      final dest = await splash.resolveDestination();
-      expect(dest, SplashDestination.welcome);
-    });
+        final dest = await splash.resolveDestination();
+        expect(dest, SplashDestination.welcome);
+      },
+    );
 
     test('returns main when onboarding completed and profile exists', () async {
       final repo = FakeOnboardingRepo()..result = const Ok(true);
       final splash = SplashController(
         settingsController: FakeSettingsController(),
-        profileController: FakeProfileController(userProfile: const UserProfile(name: 'Test')),
+        profileController: FakeProfileController(
+          userProfile: const UserProfile(name: 'Test'),
+        ),
         tasksController: FakeTasksController(),
         getOnboardingStatus: GetOnboardingStatus(repo),
       );

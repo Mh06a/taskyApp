@@ -18,9 +18,9 @@ class WelcomeScreen extends StatelessWidget {
 
     if (!success) {
       if (controller.errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(controller.errorMessage!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(controller.errorMessage!)));
       }
       return;
     }
@@ -60,9 +60,7 @@ class WelcomeScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: EdgeInsets.all(AppSizes.s16),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.secondary.withValues(
-                    alpha: 0.16,
-                  ),
+                  color: theme.colorScheme.secondary.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(AppSizes.r16),
                 ),
                 child: Column(
@@ -70,9 +68,7 @@ class WelcomeScreen extends StatelessWidget {
                   children: [
                     const Text(
                       'Small steps. Real progress.',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     SizedBox(height: AppSizes.s8),
                     const Text('✓ Review notes'),
@@ -101,8 +97,9 @@ class WelcomeScreen extends StatelessWidget {
               const Spacer(),
               AppButton(
                 text: 'Let’s begin',
-                onPressed:
-                profileController.isSaving ? null : () => _continue(context),
+                onPressed: profileController.isSaving
+                    ? null
+                    : () => _continue(context),
                 isLoading: profileController.isSaving,
               ),
             ],

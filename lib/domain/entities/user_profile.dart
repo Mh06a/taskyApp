@@ -6,6 +6,7 @@ class UserProfile extends Equatable {
     required this.name,
     this.quote = '',
     this.avatarPath,
+    this.avatarStoragePath,
     this.email,
     this.isGuest = true,
     this.updatedAt,
@@ -15,6 +16,7 @@ class UserProfile extends Equatable {
   final String name;
   final String quote;
   final String? avatarPath;
+  final String? avatarStoragePath;
   final String? email;
   final bool isGuest;
   final DateTime? updatedAt;
@@ -26,6 +28,7 @@ class UserProfile extends Equatable {
     String? name,
     String? quote,
     Object? avatarPath = _unset,
+    Object? avatarStoragePath = _unset,
     Object? email = _unset,
     bool? isGuest,
     Object? updatedAt = _unset,
@@ -37,6 +40,9 @@ class UserProfile extends Equatable {
       avatarPath: identical(avatarPath, _unset)
           ? this.avatarPath
           : avatarPath as String?,
+      avatarStoragePath: identical(avatarStoragePath, _unset)
+          ? this.avatarStoragePath
+          : avatarStoragePath as String?,
       email: identical(email, _unset) ? this.email : email as String?,
       isGuest: isGuest ?? this.isGuest,
       updatedAt: identical(updatedAt, _unset)
@@ -47,14 +53,15 @@ class UserProfile extends Equatable {
 
   @override
   List<Object?> get props => [
-        userId,
-        name,
-        quote,
-        avatarPath,
-        email,
-        isGuest,
-        updatedAt,
-      ];
+    userId,
+    name,
+    quote,
+    avatarPath,
+    avatarStoragePath,
+    email,
+    isGuest,
+    updatedAt,
+  ];
 
   @override
   String toString() => 'UserProfile($userId, name: $name, guest: $isGuest)';

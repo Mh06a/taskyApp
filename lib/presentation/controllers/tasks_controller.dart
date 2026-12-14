@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:tasky/core/enums/async_status.dart';
 import 'package:tasky/core/enums/priority.dart';
@@ -31,15 +30,15 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
     required GetTaskStats getTaskStats,
     required RestoreTask restoreTask,
     Clock clock = DateTime.now,
-  })  : _getTasks = getTasks,
-        _addTask = addTask,
-        _updateTask = updateTask,
-        _deleteTask = deleteTask,
-        _toggleTaskDone = toggleTaskDone,
-        _filterAndSortTasks = filterAndSortTasks,
-        _getTaskStats = getTaskStats,
-        _restoreTask = restoreTask,
-        _clock = clock;
+  }) : _getTasks = getTasks,
+       _addTask = addTask,
+       _updateTask = updateTask,
+       _deleteTask = deleteTask,
+       _toggleTaskDone = toggleTaskDone,
+       _filterAndSortTasks = filterAndSortTasks,
+       _getTaskStats = getTaskStats,
+       _restoreTask = restoreTask,
+       _clock = clock;
 
   final GetTasks _getTasks;
   final AddTask _addTask;
@@ -79,7 +78,6 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
     const TaskQuery(sort: TaskSort.newest),
   );
   List<Task> get todayTasks => todayTasksFor(_clock());
-
 
   List<Task> todayTasksFor(DateTime now) {
     final highPriorityIds = highPriorityTasks.map((task) => task.id).toSet();
@@ -229,9 +227,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
         failureMessage: 'Could not update task status. Please try again.',
       );
 
-      return success
-          ? TaskActionResult.success
-          : TaskActionResult.failed;
+      return success ? TaskActionResult.success : TaskActionResult.failed;
     } finally {
       _busyTaskIds.remove(task.id);
       notifyListeners();
@@ -262,9 +258,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
 
   // Restore
   Future<bool> restoreTask(Task task) async {
-    final alreadyExists = _tasks.any(
-          (item) => item.id == task.id,
-    );
+    final alreadyExists = _tasks.any((item) => item.id == task.id);
 
     if (alreadyExists) return false;
 
@@ -276,9 +270,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
       return await _perform(
         action: () => _restoreTask(task),
         onSuccess: (_) {
-          final exists = _tasks.any(
-                (item) => item.id == task.id,
-          );
+          final exists = _tasks.any((item) => item.id == task.id);
 
           if (exists) return;
 
@@ -338,16 +330,12 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
     _loadRequestId++;
 
     if (_loadStatus == AsyncStatus.loading) {
-      _loadStatus = _tasks.isEmpty
-          ? AsyncStatus.initial
-          : AsyncStatus.success;
+      _loadStatus = _tasks.isEmpty ? AsyncStatus.initial : AsyncStatus.success;
     }
   }
 
   void _replaceTask(Task updated) {
-    final index = _tasks.indexWhere(
-          (item) => item.id == updated.id,
-    );
+    final index = _tasks.indexWhere((item) => item.id == updated.id);
 
     if (index < 0) return;
 
@@ -376,7 +364,6 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
       notifyListeners();
     }
   }
-
 
   Future<bool> _perform<T>({
     required Future<Result<T>> Function() action,

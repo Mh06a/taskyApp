@@ -76,7 +76,11 @@ void main() {
       repo = FakeTasksRepository();
       controller = TasksController(
         getTasks: GetTasks(repo),
-        addTask: AddTask(repository: repo, idGenerator: FakeIdGenerator(), clock: () => now),
+        addTask: AddTask(
+          repository: repo,
+          idGenerator: FakeIdGenerator(),
+          clock: () => now,
+        ),
         updateTask: UpdateTask(repo),
         deleteTask: DeleteTask(repo),
         toggleTaskDone: ToggleTaskDone(repository: repo, clock: () => now),
@@ -124,35 +128,43 @@ void main() {
       expect(controller.tasks.length, 1);
     });
 
-    test('clearLocalTasks ignores a loadTasks result that arrives afterwards', () async {
-      final completer = Completer<Result<List<Task>>>();
-      repo.customGetTasks = () => completer.future;
+    test(
+      'clearLocalTasks ignores a loadTasks result that arrives afterwards',
+      () async {
+        final completer = Completer<Result<List<Task>>>();
+        repo.customGetTasks = () => completer.future;
 
-      final loadFuture = controller.loadTasks();
+        final loadFuture = controller.loadTasks();
 
-      repo.tasks = [Task(id: 'existing', title: 'Existing', createdAt: now)];
-      controller.clearLocalTasks();
-      expect(controller.tasks.isEmpty, true);
+        repo.tasks = [Task(id: 'existing', title: 'Existing', createdAt: now)];
+        controller.clearLocalTasks();
+        expect(controller.tasks.isEmpty, true);
 
-      completer.complete(Ok([Task(id: 'stale', title: 'Stale', createdAt: now)]));
-      await loadFuture;
+        completer.complete(
+          Ok([Task(id: 'stale', title: 'Stale', createdAt: now)]),
+        );
+        await loadFuture;
 
-      expect(controller.tasks.isEmpty, true);
-    });
+        expect(controller.tasks.isEmpty, true);
+      },
+    );
 
-    test('hasPendingOperations is true while an add is awaiting and false after', () async {
-      final completer = Completer<Result<void>>();
-      repo.customAddTask = (_) => completer.future;
+    test(
+      'hasPendingOperations is true while an add is awaiting and false after',
+      () async {
+        final completer = Completer<Result<void>>();
+        repo.customAddTask = (_) => completer.future;
 
-      expect(controller.hasPendingOperations, false);
+        expect(controller.hasPendingOperations, false);
 
-      final addFuture = controller.addNewTask(title: 'New Task');
-      expect(controller.hasPendingOperations, true);
+        final addFuture = controller.addNewTask(title: 'New Task');
+        expect(controller.hasPendingOperations, true);
 
-      completer.complete(const Ok(null));
-      await addFuture;
+        completer.complete(const Ok(null));
+        await addFuture;
 
-      expect(controller.hasPendingOperations, false);
-    });
+        expect(controller.hasPendingOperations, false);
+      },
+    );
   });
 }

@@ -1,6 +1,7 @@
-import 'package:tasky/core/utils/result.dart';
-import 'package:tasky/domain/entities/user.dart';
 import 'package:tasky/core/enums/guest_data_merge_strategy.dart';
+import 'package:tasky/core/utils/result.dart';
+import 'package:tasky/domain/entities/auth_result.dart';
+import 'package:tasky/domain/entities/user.dart';
 
 abstract interface class AuthRepository {
   /// Returns the current active user, or null if unauthenticated.
@@ -10,19 +11,19 @@ abstract interface class AuthRepository {
 
   Future<Result<User>> signInAsGuest();
 
-  Future<Result<User>> signInWithEmail({
+  Future<Result<AuthResult>> signInWithEmail({
     required String email,
     required String password,
     required GuestDataMergeStrategy guestDataStrategy,
   });
 
-  Future<Result<User>> signUpWithEmail({
+  Future<Result<AuthResult>> signUpWithEmail({
     required String email,
     required String password,
     required GuestDataMergeStrategy guestDataStrategy,
   });
 
-  Future<Result<User>> convertGuestToAccount({
+  Future<Result<AuthResult>> convertGuestToAccount({
     required String email,
     required String password,
   });

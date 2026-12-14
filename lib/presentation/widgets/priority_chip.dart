@@ -6,11 +6,7 @@ import 'package:tasky/core/theme/tasky_theme_extension.dart';
 import 'package:tasky/presentation/widgets/app_svg_icon.dart';
 
 class PriorityChip extends StatelessWidget {
-  const PriorityChip({
-    super.key,
-    required this.priority,
-    this.showIcon = true,
-  });
+  const PriorityChip({super.key, required this.priority, this.showIcon = true});
 
   final Priority priority;
   final bool showIcon;
@@ -54,9 +50,7 @@ class PriorityChip extends StatelessWidget {
           ],
           Text(
             label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: foregroundColor,
-            ),
+            style: theme.textTheme.labelSmall?.copyWith(color: foregroundColor),
           ),
         ],
       ),

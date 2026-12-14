@@ -8,17 +8,20 @@ class RecurrenceRule extends Equatable {
     List<int>? daysOfWeek,
     this.endDate,
     this.occurrenceCount,
-  })  : daysOfWeek = daysOfWeek != null ? List.unmodifiable(daysOfWeek) : null,
-        assert(interval > 0, 'Interval must be positive'),
-        assert(
-          occurrenceCount == null || occurrenceCount > 0,
-          'Occurrence count must be positive',
-        ),
-        assert(
-          daysOfWeek == null ||
-              daysOfWeek.every((day) => day >= 1 && day <= 7),
-          'Days of week must be between 1 (Monday) and 7 (Sunday)',
-        );
+  }) : daysOfWeek = daysOfWeek != null ? List.unmodifiable(daysOfWeek) : null {
+    if (interval <= 0) {
+      throw ArgumentError('Interval must be positive');
+    }
+    if (occurrenceCount != null && occurrenceCount! <= 0) {
+      throw ArgumentError('Occurrence count must be positive');
+    }
+    if (this.daysOfWeek != null &&
+        !this.daysOfWeek!.every((day) => day >= 1 && day <= 7)) {
+      throw ArgumentError(
+        'Days of week must be between 1 (Monday) and 7 (Sunday)',
+      );
+    }
+  }
 
   final RecurrenceFrequency frequency;
   final int interval;
@@ -41,9 +44,7 @@ class RecurrenceRule extends Equatable {
       daysOfWeek: identical(daysOfWeek, _unset)
           ? this.daysOfWeek
           : daysOfWeek as List<int>?,
-      endDate: identical(endDate, _unset)
-          ? this.endDate
-          : endDate as DateTime?,
+      endDate: identical(endDate, _unset) ? this.endDate : endDate as DateTime?,
       occurrenceCount: identical(occurrenceCount, _unset)
           ? this.occurrenceCount
           : occurrenceCount as int?,
@@ -52,12 +53,12 @@ class RecurrenceRule extends Equatable {
 
   @override
   List<Object?> get props => [
-        frequency,
-        interval,
-        daysOfWeek,
-        endDate,
-        occurrenceCount,
-      ];
+    frequency,
+    interval,
+    daysOfWeek,
+    endDate,
+    occurrenceCount,
+  ];
 
   @override
   String toString() =>

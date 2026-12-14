@@ -5,6 +5,7 @@ import 'package:tasky/domain/entities/recurrence_rule.dart';
 class Task extends Equatable {
   const Task({
     required this.id,
+    required this.userId,
     required this.title,
     required this.createdAt,
     required this.updatedAt,
@@ -12,41 +13,44 @@ class Task extends Equatable {
     this.isImportant = false,
     this.dueDate,
     this.hasDueTime = false,
-    this.reminderTime,
     this.completedAt,
     this.recurrenceRule,
-    this.userId,
     this.isDeleted = false,
     this.deletedAt,
-  }) : assert(dueDate != null || !hasDueTime, 'hasDueTime requires a dueDate');
+  }) : assert(dueDate != null || !hasDueTime, 'hasDueTime requires a dueDate'),
+       assert(userId.length > 0, 'userId cannot be empty');
 
   final String id;
+  final String userId;
   final String title;
   final String description;
   final bool isImportant;
   final DateTime? dueDate;
   final bool hasDueTime;
-  final DateTime? reminderTime;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? completedAt;
   final RecurrenceRule? recurrenceRule;
-  final String? userId;
   final bool isDeleted;
   final DateTime? deletedAt;
 
   bool get isDone => completedAt != null;
   bool get isRecurring => recurrenceRule != null;
-  bool get canHaveReminder => dueDate != null && hasDueTime;
+  bool get canHaveReminder =>
+      dueDate != null && hasDueTime && !isDone && !isDeleted;
 
+  /// The reminder time of a one-off task: its due date and time. A recurring
+  /// task reminds at its next open occurrence instead (see `RefreshTaskReminder`).
   DateTime? get scheduledReminderTime {
     if (!canHaveReminder) return null;
-    return reminderTime ?? dueDate;
+    return dueDate;
   }
 
+  /// Recurring tasks are never overdue themselves: each occurrence is judged
+  /// on its own (see `TaskInstance.isOverdue`).
   bool isOverdue(DateTime now) {
     final due = dueDate;
-    if (isDone || due == null) return false;
+    if (isRecurring || isDone || due == null) return false;
     if (hasDueTime) return due.isBefore(now);
     return due.dateOnly.isBefore(now.dateOnly);
   }
@@ -81,11 +85,10 @@ class Task extends Equatable {
     bool? isImportant,
     Object? dueDate = _unset,
     bool? hasDueTime,
-    Object? reminderTime = _unset,
     DateTime? updatedAt,
     Object? completedAt = _unset,
     Object? recurrenceRule = _unset,
-    Object? userId = _unset,
+    String? userId,
     bool? isDeleted,
     Object? deletedAt = _unset,
   }) {
@@ -95,16 +98,12 @@ class Task extends Equatable {
 
     return Task(
       id: id,
+      userId: userId ?? this.userId,
       title: title ?? this.title,
       description: description ?? this.description,
       isImportant: isImportant ?? this.isImportant,
       dueDate: newDueDate,
-      hasDueTime: newDueDate == null
-          ? false
-          : hasDueTime ?? this.hasDueTime,
-      reminderTime: identical(reminderTime, _unset)
-          ? this.reminderTime
-          : reminderTime as DateTime?,
+      hasDueTime: newDueDate == null ? false : hasDueTime ?? this.hasDueTime,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       completedAt: identical(completedAt, _unset)
@@ -113,8 +112,6 @@ class Task extends Equatable {
       recurrenceRule: identical(recurrenceRule, _unset)
           ? this.recurrenceRule
           : recurrenceRule as RecurrenceRule?,
-      userId:
-          identical(userId, _unset) ? this.userId : userId as String?,
       isDeleted: isDeleted ?? this.isDeleted,
       deletedAt: identical(deletedAt, _unset)
           ? this.deletedAt
@@ -124,22 +121,21 @@ class Task extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        description,
-        isImportant,
-        dueDate,
-        hasDueTime,
-        reminderTime,
-        createdAt,
-        updatedAt,
-        completedAt,
-        recurrenceRule,
-        userId,
-        isDeleted,
-        deletedAt,
-      ];
+    id,
+    userId,
+    title,
+    description,
+    isImportant,
+    dueDate,
+    hasDueTime,
+    createdAt,
+    updatedAt,
+    completedAt,
+    recurrenceRule,
+    isDeleted,
+    deletedAt,
+  ];
 
   @override
-  String toString() => 'Task($id, $title, done: $isDone, important: $isImportant)';
+  String toString() => 'Task($id, owner: $userId, $title, done: $isDone)';
 }

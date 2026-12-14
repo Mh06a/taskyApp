@@ -12,9 +12,9 @@ class TaskInfoChip extends StatelessWidget {
     this.backgroundColor,
     this.foregroundColor,
   }) : assert(
-  iconPath != null || icon != null,
-  'Either iconPath or icon must be provided.',
-  );
+         iconPath != null || icon != null,
+         'Either iconPath or icon must be provided.',
+       );
 
   final String label;
   final String? iconPath;
@@ -27,8 +27,7 @@ class TaskInfoChip extends StatelessWidget {
     final theme = Theme.of(context);
     final taskyColors = theme.extension<TaskyThemeExtension>()!;
 
-    final resolvedBackground =
-        backgroundColor ?? taskyColors.surfaceSecondary;
+    final resolvedBackground = backgroundColor ?? taskyColors.surfaceSecondary;
 
     final resolvedForeground =
         foregroundColor ?? theme.colorScheme.onSurfaceVariant;
@@ -52,11 +51,7 @@ class TaskInfoChip extends StatelessWidget {
               color: resolvedForeground,
             )
           else
-            Icon(
-              icon,
-              size: AppSizes.icon12,
-              color: resolvedForeground,
-            ),
+            Icon(icon, size: AppSizes.icon12, color: resolvedForeground),
           SizedBox(width: AppSizes.s4),
           Text(
             label,

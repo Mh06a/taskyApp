@@ -1,6 +1,1 @@
-enum AsyncStatus {
-  initial,
-  loading,
-  success,
-  failure,
-}
+enum AsyncStatus { initial, loading, success, failure }

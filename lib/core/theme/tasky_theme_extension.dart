@@ -50,10 +50,7 @@ class TaskyThemeExtension extends ThemeExtension<TaskyThemeExtension> {
   }
 
   @override
-  TaskyThemeExtension lerp(
-      covariant TaskyThemeExtension? other,
-      double t,
-      ) {
+  TaskyThemeExtension lerp(covariant TaskyThemeExtension? other, double t) {
     if (other == null) return this;
 
     return TaskyThemeExtension(
@@ -62,41 +59,17 @@ class TaskyThemeExtension extends ThemeExtension<TaskyThemeExtension> {
         other.surfaceSecondary,
         t,
       )!,
-      borderStrong: Color.lerp(
-        borderStrong,
-        other.borderStrong,
-        t,
-      )!,
-      placeholder: Color.lerp(
-        placeholder,
-        other.placeholder,
-        t,
-      )!,
-      primarySoft: Color.lerp(
-        primarySoft,
-        other.primarySoft,
-        t,
-      )!,
-      primarySoftText: Color.lerp(
-        primarySoftText,
-        other.primarySoftText,
-        t,
-      )!,
-      priorityHigh: Color.lerp(
-        priorityHigh,
-        other.priorityHigh,
-        t,
-      )!,
+      borderStrong: Color.lerp(borderStrong, other.borderStrong, t)!,
+      placeholder: Color.lerp(placeholder, other.placeholder, t)!,
+      primarySoft: Color.lerp(primarySoft, other.primarySoft, t)!,
+      primarySoftText: Color.lerp(primarySoftText, other.primarySoftText, t)!,
+      priorityHigh: Color.lerp(priorityHigh, other.priorityHigh, t)!,
       priorityHighText: Color.lerp(
         priorityHighText,
         other.priorityHighText,
         t,
       )!,
-      errorSoft: Color.lerp(
-        errorSoft,
-        other.errorSoft,
-        t,
-      )!,
+      errorSoft: Color.lerp(errorSoft, other.errorSoft, t)!,
       isDark: t < 0.5 ? isDark : other.isDark,
     );
   }

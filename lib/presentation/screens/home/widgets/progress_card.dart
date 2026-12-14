@@ -33,10 +33,14 @@ class ProgressCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(AppSizes.s16),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: AppColors.alphaSubtle),
+        color: theme.colorScheme.primary.withValues(
+          alpha: AppColors.alphaSubtle,
+        ),
         borderRadius: BorderRadius.circular(AppSizes.r20),
         border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: AppColors.alphaSubtle),
+          color: theme.colorScheme.primary.withValues(
+            alpha: AppColors.alphaSubtle,
+          ),
         ),
       ),
       child: Row(
@@ -87,8 +91,9 @@ class ProgressCard extends StatelessWidget {
                     value: percent.clamp(0.0, 1.0),
                     strokeWidth: AppSizes.s4,
                     strokeCap: StrokeCap.round,
-                    backgroundColor:
-                    theme.colorScheme.primary.withValues(alpha: AppColors.alphaLight),
+                    backgroundColor: theme.colorScheme.primary.withValues(
+                      alpha: AppColors.alphaLight,
+                    ),
                     color: theme.colorScheme.primary,
                   ),
                 ),

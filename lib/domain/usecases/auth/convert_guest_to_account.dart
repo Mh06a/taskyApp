@@ -1,5 +1,7 @@
+import 'package:tasky/core/errors/failure.dart';
 import 'package:tasky/core/utils/result.dart';
-import 'package:tasky/domain/entities/user.dart';
+import 'package:tasky/core/validators/validators.dart';
+import 'package:tasky/domain/entities/auth_result.dart';
 import 'package:tasky/domain/repositories/auth_repository.dart';
 
 final class ConvertGuestToAccount {
@@ -7,12 +9,20 @@ final class ConvertGuestToAccount {
 
   final AuthRepository _repository;
 
-  Future<Result<User>> call({
+  Future<Result<AuthResult>> call({
     required String email,
     required String password,
-  }) =>
-      _repository.convertGuestToAccount(
-        email: email,
-        password: password,
-      );
+  }) {
+    final cleanEmail = email.trim();
+    final error =
+        Validators.email(cleanEmail) ?? Validators.newPassword(password);
+    if (error != null) {
+      return Future.value(Err<AuthResult>(ValidationFailure(error)));
+    }
+
+    return _repository.convertGuestToAccount(
+      email: cleanEmail,
+      password: password,
+    );
+  }
 }

@@ -7,7 +7,7 @@ class AppSettings extends Equatable {
     this.themeMode = AppThemeMode.system,
     this.language = AppLanguage.system,
     this.notificationsEnabled = true,
-    this.autoSyncEnabled = true,
+    this.autoSyncEnabled = false,
   });
 
   final AppThemeMode themeMode;
@@ -24,17 +24,16 @@ class AppSettings extends Equatable {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
       language: language ?? this.language,
-      notificationsEnabled:
-          notificationsEnabled ?? this.notificationsEnabled,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       autoSyncEnabled: autoSyncEnabled ?? this.autoSyncEnabled,
     );
   }
 
   @override
   List<Object?> get props => [
-        themeMode,
-        language,
-        notificationsEnabled,
-        autoSyncEnabled,
-      ];
+    themeMode,
+    language,
+    notificationsEnabled,
+    autoSyncEnabled,
+  ];
 }

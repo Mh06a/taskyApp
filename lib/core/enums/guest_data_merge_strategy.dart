@@ -1,5 +1,1 @@
-enum GuestDataMergeStrategy {
-  merge,
-  keepSeparate,
-  discard,
-}
+enum GuestDataMergeStrategy { merge, keepSeparate, discard }

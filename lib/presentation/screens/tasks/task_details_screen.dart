@@ -13,10 +13,7 @@ import 'package:tasky/presentation/widgets/priority_chip.dart';
 import 'package:tasky/presentation/widgets/task_toggle_action.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
-  const TaskDetailsScreen({
-    super.key,
-    required this.taskId,
-  });
+  const TaskDetailsScreen({super.key, required this.taskId});
 
   final String taskId;
 
@@ -25,10 +22,10 @@ class TaskDetailsScreen extends StatelessWidget {
   }
 
   Future<void> _deleteTask(
-      BuildContext context,
-      TasksController controller,
-      Task task,
-      ) async {
+    BuildContext context,
+    TasksController controller,
+    Task task,
+  ) async {
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
@@ -39,9 +36,7 @@ class TaskDetailsScreen extends StatelessWidget {
     if (!success) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
-            controller.errorMessage ?? 'Could not delete task.',
-          ),
+          content: Text(controller.errorMessage ?? 'Could not delete task.'),
         ),
       );
       return;
@@ -59,9 +54,7 @@ class TaskDetailsScreen extends StatelessWidget {
 
             if (!restored) {
               messenger.showSnackBar(
-                const SnackBar(
-                  content: Text('Could not restore task.'),
-                ),
+                const SnackBar(content: Text('Could not restore task.')),
               );
             }
           },
@@ -78,9 +71,7 @@ class TaskDetailsScreen extends StatelessWidget {
 
         if (task == null) {
           return Scaffold(
-            appBar: AppBar(
-              title: const Text('Task details'),
-            ),
+            appBar: AppBar(title: const Text('Task details')),
             body: Center(
               child: Text(
                 controller.isLoading
@@ -97,10 +88,10 @@ class TaskDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildContent(
-      BuildContext context,
-      TasksController controller,
-      Task task,
-      ) {
+    BuildContext context,
+    TasksController controller,
+    Task task,
+  ) {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toString();
     final now = controller.currentTime;
@@ -108,11 +99,11 @@ class TaskDetailsScreen extends StatelessWidget {
     final dueDateText = task.dueDate == null
         ? 'Not set'
         : TaskDateFormatter.formatDueDateTime(
-      task.dueDate!,
-      hasDueTime: task.hasDueTime,
-      locale: locale,
-      now: now,
-    );
+            task.dueDate!,
+            hasDueTime: task.hasDueTime,
+            locale: locale,
+            now: now,
+          );
 
     final createdDateText = TaskDateFormatter.formatHeaderDate(
       task.createdAt,
@@ -133,9 +124,7 @@ class TaskDetailsScreen extends StatelessWidget {
                 : () => _deleteTask(context, controller, task),
             child: Text(
               'Delete',
-              style: TextStyle(
-                color: theme.colorScheme.error,
-              ),
+              style: TextStyle(color: theme.colorScheme.error),
             ),
           ),
         ],
@@ -160,9 +149,7 @@ class TaskDetailsScreen extends StatelessWidget {
               task.title,
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w700,
-                decoration: task.isDone
-                    ? TextDecoration.lineThrough
-                    : null,
+                decoration: task.isDone ? TextDecoration.lineThrough : null,
               ),
             ),
             SizedBox(height: AppSizes.s12),
@@ -206,9 +193,7 @@ class TaskDetailsScreen extends StatelessWidget {
               onPressed: controller.isTaskBusy(task.id)
                   ? null
                   : () => TaskToggleAction.run(context, task),
-              child: Text(
-                task.isDone ? 'Mark as to do' : 'Mark as done',
-              ),
+              child: Text(task.isDone ? 'Mark as to do' : 'Mark as done'),
             ),
           ],
         ),

@@ -4,16 +4,12 @@ import 'package:tasky/domain/entities/task.dart';
 
 abstract final class AppNavigator {
   static Future<void> openTaskDetails(BuildContext context, String taskId) {
-    return Navigator.of(context).pushNamed(
-      AppRoutes.taskDetails,
-      arguments: taskId,
-    );
+    return Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.taskDetails, arguments: taskId);
   }
 
   static Future<void> openTaskForm(BuildContext context, [Task? task]) {
-    return Navigator.of(context).pushNamed(
-      AppRoutes.taskForm,
-      arguments: task,
-    );
+    return Navigator.of(context).pushNamed(AppRoutes.taskForm, arguments: task);
   }
 }

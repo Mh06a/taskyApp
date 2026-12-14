@@ -22,7 +22,9 @@ class ProfileSummaryCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(AppSizes.s16),
       decoration: BoxDecoration(
-        color: theme.colorScheme.secondary.withValues(alpha: AppColors.alphaStrong),
+        color: theme.colorScheme.secondary.withValues(
+          alpha: AppColors.alphaStrong,
+        ),
         borderRadius: BorderRadius.circular(AppSizes.r20),
       ),
       child: Row(

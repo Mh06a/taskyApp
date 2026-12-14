@@ -57,9 +57,7 @@ class TasksScreen extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: AppSizes.s20),
-                      TaskSearchField(
-                        onChanged: controller.search,
-                      ),
+                      TaskSearchField(onChanged: controller.search),
                       SizedBox(height: AppSizes.s12),
                       TaskStatusTabs(
                         selected: controller.query.status,
@@ -103,13 +101,7 @@ class TasksScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                Expanded(
-                  child: _buildTaskContent(
-                    context,
-                    controller,
-                    tasks,
-                  ),
-                ),
+                Expanded(child: _buildTaskContent(context, controller, tasks)),
               ],
             ),
           ),
@@ -119,15 +111,13 @@ class TasksScreen extends StatelessWidget {
   }
 
   Widget _buildTaskContent(
-      BuildContext context,
-      TasksController controller,
-      List<Task> tasks,
-      ) {
+    BuildContext context,
+    TasksController controller,
+    List<Task> tasks,
+  ) {
     if (controller.loadStatus == AsyncStatus.loading &&
         controller.tasks.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (controller.loadStatus == AsyncStatus.failure &&

@@ -3,10 +3,7 @@ import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/presentation/screens/onboarding/models/onboarding_item.dart';
 
 class OnboardingContent extends StatelessWidget {
-  const OnboardingContent({
-    super.key,
-    required this.item,
-  });
+  const OnboardingContent({super.key, required this.item});
 
   final OnboardingItem item;
 
@@ -20,9 +17,7 @@ class OnboardingContent extends StatelessWidget {
         Expanded(
           flex: 6,
           child: Padding(
-            padding:  EdgeInsets.symmetric(
-              horizontal: AppSizes.s16,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: AppSizes.s16),
             child: Image.asset(
               item.imagePath,
               fit: BoxFit.contain,
@@ -31,14 +26,12 @@ class OnboardingContent extends StatelessWidget {
           ),
         ),
 
-         SizedBox(height: AppSizes.s32),
+        SizedBox(height: AppSizes.s32),
 
         Expanded(
           flex: 3,
           child: Padding(
-            padding:  EdgeInsets.symmetric(
-              horizontal: AppSizes.s8,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: AppSizes.s8),
             child: Column(
               children: [
                 Text(
@@ -47,7 +40,7 @@ class OnboardingContent extends StatelessWidget {
                   style: theme.textTheme.headlineMedium,
                 ),
 
-                 SizedBox(height: AppSizes.s16),
+                SizedBox(height: AppSizes.s16),
 
                 Text(
                   item.description,

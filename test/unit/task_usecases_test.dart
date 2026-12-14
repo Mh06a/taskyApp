@@ -8,7 +8,13 @@ import 'package:tasky/domain/entities/recurrence_rule.dart';
 import 'package:tasky/domain/entities/task.dart';
 import 'package:tasky/domain/entities/task_occurrence.dart';
 import 'package:tasky/domain/entities/task_query.dart';
+import 'package:tasky/core/enums/validation_error.dart';
+import 'package:tasky/domain/entities/reminder_plan.dart';
+import 'package:tasky/domain/repositories/notification_repository.dart';
 import 'package:tasky/domain/repositories/tasks_repository.dart';
+import 'package:tasky/domain/usecases/notifications/refresh_task_reminder.dart';
+import 'package:tasky/domain/usecases/tasks/complete_task_occurrence.dart';
+import 'package:tasky/domain/usecases/tasks/get_task_instances.dart';
 import 'package:tasky/domain/usecases/tasks/add_task.dart';
 import 'package:tasky/domain/usecases/tasks/delete_task.dart';
 import 'package:tasky/domain/usecases/tasks/filter_and_sort_tasks.dart';
@@ -25,15 +31,18 @@ class FakeTasksRepository implements TasksRepository {
   bool shouldFail = false;
 
   @override
-  Future<Result<List<Task>>> getTasks(String userId) async => Ok(tasks);
+  Future<Result<List<Task>>> getTasks(String userId) async =>
+      Ok(tasks.where((t) => t.userId == userId).toList());
 
   @override
   Stream<Result<List<Task>>> watchTasks(String userId) =>
-      Stream.value(Ok(tasks));
+      Stream.value(Ok(tasks.where((t) => t.userId == userId).toList()));
 
   @override
-  Future<Result<Task?>> getTaskById(String id) async {
-    final match = tasks.where((t) => t.id == id).firstOrNull;
+  Future<Result<Task?>> getTaskById(String id, String userId) async {
+    final match = tasks
+        .where((t) => t.id == id && t.userId == userId)
+        .firstOrNull;
     return Ok(match);
   }
 
@@ -47,7 +56,9 @@ class FakeTasksRepository implements TasksRepository {
   @override
   Future<Result<void>> updateTask(Task task) async {
     if (shouldFail) return Err(StorageFailure());
-    final index = tasks.indexWhere((t) => t.id == task.id);
+    final index = tasks.indexWhere(
+      (t) => t.id == task.id && t.userId == task.userId,
+    );
     if (index >= 0) {
       tasks[index] = task;
       return const Ok(null);
@@ -56,8 +67,12 @@ class FakeTasksRepository implements TasksRepository {
   }
 
   @override
-  Future<Result<void>> deleteTask(String id, DateTime deletedAt) async {
-    final index = tasks.indexWhere((t) => t.id == id);
+  Future<Result<void>> deleteTask(
+    String id,
+    String userId,
+    DateTime deletedAt,
+  ) async {
+    final index = tasks.indexWhere((t) => t.id == id && t.userId == userId);
     if (index >= 0) {
       tasks[index] = tasks[index].markDeleted(deletedAt);
       return const Ok(null);
@@ -66,8 +81,12 @@ class FakeTasksRepository implements TasksRepository {
   }
 
   @override
-  Future<Result<void>> restoreTask(String id, DateTime restoredAt) async {
-    final index = tasks.indexWhere((t) => t.id == id);
+  Future<Result<void>> restoreTask(
+    String id,
+    String userId,
+    DateTime restoredAt,
+  ) async {
+    final index = tasks.indexWhere((t) => t.id == id && t.userId == userId);
     if (index >= 0) {
       tasks[index] = tasks[index].markRestored(restoredAt);
       return const Ok(null);
@@ -76,16 +95,13 @@ class FakeTasksRepository implements TasksRepository {
   }
 
   @override
-  Future<Result<void>> deleteAllTasks(String userId) async {
-    tasks.clear();
-    return const Ok(null);
-  }
-
-  @override
   Future<Result<List<TaskOccurrence>>> getOccurrences(
-      String parentTaskId) async {
-    final matches =
-        occurrences.where((o) => o.parentTaskId == parentTaskId).toList();
+    String parentTaskId,
+    String userId,
+  ) async {
+    final matches = occurrences
+        .where((o) => o.parentTaskId == parentTaskId && o.userId == userId)
+        .toList();
     return Ok(matches);
   }
 
@@ -101,27 +117,33 @@ class FakeTasksRepository implements TasksRepository {
   }
 
   @override
-  Future<Result<void>> deleteOccurrence(String id) async {
-    occurrences.removeWhere((o) => o.id == id);
+  Future<Result<List<TaskOccurrence>>> getUserOccurrences(
+    String userId,
+  ) async => Ok(occurrences.where((o) => o.userId == userId).toList());
+}
+
+class FakeNotificationRepository implements NotificationRepository {
+  final scheduled = <String, DateTime>{};
+  final cancelled = <String>[];
+
+  @override
+  Future<Result<bool>> requestPermission() async => const Ok(true);
+
+  @override
+  Future<Result<void>> scheduleReminder(Task task, DateTime at) async {
+    scheduled[task.id] = at;
     return const Ok(null);
   }
 
   @override
-  Future<Result<List<Task>>> getPendingSyncTasks(String userId) async =>
-      Ok(tasks.where((t) => !t.isDeleted).toList());
-
-  @override
-  Future<Result<void>> upsertTasks(List<Task> newTasks) async {
-    for (final task in newTasks) {
-      final index = tasks.indexWhere((t) => t.id == task.id);
-      if (index >= 0) {
-        tasks[index] = task;
-      } else {
-        tasks.add(task);
-      }
-    }
+  Future<Result<void>> cancelReminder(String taskId) async {
+    cancelled.add(taskId);
     return const Ok(null);
   }
+
+  @override
+  Future<Result<void>> rescheduleAllReminders(List<ReminderPlan> plans) async =>
+      const Ok(null);
 }
 
 class FakeIdGenerator implements IdGenerator {
@@ -133,12 +155,14 @@ class FakeIdGenerator implements IdGenerator {
 void main() {
   group('Task Usecases & Helpers', () {
     final now = DateTime(2025, 1, 10, 12, 0);
+    const userId = 'user_1';
 
     test('FilterAndSortTasks filters and sorts correctly', () {
       const filterSort = FilterAndSortTasks();
       final tasks = [
         Task(
           id: '1',
+          userId: userId,
           title: 'Apple',
           createdAt: now.subtract(const Duration(hours: 1)),
           updatedAt: now,
@@ -146,6 +170,7 @@ void main() {
         ),
         Task(
           id: '2',
+          userId: userId,
           title: 'Banana',
           createdAt: now,
           updatedAt: now,
@@ -157,8 +182,10 @@ void main() {
       expect(filtered.length, 1);
       expect(filtered.first.id, '1');
 
-      final sortedByImportant =
-          filterSort(tasks, const TaskQuery(onlyImportant: true));
+      final sortedByImportant = filterSort(
+        tasks,
+        const TaskQuery(onlyImportant: true),
+      );
       expect(sortedByImportant.length, 1);
       expect(sortedByImportant.first.id, '2');
     });
@@ -168,6 +195,7 @@ void main() {
       final tasks = [
         Task(
           id: '1',
+          userId: userId,
           title: 'Task 1',
           createdAt: now,
           updatedAt: now,
@@ -175,6 +203,7 @@ void main() {
         ),
         Task(
           id: '2',
+          userId: userId,
           title: 'Task 2',
           createdAt: now,
           updatedAt: now,
@@ -191,9 +220,16 @@ void main() {
     test('GroupTasksByDueDate groups correctly', () {
       const groupTasks = GroupTasksByDueDate();
       final tasks = [
-        Task(id: '1', title: 'No Date', createdAt: now, updatedAt: now),
+        Task(
+          id: '1',
+          userId: userId,
+          title: 'No Date',
+          createdAt: now,
+          updatedAt: now,
+        ),
         Task(
           id: '2',
+          userId: userId,
           title: 'Today',
           createdAt: now,
           updatedAt: now,
@@ -201,6 +237,7 @@ void main() {
         ),
         Task(
           id: '3',
+          userId: userId,
           title: 'Overdue',
           createdAt: now,
           updatedAt: now,
@@ -208,6 +245,7 @@ void main() {
         ),
         Task(
           id: '4',
+          userId: userId,
           title: 'Later',
           createdAt: now,
           updatedAt: now,
@@ -222,7 +260,7 @@ void main() {
       expect(groups[DueGroup.later]?.length, 1);
     });
 
-    test('AddTask adds task successfully', () async {
+    test('AddTask adds task successfully with explicit userId', () async {
       final repo = FakeTasksRepository();
       final addTask = AddTask(
         repository: repo,
@@ -230,15 +268,22 @@ void main() {
         clock: () => now,
       );
 
-      final result = await addTask(title: 'New Task');
+      final result = await addTask(title: 'New Task', userId: userId);
       expect(result.isOk, true);
       expect(repo.tasks.length, 1);
       expect(repo.tasks.first.title, 'New Task');
+      expect(repo.tasks.first.userId, userId);
     });
 
     test('UpdateTask updates task successfully', () async {
       final repo = FakeTasksRepository();
-      final task = Task(id: '1', title: 'Old', createdAt: now, updatedAt: now);
+      final task = Task(
+        id: '1',
+        userId: userId,
+        title: 'Old',
+        createdAt: now,
+        updatedAt: now,
+      );
       repo.tasks.add(task);
 
       final updateTask = UpdateTask(repository: repo, clock: () => now);
@@ -249,7 +294,13 @@ void main() {
 
     test('ToggleTaskDone toggles status successfully', () async {
       final repo = FakeTasksRepository();
-      final task = Task(id: '1', title: 'Task', createdAt: now, updatedAt: now);
+      final task = Task(
+        id: '1',
+        userId: userId,
+        title: 'Task',
+        createdAt: now,
+        updatedAt: now,
+      );
       repo.tasks.add(task);
 
       final toggle = ToggleTaskDone(repository: repo, clock: () => now);
@@ -258,13 +309,19 @@ void main() {
       expect(result.valueOrNull?.isDone, true);
     });
 
-    test('DeleteTask soft-deletes task', () async {
+    test('DeleteTask soft-deletes task owned by userId', () async {
       final repo = FakeTasksRepository();
-      final task = Task(id: '1', title: 'Task', createdAt: now, updatedAt: now);
+      final task = Task(
+        id: '1',
+        userId: userId,
+        title: 'Task',
+        createdAt: now,
+        updatedAt: now,
+      );
       repo.tasks.add(task);
 
       final deleteTask = DeleteTask(repo, clock: () => now);
-      final result = await deleteTask('1');
+      final result = await deleteTask('1', userId);
 
       expect(result.isOk, true);
       expect(repo.tasks.first.isDeleted, true);
@@ -274,6 +331,7 @@ void main() {
       final repo = FakeTasksRepository();
       final task = Task(
         id: '1',
+        userId: userId,
         title: 'Task',
         createdAt: now,
         updatedAt: now,
@@ -291,36 +349,45 @@ void main() {
   });
 
   group('GenerateTaskOccurrences', () {
-    test('preserves Jan 31 day of month across Feb (28th) returning to Mar 31', () {
-      const generator = GenerateTaskOccurrences();
-      final jan31 = DateTime(2025, 1, 31, 14, 30);
-      final task = Task(
-        id: '1',
-        title: 'Monthly Task',
-        createdAt: jan31,
-        updatedAt: jan31,
-        dueDate: jan31,
-        hasDueTime: true,
-        recurrenceRule: RecurrenceRule(frequency: RecurrenceFrequency.monthly),
-      );
+    const userId = 'user_1';
 
-      final dates = generator(
-        task: task,
-        startDate: DateTime(2025, 1, 1),
-        endDate: DateTime(2025, 4, 1),
-      );
+    test(
+      'preserves Jan 31 day of month across Feb (28th) returning to Mar 31',
+      () {
+        const generator = GenerateTaskOccurrences();
+        final jan31 = DateTime(2025, 1, 31, 14, 30);
+        final task = Task(
+          id: '1',
+          userId: userId,
+          title: 'Monthly Task',
+          createdAt: jan31,
+          updatedAt: jan31,
+          dueDate: jan31,
+          hasDueTime: true,
+          recurrenceRule: RecurrenceRule(
+            frequency: RecurrenceFrequency.monthly,
+          ),
+        );
 
-      expect(dates.length, 3);
-      expect(dates[0], DateTime(2025, 1, 31, 14, 30));
-      expect(dates[1], DateTime(2025, 2, 28, 14, 30));
-      expect(dates[2], DateTime(2025, 3, 31, 14, 30));
-    });
+        final dates = generator(
+          task: task,
+          startDate: DateTime(2025, 1, 1),
+          endDate: DateTime(2025, 4, 1),
+        );
+
+        expect(dates.length, 3);
+        expect(dates[0], DateTime(2025, 1, 31, 14, 30));
+        expect(dates[1], DateTime(2025, 2, 28, 14, 30));
+        expect(dates[2], DateTime(2025, 3, 31, 14, 30));
+      },
+    );
 
     test('weekly recurrence respects selected daysOfWeek and interval', () {
       const generator = GenerateTaskOccurrences();
-      final monday = DateTime(2025, 1, 6); // Jan 6, 2025 is Monday
+      final monday = DateTime(2025, 1, 6);
       final task = Task(
         id: '1',
+        userId: userId,
         title: 'Mon & Wed Task',
         createdAt: monday,
         updatedAt: monday,
@@ -328,7 +395,7 @@ void main() {
         recurrenceRule: RecurrenceRule(
           frequency: RecurrenceFrequency.weekly,
           interval: 1,
-          daysOfWeek: const [1, 3], // Mon & Wed
+          daysOfWeek: const [1, 3],
         ),
       );
 
@@ -346,15 +413,185 @@ void main() {
       expect(dates[4].weekday, DateTime.monday);
     });
 
-    test('RecurrenceRule enforces daysOfWeek unmodifiability and value checks', () {
-      final days = [1, 3, 5];
-      final rule = RecurrenceRule(
-        frequency: RecurrenceFrequency.weekly,
-        daysOfWeek: days,
+    test(
+      'RecurrenceRule enforces daysOfWeek unmodifiability and value checks',
+      () {
+        final days = [1, 3, 5];
+        final rule = RecurrenceRule(
+          frequency: RecurrenceFrequency.weekly,
+          daysOfWeek: days,
+        );
+
+        expect(() => (rule.daysOfWeek as List).add(7), throwsUnsupportedError);
+        expect(
+          () => RecurrenceRule(
+            frequency: RecurrenceFrequency.weekly,
+            daysOfWeek: const [8],
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
+  });
+
+  group('Recurring tasks', () {
+    const userId = 'user_1';
+    final created = DateTime(2025, 1, 1);
+
+    Task daily({DateTime? dueDate, bool hasDueTime = true}) => Task(
+      id: 'r1',
+      userId: userId,
+      title: 'Daily',
+      createdAt: created,
+      updatedAt: created,
+      dueDate: dueDate ?? DateTime(2025, 1, 10, 9, 0),
+      hasDueTime: hasDueTime,
+      recurrenceRule: RecurrenceRule(frequency: RecurrenceFrequency.daily),
+    );
+
+    test('daily recurrence keeps the same wall-clock time across DST', () {
+      const generator = GenerateTaskOccurrences();
+      final task = daily(dueDate: DateTime(2025, 3, 28, 9, 0));
+      final dates = generator(
+        task: task,
+        startDate: DateTime(2025, 3, 28),
+        endDate: DateTime(2025, 4, 3),
+      );
+      expect(dates.length, 7);
+      for (final d in dates) {
+        expect(d.hour, 9);
+        expect(d.minute, 0);
+      }
+    });
+
+    test('AddTask rejects a recurring task without a due date', () async {
+      final repo = FakeTasksRepository();
+      final add = AddTask(
+        repository: repo,
+        idGenerator: FakeIdGenerator(),
+        clock: () => created,
+      );
+      final result = await add(
+        title: 'No date',
+        userId: userId,
+        recurrenceRule: RecurrenceRule(frequency: RecurrenceFrequency.daily),
+      );
+      expect(result.isErr, true);
+      expect(
+        (result.failureOrNull! as ValidationFailure).error,
+        ValidationError.recurrenceRequiresDueDate,
+      );
+      expect(repo.tasks, isEmpty);
+    });
+
+    test('recurring parent is not overdue and not counted in stats', () {
+      final task = daily(dueDate: DateTime(2025, 1, 1, 9, 0));
+      expect(task.isOverdue(DateTime(2025, 2, 1)), false);
+      final stats = const GetTaskStats()([task], DateTime(2025, 2, 1));
+      expect(stats.total, 0);
+    });
+
+    test('GetTaskInstances gives every occurrence its own status', () {
+      final task = daily(dueDate: DateTime(2025, 1, 10, 9, 0));
+      final done = TaskOccurrence(
+        id: 'o1',
+        parentTaskId: task.id,
+        userId: userId,
+        occurrenceDate: DateTime(2025, 1, 11),
+        updatedAt: created,
+        completedAt: created,
+      );
+      final instances = GetTaskInstances(
+        repository: FakeTasksRepository(),
+      ).build(
+        [task],
+        [done],
+        from: DateTime(2025, 1, 10),
+        to: DateTime(2025, 1, 12),
+      );
+      expect(instances.length, 3);
+      expect(instances.map((i) => i.isDone), [false, true, false]);
+    });
+
+    test('CompleteTaskOccurrence rejects a date that is not an occurrence', () async {
+      final repo = FakeTasksRepository()
+        ..tasks = [
+          Task(
+            id: 'w1',
+            userId: userId,
+            title: 'Weekly',
+            createdAt: created,
+            updatedAt: created,
+            dueDate: DateTime(2025, 1, 6, 9, 0), // Monday
+            hasDueTime: true,
+            recurrenceRule: RecurrenceRule(
+              frequency: RecurrenceFrequency.weekly,
+              daysOfWeek: const [1],
+            ),
+          ),
+        ];
+      final complete = CompleteTaskOccurrence(
+        repository: repo,
+        idGenerator: FakeIdGenerator(),
+        clock: () => created,
+      );
+      final result = await complete(
+        parentTaskId: 'w1',
+        userId: userId,
+        occurrenceDate: DateTime(2025, 1, 8), // Wednesday
+        isDone: true,
+      );
+      expect(result.isErr, true);
+      expect(repo.occurrences, isEmpty);
+    });
+
+    test('RefreshTaskReminder skips completed occurrences', () async {
+      final task = daily(dueDate: DateTime(2025, 1, 10, 9, 0));
+      final repo = FakeTasksRepository()
+        ..tasks = [task]
+        ..occurrences = [
+          TaskOccurrence(
+            id: 'o1',
+            parentTaskId: task.id,
+            userId: userId,
+            occurrenceDate: DateTime(2025, 1, 10),
+            updatedAt: created,
+            completedAt: created,
+          ),
+        ];
+      final notifications = FakeNotificationRepository();
+      final refresh = RefreshTaskReminder(
+        tasksRepository: repo,
+        notificationRepository: notifications,
+        clock: () => DateTime(2025, 1, 10, 8, 0),
       );
 
-      expect(() => (rule.daysOfWeek as List).add(7), throwsUnsupportedError);
-      expect(() => RecurrenceRule(frequency: RecurrenceFrequency.weekly, daysOfWeek: const [8]), throwsAssertionError);
+      await refresh(task);
+
+      expect(notifications.scheduled[task.id], DateTime(2025, 1, 11, 9, 0));
+    });
+
+    test('RefreshTaskReminder cancels when a one-off task is in the past', () async {
+      final task = Task(
+        id: 't1',
+        userId: userId,
+        title: 'Past',
+        createdAt: created,
+        updatedAt: created,
+        dueDate: DateTime(2025, 1, 2, 9, 0),
+        hasDueTime: true,
+      );
+      final notifications = FakeNotificationRepository();
+      final refresh = RefreshTaskReminder(
+        tasksRepository: FakeTasksRepository(),
+        notificationRepository: notifications,
+        clock: () => DateTime(2025, 1, 3),
+      );
+
+      await refresh(task);
+
+      expect(notifications.scheduled, isEmpty);
+      expect(notifications.cancelled, ['t1']);
     });
   });
 }

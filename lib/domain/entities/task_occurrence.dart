@@ -4,14 +4,16 @@ class TaskOccurrence extends Equatable {
   const TaskOccurrence({
     required this.id,
     required this.parentTaskId,
+    required this.userId,
     required this.occurrenceDate,
     required this.updatedAt,
     this.completedAt,
     this.isDeleted = false,
-  });
+  }) : assert(userId.length > 0, 'userId cannot be empty');
 
   final String id;
   final String parentTaskId;
+  final String userId;
   final DateTime occurrenceDate;
   final DateTime? completedAt;
   final DateTime updatedAt;
@@ -32,6 +34,7 @@ class TaskOccurrence extends Equatable {
   TaskOccurrence copyWith({
     String? id,
     String? parentTaskId,
+    String? userId,
     DateTime? occurrenceDate,
     Object? completedAt = _unset,
     DateTime? updatedAt,
@@ -40,6 +43,7 @@ class TaskOccurrence extends Equatable {
     return TaskOccurrence(
       id: id ?? this.id,
       parentTaskId: parentTaskId ?? this.parentTaskId,
+      userId: userId ?? this.userId,
       occurrenceDate: occurrenceDate ?? this.occurrenceDate,
       completedAt: identical(completedAt, _unset)
           ? this.completedAt
@@ -51,15 +55,16 @@ class TaskOccurrence extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        parentTaskId,
-        occurrenceDate,
-        completedAt,
-        updatedAt,
-        isDeleted,
-      ];
+    id,
+    parentTaskId,
+    userId,
+    occurrenceDate,
+    completedAt,
+    updatedAt,
+    isDeleted,
+  ];
 
   @override
   String toString() =>
-      'TaskOccurrence(id: $id, parent: $parentTaskId, date: $occurrenceDate, done: $isDone)';
+      'TaskOccurrence(id: $id, parent: $parentTaskId, owner: $userId, date: $occurrenceDate, done: $isDone)';
 }

@@ -19,9 +19,7 @@ class EditProfileScreen extends StatelessWidget {
         final theme = Theme.of(context);
 
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Edit profile'),
-          ),
+          appBar: AppBar(title: const Text('Edit profile')),
           body: SafeArea(
             child: ListView(
               padding: EdgeInsets.symmetric(
@@ -58,19 +56,14 @@ class EditProfileScreen extends StatelessWidget {
                               : controller.removeAvatar,
                           child: Text(
                             'Remove photo',
-                            style: TextStyle(
-                              color: theme.colorScheme.error,
-                            ),
+                            style: TextStyle(color: theme.colorScheme.error),
                           ),
                         ),
                     ],
                   ),
                 ),
                 SizedBox(height: AppSizes.s24),
-                Text(
-                  'Display name',
-                  style: theme.textTheme.titleMedium,
-                ),
+                Text('Display name', style: theme.textTheme.titleMedium),
                 SizedBox(height: AppSizes.s8),
                 TextFormField(
                   initialValue: controller.name,
@@ -105,9 +98,7 @@ class EditProfileScreen extends StatelessWidget {
                 if (controller.errorMessage != null) ...[
                   Text(
                     controller.errorMessage!,
-                    style: TextStyle(
-                      color: theme.colorScheme.error,
-                    ),
+                    style: TextStyle(color: theme.colorScheme.error),
                   ),
                   SizedBox(height: AppSizes.s12),
                 ],
@@ -117,11 +108,10 @@ class EditProfileScreen extends StatelessWidget {
                   onPressed: controller.isBusy
                       ? null
                       : () async {
-                    if (await controller.save() &&
-                        context.mounted) {
-                      Navigator.of(context).pop();
-                    }
-                  },
+                          if (await controller.save() && context.mounted) {
+                            Navigator.of(context).pop();
+                          }
+                        },
                 ),
               ],
             ),

@@ -10,15 +10,11 @@ final class OnboardingRepositoryImpl implements OnboardingRepository {
 
   @override
   Result<bool> isCompleted() {
-    return guardSync<bool>(
-      _localDataSource.isCompleted,
-    );
+    return guardSync<bool>(_localDataSource.isCompleted);
   }
 
   @override
   Future<Result<void>> setCompleted() {
-    return guard<void>(
-      _localDataSource.setCompleted,
-    );
+    return guard<void>(_localDataSource.setCompleted);
   }
 }

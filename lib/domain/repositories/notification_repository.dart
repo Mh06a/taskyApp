@@ -1,13 +1,20 @@
 import 'package:tasky/core/utils/result.dart';
+import 'package:tasky/domain/entities/reminder_plan.dart';
 import 'package:tasky/domain/entities/task.dart';
 
 abstract interface class NotificationRepository {
-  /// Schedules a single reminder at task's scheduled reminder time.
-  Future<Result<void>> scheduleReminder(Task task);
+  /// Asks the OS for permission to show notifications.
+  /// Returns whether notifications are allowed.
+  Future<Result<bool>> requestPermission();
 
-  /// Cancels an existing reminder for the specified task ID.
+  /// Schedules the single pending reminder of [task] at [at], replacing any
+  /// earlier one. Does nothing if notifications are turned off in settings.
+  Future<Result<void>> scheduleReminder(Task task, DateTime at);
+
   Future<Result<void>> cancelReminder(String taskId);
 
-  /// Reschedules reminders for all provided active tasks.
-  Future<Result<void>> rescheduleAllReminders(List<Task> tasks);
+  /// Makes [plans] the complete set of pending reminders: schedules each one
+  /// and cancels every other pending reminder. With notifications turned off
+  /// in settings, cancels everything.
+  Future<Result<void>> rescheduleAllReminders(List<ReminderPlan> plans);
 }

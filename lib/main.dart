@@ -7,9 +7,5 @@ Future<void> main() async {
 
   final dependencies = await AppDependencies.create();
 
-  runApp(
-    TaskyApp(
-      dependencies: dependencies,
-    ),
-  );
+  runApp(TaskyApp(dependencies: dependencies));
 }

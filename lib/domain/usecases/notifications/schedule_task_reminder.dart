@@ -7,5 +7,7 @@ final class ScheduleTaskReminder {
 
   final NotificationRepository _repository;
 
-  Future<Result<void>> call(Task task) => _repository.scheduleReminder(task);
+  Future<Result<void>> call(Task task, DateTime at) {
+    return _repository.scheduleReminder(task, at);
+  }
 }

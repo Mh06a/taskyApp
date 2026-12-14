@@ -1,1 +1,1 @@
-enum TaskSort { newest, dueDate, priority }
+enum TaskSort { newest, dueDate, important }

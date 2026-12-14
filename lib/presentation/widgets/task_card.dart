@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:tasky/core/constants/app_assets.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
@@ -51,9 +50,7 @@ class TaskCard extends StatelessWidget {
     final isDone = task.isDone;
 
     return Card(
-      margin: EdgeInsets.only(
-        bottom: AppSizes.s12,
-      ),
+      margin: EdgeInsets.only(bottom: AppSizes.s12),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSizes.r20),
@@ -65,18 +62,10 @@ class TaskCard extends StatelessWidget {
               Semantics(
                 label: isDone ? 'Mark task as not done' : 'Mark task as done',
                 button: true,
-                child: Checkbox(
-                  value: isDone,
-                  onChanged: (_) => onToggle(),
-                ),
+                child: Checkbox(value: isDone, onChanged: (_) => onToggle()),
               ),
               SizedBox(width: AppSizes.s8),
-              Expanded(
-                child: _buildTaskContent(
-                  context,
-                  isDone: isDone,
-                ),
-              ),
+              Expanded(child: _buildTaskContent(context, isDone: isDone)),
               SizedBox(width: AppSizes.s4),
               Icon(
                 Icons.chevron_right_rounded,
@@ -90,10 +79,7 @@ class TaskCard extends StatelessWidget {
     );
   }
 
-  Widget _buildTaskContent(
-      BuildContext context, {
-        required bool isDone,
-      }) {
+  Widget _buildTaskContent(BuildContext context, {required bool isDone}) {
     final theme = Theme.of(context);
 
     return Column(
@@ -131,10 +117,7 @@ class TaskCard extends StatelessWidget {
                 iconPath: AppAssets.dateIcon,
                 label: _dueLabel(context),
               ),
-            if (task.isHighPriority)
-              PriorityChip(
-                priority: task.priority,
-              ),
+            if (task.isHighPriority) PriorityChip(priority: task.priority),
           ],
         ),
       ],

@@ -46,10 +46,7 @@ class AppButton extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(
-          icon,
-          size: AppSizes.icon20,
-        ),
+        Icon(icon, size: AppSizes.icon20),
         SizedBox(width: AppSizes.s8),
         Text(text),
       ],

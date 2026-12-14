@@ -15,9 +15,9 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
     required ProfileController profileController,
     required SaveAvatarUseCase saveAvatar,
     required DeleteAvatarUseCase deleteAvatar,
-  })  : _profileController = profileController,
-        _saveAvatar = saveAvatar,
-        _deleteAvatarUseCase = deleteAvatar {
+  }) : _profileController = profileController,
+       _saveAvatar = saveAvatar,
+       _deleteAvatarUseCase = deleteAvatar {
     final profile = profileController.profile;
 
     _name = profile?.name ?? '';
@@ -98,7 +98,7 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
       null => null,
       ValidationError.nameEmpty => 'Name is required',
       ValidationError.nameTooLong =>
-      'Name cannot exceed ${Limits.userName} characters',
+        'Name cannot exceed ${Limits.userName} characters',
       _ => null,
     };
   }
@@ -107,7 +107,7 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
     _quoteError = switch (Validators.quote(_quote.trim())) {
       null => null,
       ValidationError.quoteTooLong =>
-      'Quote cannot exceed ${Limits.quote} characters',
+        'Quote cannot exceed ${Limits.quote} characters',
       _ => null,
     };
   }
@@ -209,28 +209,24 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
         name: _name.trim(),
         quote: _quote.trim(),
         avatarPath: _avatarPath,
-        removeAvatar: _avatarPath == null &&
-            _originalAvatarPath != null,
+        removeAvatar: _avatarPath == null && _originalAvatarPath != null,
       );
 
       if (success) {
         await _cleanupPendingAvatar(clear: false);
 
-        _originalAvatarPath =
-            _profileController.profile?.avatarPath;
+        _originalAvatarPath = _profileController.profile?.avatarPath;
 
         _pendingAvatarPath = null;
       } else if (_disposed) {
         await _cleanupPendingAvatar();
       }
 
-      _saveStatus = success
-          ? AsyncStatus.success
-          : AsyncStatus.failure;
+      _saveStatus = success ? AsyncStatus.success : AsyncStatus.failure;
 
       if (!success && !_disposed) {
-        errorMessage = _profileController.errorMessage ??
-            'Could not save profile.';
+        errorMessage =
+            _profileController.errorMessage ?? 'Could not save profile.';
       }
 
       if (!_disposed) {

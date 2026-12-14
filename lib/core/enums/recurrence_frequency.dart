@@ -1,6 +1,1 @@
-enum RecurrenceFrequency {
-  daily,
-  weekly,
-  monthly,
-  custom,
-}
+enum RecurrenceFrequency { daily, weekly, monthly, custom }

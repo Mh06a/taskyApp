@@ -53,6 +53,17 @@ class AvatarStorageDataSource {
     return savedFile.path;
   }
 
+  Future<String> saveAvatarBytes(Uint8List bytes, String extension) async {
+    final avatarDirectory = await _getAvatarDirectory();
+    final ext = _allowedExtensions.contains(extension.toLowerCase())
+        ? extension.toLowerCase()
+        : '.jpg';
+    final fileName = 'avatar_${DateTime.now().microsecondsSinceEpoch}$ext';
+    final filePath = p.join(avatarDirectory.path, fileName);
+    final file = File(filePath);
+    await file.writeAsBytes(bytes);
+    return file.path;
+  }
 
   Future<String?> resolve(String fileName) async {
     if (!isValidFileName(fileName)) return null;
@@ -66,7 +77,6 @@ class AvatarStorageDataSource {
 
     return joinedPath;
   }
-
 
   Future<String?> fileNameIfOwned(String path) async {
     if (path.isEmpty) return null;

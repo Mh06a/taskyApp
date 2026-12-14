@@ -37,9 +37,7 @@ class TaskListSection extends StatelessWidget {
         AppSizes.bottomContentPadding,
       ),
       itemCount: tasks.length,
-      separatorBuilder: (_, _) => SizedBox(
-        height: AppSizes.s8,
-      ),
+      separatorBuilder: (_, _) => SizedBox(height: AppSizes.s8),
       itemBuilder: (context, index) {
         final task = tasks[index];
 

@@ -1,5 +1,1 @@
-enum AuthStatus {
-  unauthenticated,
-  guest,
-  authenticated,
-}
+enum AuthStatus { unauthenticated, guest, authenticated }

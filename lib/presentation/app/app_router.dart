@@ -30,10 +30,7 @@ abstract final class AppRouter {
 
     if (page == null) return null;
 
-    return MaterialPageRoute<void>(
-      builder: (_) => page,
-      settings: settings,
-    );
+    return MaterialPageRoute<void>(builder: (_) => page, settings: settings);
   }
 
   static Widget? _buildPage(RouteSettings settings) {

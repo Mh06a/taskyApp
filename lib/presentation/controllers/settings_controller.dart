@@ -11,8 +11,8 @@ class SettingsController extends ChangeNotifier with ErrorMessageMixin {
   SettingsController({
     required GetSettings getSettings,
     required SaveSettings saveSettings,
-  })  : _getSettings = getSettings,
-        _saveSettings = saveSettings;
+  }) : _getSettings = getSettings,
+       _saveSettings = saveSettings;
 
   final GetSettings _getSettings;
   final SaveSettings _saveSettings;

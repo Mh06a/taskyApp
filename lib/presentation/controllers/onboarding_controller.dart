@@ -3,9 +3,8 @@ import 'package:tasky/presentation/screens/onboarding/data/onboarding_data.dart'
 import 'package:tasky/domain/usecases/onboarding/complete_onboarding.dart';
 
 class OnboardingController extends ChangeNotifier {
-  OnboardingController({
-    required CompleteOnboarding completeOnboarding,
-  }) : _completeOnboarding = completeOnboarding;
+  OnboardingController({required CompleteOnboarding completeOnboarding})
+    : _completeOnboarding = completeOnboarding;
 
   final CompleteOnboarding _completeOnboarding;
   final PageController pageController = PageController();
@@ -34,10 +33,7 @@ class OnboardingController extends ChangeNotifier {
 
     try {
       final result = await _completeOnboarding.call();
-      return result.when(
-        ok: (_) => true,
-        err: (_) => false,
-      );
+      return result.when(ok: (_) => true, err: (_) => false);
     } catch (error) {
       debugPrint('Onboarding completion failed: $error');
       return false;

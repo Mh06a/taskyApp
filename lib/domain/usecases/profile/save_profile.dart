@@ -10,23 +10,22 @@ final class SaveProfile {
   const SaveProfile(
     this._repository,
     this._deleteAvatar, {
-    Clock? clock,
+    Clock clock = DateTime.now,
   }) : _clock = clock;
 
   final ProfileRepository _repository;
   final DeleteAvatarUseCase _deleteAvatar;
-  final Clock? _clock;
+  final Clock _clock;
 
   Future<Result<UserProfile>> call(UserProfile profile) async {
-    final now = _clock?.call();
-    final cleaned = profile.copyWith(
+    var cleaned = profile.copyWith(
       name: profile.name.trim(),
       quote: profile.quote.trim(),
-      updatedAt: now ?? profile.updatedAt,
+      updatedAt: _clock(),
     );
 
-    final error = Validators.userName(cleaned.name) ??
-        Validators.quote(cleaned.quote);
+    final error =
+        Validators.userName(cleaned.name) ?? Validators.quote(cleaned.quote);
 
     if (error != null) {
       return Err<UserProfile>(ValidationFailure(error));
@@ -38,17 +37,21 @@ final class SaveProfile {
     }
 
     final previousProfile = currentResult.valueOrNull;
+    final previousAvatarPath = previousProfile?.avatarPath;
+    final newAvatarPath = cleaned.avatarPath;
+
+    // The avatar was removed: forget its cloud copy too, so the next sync
+    // does not bring the old picture back.
+    if (newAvatarPath == null && previousAvatarPath != null) {
+      cleaned = cleaned.copyWith(avatarStoragePath: null);
+    }
 
     final saveResult = await _repository.saveProfile(cleaned);
     if (saveResult.isErr) {
       return Err<UserProfile>(saveResult.failureOrNull!);
     }
 
-    final previousAvatarPath = previousProfile?.avatarPath;
-    final newAvatarPath = cleaned.avatarPath;
-
-    if (previousAvatarPath != null &&
-        previousAvatarPath != newAvatarPath) {
+    if (previousAvatarPath != null && previousAvatarPath != newAvatarPath) {
       await _deleteAvatar(previousAvatarPath);
     }
 

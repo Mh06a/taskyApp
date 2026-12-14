@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/core/theme/app_colors.dart';
@@ -33,10 +32,7 @@ class ChoiceTile extends StatelessWidget {
         leading: leading,
         title: Text(title),
         trailing: selected
-            ? Icon(
-          Icons.check_rounded,
-          color: theme.colorScheme.primary,
-        )
+            ? Icon(Icons.check_rounded, color: theme.colorScheme.primary)
             : null,
         onTap: onTap,
       ),

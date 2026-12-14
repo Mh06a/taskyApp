@@ -1,6 +1,5 @@
 import 'package:tasky/core/enums/recurrence_frequency.dart';
 import 'package:tasky/core/extensions/date_extensions.dart';
-import 'package:tasky/domain/entities/recurrence_rule.dart';
 import 'package:tasky/domain/entities/task.dart';
 
 final class GenerateTaskOccurrences {
@@ -10,6 +9,9 @@ final class GenerateTaskOccurrences {
   ///
   /// Guarantees deterministic ordering, preserves original due-time (if [task.hasDueTime] is true),
   /// and preserves target day-of-month across variable month lengths (e.g. Jan 31 -> Feb 28 -> Mar 31).
+  ///
+  /// `custom` repeats every `interval` days, like `daily`. Days are stepped on
+  /// the calendar, so daylight-saving changes never shift a date.
   List<DateTime> call({
     required Task task,
     required DateTime startDate,
@@ -103,7 +105,7 @@ final class GenerateTaskOccurrences {
       }
 
       index++;
-      currentDay = currentDay.add(Duration(days: interval));
+      currentDay = currentDay.addCalendarDays(interval);
     }
   }
 
@@ -124,19 +126,20 @@ final class GenerateTaskOccurrences {
         : [baseDueDate.weekday];
 
     final baseDayOnly = baseDueDate.dateOnly;
-    final baseMonday =
-        baseDayOnly.subtract(Duration(days: baseDayOnly.weekday - 1));
+    final baseMonday = baseDayOnly.addCalendarDays(-(baseDayOnly.weekday - 1));
 
     int weekCycle = 0;
     int totalCount = 0;
 
     while (true) {
-      final currentMonday = baseMonday.add(Duration(days: weekCycle * 7 * interval));
+      final currentMonday = baseMonday.addCalendarDays(
+        weekCycle * 7 * interval,
+      );
 
       for (int dayOfWeek = 1; dayOfWeek <= 7; dayOfWeek++) {
         if (!validDays.contains(dayOfWeek)) continue;
 
-        final candidate = currentMonday.add(Duration(days: dayOfWeek - 1));
+        final candidate = currentMonday.addCalendarDays(dayOfWeek - 1);
 
         if (candidate.isBefore(baseDayOnly)) continue;
         if (candidate.isAfter(endDay)) return;
@@ -170,13 +173,16 @@ final class GenerateTaskOccurrences {
     int monthIndex = 0;
 
     while (true) {
-      final totalMonths = (baseDueDate.year * 12 + (baseDueDate.month - 1)) +
+      final totalMonths =
+          (baseDueDate.year * 12 + (baseDueDate.month - 1)) +
           (monthIndex * interval);
       final year = totalMonths ~/ 12;
       final month = (totalMonths % 12) + 1;
 
       final daysInMonth = DateTime(year, month + 1, 0).day;
-      final day = targetDayOfMonth <= daysInMonth ? targetDayOfMonth : daysInMonth;
+      final day = targetDayOfMonth <= daysInMonth
+          ? targetDayOfMonth
+          : daysInMonth;
       final candidateDay = DateTime(year, month, day);
 
       if (candidateDay.isAfter(endDay)) break;

@@ -24,9 +24,7 @@ class TodayTasksSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader(
-          title: 'Today & overdue',
-        ),
+        const SectionHeader(title: 'Today & overdue'),
 
         SizedBox(height: AppSizes.s8),
 
@@ -37,7 +35,7 @@ class TodayTasksSection extends StatelessWidget {
           )
         else
           ...tasks.map(
-                (task) => TaskCard(
+            (task) => TaskCard(
               task: task,
               now: now,
               onTap: () => onTaskTap(task),

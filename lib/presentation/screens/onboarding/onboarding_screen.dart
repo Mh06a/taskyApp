@@ -24,9 +24,7 @@ class OnboardingScreen extends StatelessWidget {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Something went wrong. Please try again.'),
-      ),
+      const SnackBar(content: Text('Something went wrong. Please try again.')),
     );
   }
 
@@ -62,14 +60,14 @@ class OnboardingScreen extends StatelessWidget {
                   child: isLastPage
                       ? const SizedBox.shrink()
                       : TextButton(
-                    onPressed: controller.isFinishing
-                        ? null
-                        : () => _finishOnboarding(context),
-                    child: Text(
-                      'Skip',
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                  ),
+                          onPressed: controller.isFinishing
+                              ? null
+                              : () => _finishOnboarding(context),
+                          child: Text(
+                            'Skip',
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                        ),
                 ),
               ),
 
@@ -79,9 +77,7 @@ class OnboardingScreen extends StatelessWidget {
                   itemCount: OnboardingData.pages.length,
                   onPageChanged: controller.updatePage,
                   itemBuilder: (context, index) {
-                    return OnboardingContent(
-                      item: OnboardingData.pages[index],
-                    );
+                    return OnboardingContent(item: OnboardingData.pages[index]);
                   },
                 ),
               ),
@@ -95,7 +91,9 @@ class OnboardingScreen extends StatelessWidget {
 
               AppButton(
                 text: isLastPage ? 'Get started' : 'Continue',
-                onPressed: controller.isFinishing ? null : () => _nextPage(context),
+                onPressed: controller.isFinishing
+                    ? null
+                    : () => _nextPage(context),
                 isLoading: controller.isFinishing,
               ),
 

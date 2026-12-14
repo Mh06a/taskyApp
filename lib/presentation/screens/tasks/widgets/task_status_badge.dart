@@ -3,11 +3,7 @@ import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/core/theme/app_colors.dart';
 
 class TaskStatusBadge extends StatelessWidget {
-  const TaskStatusBadge({
-    super.key,
-    required this.label,
-    required this.isDone,
-  });
+  const TaskStatusBadge({super.key, required this.label, required this.isDone});
 
   final String label;
   final bool isDone;

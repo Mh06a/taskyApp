@@ -1,7 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:tasky/core/extensions/date_extensions.dart';
 
-
 abstract final class TaskDateFormatter {
   static String formatHeaderDate(DateTime date, {required String locale}) {
     return DateFormat('EEEE, MMMM d', locale).format(date);

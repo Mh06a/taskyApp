@@ -16,10 +16,7 @@ import 'package:tasky/presentation/widgets/section_header.dart';
 import 'package:tasky/presentation/widgets/task_card.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({
-    super.key,
-    required this.onSeeAllHighPriority,
-  });
+  const HomeScreen({super.key, required this.onSeeAllHighPriority});
 
   final VoidCallback onSeeAllHighPriority;
 
@@ -32,12 +29,7 @@ class HomeScreen extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
 
     return Consumer2<TasksController, ProfileController>(
-      builder: (
-          context,
-          tasksController,
-          profileController,
-          child,
-          ) {
+      builder: (context, tasksController, profileController, child) {
         final now = tasksController.currentTime;
         final stats = tasksController.todayStatsFor(now);
         final highPriorityTasks = tasksController.highPriorityTasks;
@@ -79,39 +71,30 @@ class HomeScreen extends StatelessWidget {
                   SizedBox(height: AppSizes.s24),
                   SectionHeader(
                     title: 'High priority',
-                    actionText:
-                    highPriorityTasks.length > 3 ? 'See all' : null,
+                    actionText: highPriorityTasks.length > 3 ? 'See all' : null,
                     onAction: highPriorityTasks.length > 3
                         ? () {
-                      tasksController.changeStatus(
-                        TaskStatusFilter.todo,
-                      );
-                      tasksController.toggleHighPriorityFilter(true);
-                      onSeeAllHighPriority();
-                    }
+                            tasksController.changeStatus(TaskStatusFilter.todo);
+                            tasksController.toggleHighPriorityFilter(true);
+                            onSeeAllHighPriority();
+                          }
                         : null,
                   ),
                   SizedBox(height: AppSizes.s8),
                   if (highPriorityTasks.isEmpty)
                     const EmptyState(
                       title: 'No high priority tasks',
-                      description:
-                      'Your important tasks will appear here.',
+                      description: 'Your important tasks will appear here.',
                     )
                   else
-                    ...highPriorityTasks.take(3).map(
-                          (task) {
-                        return TaskCard(
-                          task: task,
-                          now: now,
-                          onTap: () => _openDetails(context, task),
-                          onToggle: () => TaskToggleAction.run(
-                            context,
-                            task,
-                          ),
-                        );
-                      },
-                    ),
+                    ...highPriorityTasks.take(3).map((task) {
+                      return TaskCard(
+                        task: task,
+                        now: now,
+                        onTap: () => _openDetails(context, task),
+                        onToggle: () => TaskToggleAction.run(context, task),
+                      );
+                    }),
                   SizedBox(height: AppSizes.s24),
                   TodayTasksSection(
                     tasks: todayTasks,

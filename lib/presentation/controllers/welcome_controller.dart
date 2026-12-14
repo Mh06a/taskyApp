@@ -6,9 +6,8 @@ import 'package:tasky/presentation/controllers/error_message_mixin.dart';
 import 'package:tasky/presentation/controllers/profile_controller.dart';
 
 class WelcomeController extends ChangeNotifier with ErrorMessageMixin {
-  WelcomeController({
-    required ProfileController profileController,
-  }) : _profileController = profileController {
+  WelcomeController({required ProfileController profileController})
+    : _profileController = profileController {
     nameController.addListener(_onNameChanged);
   }
 
@@ -33,7 +32,7 @@ class WelcomeController extends ChangeNotifier with ErrorMessageMixin {
       null => null,
       ValidationError.nameEmpty => 'Name is required',
       ValidationError.nameTooLong =>
-      'Name cannot exceed ${Limits.userName} characters',
+        'Name cannot exceed ${Limits.userName} characters',
       _ => null,
     };
     notifyListeners();
@@ -55,8 +54,8 @@ class WelcomeController extends ChangeNotifier with ErrorMessageMixin {
     );
 
     if (!success) {
-      errorMessage = _profileController.errorMessage ??
-          'Could not save your profile';
+      errorMessage =
+          _profileController.errorMessage ?? 'Could not save your profile';
     }
 
     notifyListeners();

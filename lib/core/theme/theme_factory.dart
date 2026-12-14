@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/core/theme/app_colors.dart';
@@ -27,30 +26,31 @@ abstract final class ThemeFactory {
   }) {
     final isDark = brightness == Brightness.dark;
 
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: primary,
-      brightness: brightness,
-    ).copyWith(
-      primary: primary,
-      onPrimary: onPrimary,
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: primary,
+          brightness: brightness,
+        ).copyWith(
+          primary: primary,
+          onPrimary: onPrimary,
 
-      secondary: primary,
-      onSecondary: onPrimary,
+          secondary: primary,
+          onSecondary: onPrimary,
 
-      error: error,
-      onError: AppColors.white,
+          error: error,
+          onError: AppColors.white,
 
-      surface: surface,
-      onSurface: text,
+          surface: surface,
+          onSurface: text,
 
-      surfaceContainerHighest: surfaceSecondary,
-      onSurfaceVariant: secondaryText,
+          surfaceContainerHighest: surfaceSecondary,
+          onSurfaceVariant: secondaryText,
 
-      outline: border,
-      outlineVariant: borderStrong,
+          outline: border,
+          outlineVariant: borderStrong,
 
-      surfaceTint: AppColors.transparent,
-    );
+          surfaceTint: AppColors.transparent,
+        );
 
     return ThemeData(
       splashFactory: NoSplash.splashFactory,
@@ -71,16 +71,10 @@ abstract final class ThemeFactory {
         elevation: 0,
         centerTitle: false,
         titleTextStyle: textTheme.titleLarge,
-        iconTheme: IconThemeData(
-          color: text,
-          size: AppSizes.icon24,
-        ),
+        iconTheme: IconThemeData(color: text, size: AppSizes.icon24),
       ),
 
-      iconTheme: IconThemeData(
-        color: text,
-        size: AppSizes.icon24,
-      ),
+      iconTheme: IconThemeData(color: text, size: AppSizes.icon24),
 
       cardTheme: CardThemeData(
         color: surface,
@@ -89,55 +83,35 @@ abstract final class ThemeFactory {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSizes.r20),
-          side: BorderSide(
-            color: border,
-            width: AppSizes.stroke1,
-          ),
+          side: BorderSide(color: border, width: AppSizes.stroke1),
         ),
       ),
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface,
-        hintStyle: textTheme.bodyMedium?.copyWith(
-          color: placeholder,
-        ),
+        hintStyle: textTheme.bodyMedium?.copyWith(color: placeholder),
         labelStyle: textTheme.bodyMedium,
         contentPadding: EdgeInsets.symmetric(
           horizontal: AppSizes.s16,
           vertical: AppSizes.s16,
         ),
-        constraints: BoxConstraints(
-          minHeight: AppSizes.inputHeight,
-        ),
+        constraints: BoxConstraints(minHeight: AppSizes.inputHeight),
         border: _inputBorder(border),
         enabledBorder: _inputBorder(border),
-        focusedBorder: _inputBorder(
-          primary,
-          width: AppSizes.stroke1_5,
-        ),
+        focusedBorder: _inputBorder(primary, width: AppSizes.stroke1_5),
         errorBorder: _inputBorder(error),
-        focusedErrorBorder: _inputBorder(
-          error,
-          width: AppSizes.stroke1_5,
-        ),
+        focusedErrorBorder: _inputBorder(error, width: AppSizes.stroke1_5),
       ),
 
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primary,
           foregroundColor: onPrimary,
-          minimumSize: Size(
-            double.infinity,
-            AppSizes.buttonHeight,
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSizes.s20,
-          ),
+          minimumSize: Size(double.infinity, AppSizes.buttonHeight),
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.s20),
           elevation: AppSizes.zero,
-          textStyle: textTheme.labelLarge?.copyWith(
-            color: onPrimary,
-          ),
+          textStyle: textTheme.labelLarge?.copyWith(color: onPrimary),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSizes.r14),
           ),
@@ -147,14 +121,8 @@ abstract final class ThemeFactory {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: text,
-          minimumSize: Size(
-            double.infinity,
-            AppSizes.buttonHeight,
-          ),
-          side: BorderSide(
-            color: borderStrong,
-            width: AppSizes.stroke1,
-          ),
+          minimumSize: Size(double.infinity, AppSizes.buttonHeight),
+          side: BorderSide(color: borderStrong, width: AppSizes.stroke1),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSizes.r14),
           ),
@@ -182,10 +150,7 @@ abstract final class ThemeFactory {
           horizontal: AppSizes.s8,
           vertical: AppSizes.s4,
         ),
-        side: BorderSide(
-          color: border,
-          width: AppSizes.stroke1,
-        ),
+        side: BorderSide(color: border, width: AppSizes.stroke1),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSizes.r12),
         ),
@@ -206,35 +171,23 @@ abstract final class ThemeFactory {
         surfaceTintColor: AppColors.transparent,
         height: AppSizes.bottomNavigationHeight,
         elevation: AppSizes.zero,
-        labelTextStyle: WidgetStateProperty.resolveWith(
-              (states) {
-            if (states.contains(WidgetState.selected)) {
-              return textTheme.labelMedium?.copyWith(
-                color: primary,
-                fontWeight: FontWeight.w600,
-              );
-            }
-
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
             return textTheme.labelMedium?.copyWith(
-              color: secondaryText,
+              color: primary,
+              fontWeight: FontWeight.w600,
             );
-          },
-        ),
-        iconTheme: WidgetStateProperty.resolveWith(
-              (states) {
-            if (states.contains(WidgetState.selected)) {
-              return IconThemeData(
-                color: primary,
-                size: AppSizes.icon24,
-              );
-            }
+          }
 
-            return IconThemeData(
-              color: secondaryText,
-              size: AppSizes.icon24,
-            );
-          },
-        ),
+          return textTheme.labelMedium?.copyWith(color: secondaryText);
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return IconThemeData(color: primary, size: AppSizes.icon24);
+          }
+
+          return IconThemeData(color: secondaryText, size: AppSizes.icon24);
+        }),
       ),
 
       dialogTheme: DialogThemeData(
@@ -276,44 +229,35 @@ abstract final class ThemeFactory {
       ),
 
       checkboxTheme: CheckboxThemeData(
-        fillColor: WidgetStateProperty.resolveWith(
-              (states) {
-            if (states.contains(WidgetState.selected)) {
-              return primary;
-            }
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return primary;
+          }
 
-            return AppColors.transparent;
-          },
-        ),
+          return AppColors.transparent;
+        }),
         checkColor: WidgetStateProperty.all(onPrimary),
-        side: BorderSide(
-          color: borderStrong,
-          width: AppSizes.stroke1_5,
-        ),
+        side: BorderSide(color: borderStrong, width: AppSizes.stroke1_5),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSizes.r4),
         ),
       ),
 
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith(
-              (states) {
-            if (states.contains(WidgetState.selected)) {
-              return onPrimary;
-            }
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return onPrimary;
+          }
 
-            return secondaryText;
-          },
-        ),
-        trackColor: WidgetStateProperty.resolveWith(
-              (states) {
-            if (states.contains(WidgetState.selected)) {
-              return primary;
-            }
+          return secondaryText;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return primary;
+          }
 
-            return surfaceSecondary;
-          },
-        ),
+          return surfaceSecondary;
+        }),
       ),
 
       dividerTheme: DividerThemeData(
@@ -345,16 +289,10 @@ abstract final class ThemeFactory {
     );
   }
 
-  static OutlineInputBorder _inputBorder(
-      Color color, {
-        double width = 1,
-      }) {
+  static OutlineInputBorder _inputBorder(Color color, {double width = 1}) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppSizes.r14),
-      borderSide: BorderSide(
-        color: color,
-        width: width,
-      ),
+      borderSide: BorderSide(color: color, width: width),
     );
   }
 }

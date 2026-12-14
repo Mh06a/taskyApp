@@ -8,11 +8,16 @@ final class OnboardingLocalDataSourceImpl implements OnboardingLocalDataSource {
   final PreferencesManager _preferences;
 
   @override
-  bool isCompleted() => _preferences.getBool(StorageKeys.onboardingCompleted) ?? false;
+  bool isCompleted() =>
+      _preferences.getBool(StorageKeys.onboardingCompleted) ?? false;
 
   @override
   Future<void> setCompleted() async {
-    final success = await _preferences.setBool(StorageKeys.onboardingCompleted, true);
-    if (!success) throw const StorageException('Could not save onboarding state.');
+    final success = await _preferences.setBool(
+      StorageKeys.onboardingCompleted,
+      true,
+    );
+    if (!success)
+      throw const StorageException('Could not save onboarding state.');
   }
 }

@@ -1,15 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 
 class AppSvgIcon extends StatelessWidget {
-  const AppSvgIcon({
-    super.key,
-    required this.assetPath,
-    this.size,
-    this.color,
-  });
+  const AppSvgIcon({super.key, required this.assetPath, this.size, this.color});
 
   final String assetPath;
   final double? size;

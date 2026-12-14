@@ -6,13 +6,13 @@ abstract final class OnboardingData {
     OnboardingItem(
       title: 'Catch it before it slips away.',
       description:
-      'One tap to open. Type a title. Save. Add the details only when you need them.',
+          'One tap to open. Type a title. Save. Add the details only when you need them.',
       imagePath: AppAssets.onboarding1,
     ),
     OnboardingItem(
       title: 'See how far you’ve come.',
       description:
-      'Check things off and watch your day take shape. Progress, without pressure.',
+          'Check things off and watch your day take shape. Progress, without pressure.',
       imagePath: AppAssets.onboarding2,
     ),
   ];

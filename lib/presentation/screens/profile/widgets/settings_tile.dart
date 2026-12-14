@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class SettingsTile extends StatelessWidget {
@@ -24,11 +23,7 @@ class SettingsTile extends StatelessWidget {
     return Card(
       child: ListTile(
         onTap: onTap,
-        leading: leading ??
-            Icon(
-              icon,
-              color: theme.colorScheme.primary,
-            ),
+        leading: leading ?? Icon(icon, color: theme.colorScheme.primary),
         title: Text(title),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right_rounded),

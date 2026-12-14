@@ -17,9 +17,7 @@ abstract final class TaskToggleAction {
 
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
-          controller.errorMessage ?? 'Could not update task.',
-        ),
+        content: Text(controller.errorMessage ?? 'Could not update task.'),
       ),
     );
   }

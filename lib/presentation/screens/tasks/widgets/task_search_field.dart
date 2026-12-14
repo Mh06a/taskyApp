@@ -3,10 +3,7 @@ import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/core/theme/app_colors.dart';
 
 class TaskSearchField extends StatelessWidget {
-  const TaskSearchField({
-    super.key,
-    required this.onChanged,
-  });
+  const TaskSearchField({super.key, required this.onChanged});
 
   final ValueChanged<String> onChanged;
 
@@ -21,8 +18,9 @@ class TaskSearchField extends StatelessWidget {
         hintText: 'Search tasks',
         prefixIcon: const Icon(Icons.search_rounded),
         filled: true,
-        fillColor: theme.colorScheme.surfaceContainerHighest
-            .withValues(alpha: AppColors.alphaMuted),
+        fillColor: theme.colorScheme.surfaceContainerHighest.withValues(
+          alpha: AppColors.alphaMuted,
+        ),
         contentPadding: EdgeInsets.symmetric(
           horizontal: AppSizes.s16,
           vertical: AppSizes.s16,
@@ -37,9 +35,7 @@ class TaskSearchField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSizes.r16),
-          borderSide: BorderSide(
-            color: theme.colorScheme.primary,
-          ),
+          borderSide: BorderSide(color: theme.colorScheme.primary),
         ),
       ),
     );

@@ -12,7 +12,10 @@ void main() {
 
     test('taskDescription validates max length', () {
       expect(Validators.taskDescription('Valid Desc'), isNull);
-      expect(Validators.taskDescription('a' * 301), ValidationError.descriptionTooLong);
+      expect(
+        Validators.taskDescription('a' * 301),
+        ValidationError.descriptionTooLong,
+      );
     });
 
     test('userName validates empty and too long names', () {
@@ -24,6 +27,23 @@ void main() {
     test('quote validates max length', () {
       expect(Validators.quote('Valid Quote'), isNull);
       expect(Validators.quote('a' * 121), ValidationError.quoteTooLong);
+    });
+
+    test('email validates empty and malformed addresses', () {
+      expect(Validators.email(''), ValidationError.emailEmpty);
+      expect(Validators.email('abc'), ValidationError.emailInvalid);
+      expect(Validators.email('a@b'), ValidationError.emailInvalid);
+      expect(Validators.email('a@b.co'), isNull);
+    });
+
+    test('newPassword enforces length limits', () {
+      expect(Validators.newPassword(''), ValidationError.passwordEmpty);
+      expect(Validators.newPassword('1234567'), ValidationError.passwordTooShort);
+      expect(Validators.newPassword('12345678'), isNull);
+      expect(
+        Validators.newPassword('a' * 73),
+        ValidationError.passwordTooLong,
+      );
     });
   });
 }

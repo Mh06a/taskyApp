@@ -39,9 +39,7 @@ class TaskStatusTabs extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppSizes.r12),
               child: AnimatedContainer(
                 duration: AppSizes.durationFast,
-                padding: EdgeInsets.symmetric(
-                  vertical: AppSizes.s16,
-                ),
+                padding: EdgeInsets.symmetric(vertical: AppSizes.s16),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? theme.colorScheme.surface
@@ -49,11 +47,13 @@ class TaskStatusTabs extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppSizes.r12),
                   boxShadow: isSelected
                       ? [
-                    BoxShadow(
-                      color: theme.colorScheme.shadow.withValues(alpha: AppColors.alphaSubtle),
-                      blurRadius: AppSizes.s8,
-                    ),
-                  ]
+                          BoxShadow(
+                            color: theme.colorScheme.shadow.withValues(
+                              alpha: AppColors.alphaSubtle,
+                            ),
+                            blurRadius: AppSizes.s8,
+                          ),
+                        ]
                       : null,
                 ),
                 child: Text(
@@ -63,9 +63,7 @@ class TaskStatusTabs extends StatelessWidget {
                     color: isSelected
                         ? theme.colorScheme.primary
                         : theme.colorScheme.onSurfaceVariant,
-                    fontWeight: isSelected
-                        ? FontWeight.w700
-                        : FontWeight.w500,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
               ),

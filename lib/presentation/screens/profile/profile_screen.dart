@@ -37,10 +37,7 @@ class ProfileScreen extends StatelessWidget {
                 AppSizes.s28,
               ),
               children: [
-                Text(
-                  'Your space',
-                  style: theme.textTheme.headlineLarge,
-                ),
+                Text('Your space', style: theme.textTheme.headlineLarge),
                 SizedBox(height: AppSizes.s20),
                 ProfileSummaryCard(
                   displayName: profileController.displayName,
@@ -54,33 +51,23 @@ class ProfileScreen extends StatelessWidget {
                   child: const Text('Edit profile'),
                 ),
                 SizedBox(height: AppSizes.s20),
-                Text(
-                  'Preferences',
-                  style: theme.textTheme.titleMedium,
-                ),
+                Text('Preferences', style: theme.textTheme.titleMedium),
                 SizedBox(height: AppSizes.s8),
                 SettingsTile(
-                  leading: const AppSvgIcon(
-                    assetPath: AppAssets.moonIcon,
-                  ),
+                  leading: const AppSvgIcon(assetPath: AppAssets.moonIcon),
                   title: 'Theme',
                   subtitle: _themeLabel(settingsController.themeMode),
                   onTap: () => AppearanceSheet.show(context),
                 ),
                 SizedBox(height: AppSizes.s8),
                 SettingsTile(
-                  leading: const AppSvgIcon(
-                    assetPath: AppAssets.languageIcon,
-                  ),
+                  leading: const AppSvgIcon(assetPath: AppAssets.languageIcon),
                   title: 'Language',
                   subtitle: _languageLabel(settingsController.language),
                   onTap: () => LanguageSheet.show(context),
                 ),
                 SizedBox(height: AppSizes.s24),
-                Text(
-                  'Your data',
-                  style: theme.textTheme.titleMedium,
-                ),
+                Text('Your data', style: theme.textTheme.titleMedium),
                 SizedBox(height: AppSizes.s8),
                 SettingsTile(
                   icon: Icons.storage_outlined,
@@ -103,10 +90,8 @@ class ProfileScreen extends StatelessWidget {
                   icon: Icons.info_outline_rounded,
                   title: 'About ${AppInfo.name}',
                   subtitle: 'Version ${AppInfo.version}',
-                  onTap: () => _showAbout(
-                    context,
-                    'A little focus. A lighter day.',
-                  ),
+                  onTap: () =>
+                      _showAbout(context, 'A little focus. A lighter day.'),
                 ),
                 SizedBox(height: AppSizes.s8),
                 SettingsTile(
@@ -137,9 +122,7 @@ class ProfileScreen extends StatelessWidget {
       context: context,
       applicationName: AppInfo.name,
       applicationVersion: AppInfo.version,
-      children: [
-        Text(message),
-      ],
+      children: [Text(message)],
     );
   }
 
@@ -149,23 +132,17 @@ class ProfileScreen extends StatelessWidget {
     final uri = Uri(
       scheme: 'mailto',
       path: AppInfo.supportEmail,
-      queryParameters: {
-        'subject': '${AppInfo.name} Support',
-      },
+      queryParameters: {'subject': '${AppInfo.name} Support'},
     );
 
     if (await launchUrl(uri)) return;
 
-    await Clipboard.setData(
-      const ClipboardData(text: AppInfo.supportEmail),
-    );
+    await Clipboard.setData(const ClipboardData(text: AppInfo.supportEmail));
 
     if (!context.mounted) return;
 
     messenger.showSnackBar(
-      const SnackBar(
-        content: Text('Support email copied to clipboard.'),
-      ),
+      const SnackBar(content: Text('Support email copied to clipboard.')),
     );
   }
 
@@ -178,9 +155,7 @@ class ProfileScreen extends StatelessWidget {
 
     if (tasksController.hasPendingOperations) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please wait a moment and try again.'),
-        ),
+        const SnackBar(content: Text('Please wait a moment and try again.')),
       );
       return;
     }
@@ -207,15 +182,10 @@ class ProfileScreen extends StatelessWidget {
 
     tasksController.clearLocalTasks();
 
-    await navigator.pushNamedAndRemoveUntil(
-      AppRoutes.welcome,
-          (_) => false,
-    );
+    await navigator.pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
 
     messenger.showSnackBar(
-      const SnackBar(
-        content: Text('All personal data has been cleared.'),
-      ),
+      const SnackBar(content: Text('All personal data has been cleared.')),
     );
   }
 

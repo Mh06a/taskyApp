@@ -8,9 +8,9 @@ class SectionHeader extends StatelessWidget {
     this.actionText,
     this.onAction,
   }) : assert(
-  (actionText == null) == (onAction == null),
-  'actionText and onAction must be provided together.',
-  );
+         (actionText == null) == (onAction == null),
+         'actionText and onAction must be provided together.',
+       );
 
   final String title;
   final String? actionText;
@@ -22,19 +22,12 @@ class SectionHeader extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(
-          child: Text(
-            title,
-            style: textTheme.titleLarge,
-          ),
-        ),
+        Expanded(child: Text(title, style: textTheme.titleLarge)),
         if (actionText != null)
           TextButton(
             onPressed: onAction,
             style: TextButton.styleFrom(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSizes.s8,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppSizes.s8),
             ),
             child: Text(actionText!),
           ),

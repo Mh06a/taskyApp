@@ -27,8 +27,8 @@ class FakeOnboardingRepo implements OnboardingRepository {
 void main() {
   group('OnboardingScreen', () {
     testWidgets('displays the first onboarding page', (
-        WidgetTester tester,
-        ) async {
+      WidgetTester tester,
+    ) async {
       final repo = FakeOnboardingRepo();
       final completeOnboarding = CompleteOnboarding(repo);
 
@@ -37,24 +37,22 @@ void main() {
           designSize: const Size(390, 844),
           builder: (context, child) => MaterialApp(
             home: ChangeNotifierProvider<OnboardingController>(
-              create: (_) => OnboardingController(completeOnboarding: completeOnboarding),
+              create: (_) =>
+                  OnboardingController(completeOnboarding: completeOnboarding),
               child: const OnboardingScreen(),
             ),
           ),
         ),
       );
 
-      expect(
-        find.text('Catch it before it slips away.'),
-        findsOneWidget,
-      );
+      expect(find.text('Catch it before it slips away.'), findsOneWidget);
 
       expect(find.text('Skip'), findsOneWidget);
     });
 
     testWidgets('moves to the next onboarding page', (
-        WidgetTester tester,
-        ) async {
+      WidgetTester tester,
+    ) async {
       final repo = FakeOnboardingRepo();
       final completeOnboarding = CompleteOnboarding(repo);
 
@@ -63,41 +61,43 @@ void main() {
           designSize: const Size(390, 844),
           builder: (context, child) => MaterialApp(
             home: ChangeNotifierProvider<OnboardingController>(
-              create: (_) => OnboardingController(completeOnboarding: completeOnboarding),
+              create: (_) =>
+                  OnboardingController(completeOnboarding: completeOnboarding),
               child: const OnboardingScreen(),
             ),
           ),
         ),
       );
 
-      await tester.drag(
-        find.byType(PageView),
-        const Offset(-500, 0),
-      );
+      await tester.drag(find.byType(PageView), const Offset(-500, 0));
 
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('See how far you’ve come.'),
-        findsOneWidget,
-      );
+      expect(find.text('See how far you’ve come.'), findsOneWidget);
     });
 
-    test('OnboardingController finishOnboarding returns true on Ok and false on Err', () async {
-      final repo = FakeOnboardingRepo();
-      final completeOnboarding = CompleteOnboarding(repo);
-      final controller = OnboardingController(completeOnboarding: completeOnboarding);
+    test(
+      'OnboardingController finishOnboarding returns true on Ok and false on Err',
+      () async {
+        final repo = FakeOnboardingRepo();
+        final completeOnboarding = CompleteOnboarding(repo);
+        final controller = OnboardingController(
+          completeOnboarding: completeOnboarding,
+        );
 
-      final success = await controller.finishOnboarding();
-      expect(success, true);
-      expect(repo.completed, true);
+        final success = await controller.finishOnboarding();
+        expect(success, true);
+        expect(repo.completed, true);
 
-      repo.shouldFail = true;
-      repo.completed = false;
-      final controllerFail = OnboardingController(completeOnboarding: completeOnboarding);
-      final failSuccess = await controllerFail.finishOnboarding();
-      expect(failSuccess, false);
-      expect(repo.completed, false);
-    });
+        repo.shouldFail = true;
+        repo.completed = false;
+        final controllerFail = OnboardingController(
+          completeOnboarding: completeOnboarding,
+        );
+        final failSuccess = await controllerFail.finishOnboarding();
+        expect(failSuccess, false);
+        expect(repo.completed, false);
+      },
+    );
   });
 }

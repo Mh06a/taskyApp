@@ -11,15 +11,15 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
   TaskFormController({
     required TasksController tasksController,
     Task? editingTask,
-  })  : _tasksController = tasksController,
-        _editingTask = editingTask,
-        titleController = TextEditingController(text: editingTask?.title),
-        descriptionController = TextEditingController(
-          text: editingTask?.description,
-        ),
-        _priority = editingTask?.priority ?? Priority.normal,
-        _dueDate = editingTask?.dueDate,
-        _hasDueTime = editingTask?.hasDueTime ?? false {
+  }) : _tasksController = tasksController,
+       _editingTask = editingTask,
+       titleController = TextEditingController(text: editingTask?.title),
+       descriptionController = TextEditingController(
+         text: editingTask?.description,
+       ),
+       _priority = editingTask?.priority ?? Priority.normal,
+       _dueDate = editingTask?.dueDate,
+       _hasDueTime = editingTask?.hasDueTime ?? false {
     titleController.addListener(_clearTitleError);
     descriptionController.addListener(_clearDescriptionError);
   }
@@ -54,14 +54,13 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
 
   String? get titleErrorText => switch (_titleError) {
     ValidationError.titleEmpty => 'Task title is required',
-    ValidationError.titleTooLong =>
-    'Maximum ${Limits.taskTitle} characters',
+    ValidationError.titleTooLong => 'Maximum ${Limits.taskTitle} characters',
     _ => null,
   };
 
   String? get descriptionErrorText => switch (_descriptionError) {
     ValidationError.descriptionTooLong =>
-    'Maximum ${Limits.taskDescription} characters',
+      'Maximum ${Limits.taskDescription} characters',
     _ => null,
   };
 
@@ -106,11 +105,7 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
     final current = _dueDate;
 
     if (current != null) {
-      _dueDate = DateTime(
-        current.year,
-        current.month,
-        current.day,
-      );
+      _dueDate = DateTime(current.year, current.month, current.day);
     }
 
     _hasDueTime = false;

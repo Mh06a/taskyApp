@@ -1,3 +1,5 @@
+import 'package:tasky/core/enums/validation_error.dart';
+import 'package:tasky/core/errors/failure.dart';
 import 'package:tasky/core/services/clock.dart';
 import 'package:tasky/core/utils/result.dart';
 import 'package:tasky/domain/repositories/notification_repository.dart';
@@ -8,23 +10,25 @@ final class DeleteTask {
     this._repository, {
     required Clock clock,
     NotificationRepository? notificationRepository,
-  })  : _clock = clock,
-        _notificationRepository = notificationRepository;
+  }) : _clock = clock,
+       _notificationRepository = notificationRepository;
 
   final TasksRepository _repository;
   final Clock _clock;
   final NotificationRepository? _notificationRepository;
 
-  Future<Result<void>> call(String id) async {
-    final now = _clock();
-    final result = await _repository.deleteTask(id, now);
+  Future<Result<void>> call(String id, String userId) async {
+    final cleanUserId = userId.trim();
+    if (cleanUserId.isEmpty) {
+      return Err<void>(const ValidationFailure(ValidationError.invalidUserId));
+    }
 
-    if (result.isOk && _notificationRepository != null) {
-      try {
-        await _notificationRepository.cancelReminder(id);
-      } catch (_) {
-        // Notification failure must not cause task deletion to fail.
-      }
+    final now = _clock();
+    final result = await _repository.deleteTask(id, cleanUserId, now);
+
+    if (result.isOk) {
+      // Best effort: a reminder problem must not fail the deletion.
+      await _notificationRepository?.cancelReminder(id);
     }
 
     return result;

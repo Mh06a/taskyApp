@@ -11,9 +11,9 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
     required GetProfile getProfile,
     required SaveProfile saveProfile,
     required ClearUserData clearUserData,
-  })  : _getProfile = getProfile,
-        _saveProfile = saveProfile,
-        _clearUserData = clearUserData;
+  }) : _getProfile = getProfile,
+       _saveProfile = saveProfile,
+       _clearUserData = clearUserData;
 
   final GetProfile _getProfile;
   final SaveProfile _saveProfile;
@@ -89,9 +89,7 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
     final updatedProfile = UserProfile(
       name: name,
       quote: quote,
-      avatarPath: removeAvatar
-          ? null
-          : avatarPath ?? current?.avatarPath,
+      avatarPath: removeAvatar ? null : avatarPath ?? current?.avatarPath,
     );
 
     var success = false;

@@ -12,9 +12,9 @@ class AddTaskScreen extends StatelessWidget {
   const AddTaskScreen({super.key});
 
   Future<void> _pickDate(
-      BuildContext context,
-      TaskFormController controller,
-      ) async {
+    BuildContext context,
+    TaskFormController controller,
+  ) async {
     final now = controller.now;
 
     final selected = await showDatePicker(
@@ -30,9 +30,9 @@ class AddTaskScreen extends StatelessWidget {
   }
 
   Future<void> _pickTime(
-      BuildContext context,
-      TaskFormController controller,
-      ) async {
+    BuildContext context,
+    TaskFormController controller,
+  ) async {
     if (controller.dueDate == null) return;
 
     final selected = await showTimePicker(
@@ -46,9 +46,9 @@ class AddTaskScreen extends StatelessWidget {
   }
 
   Future<void> _save(
-      BuildContext context,
-      TaskFormController controller,
-      ) async {
+    BuildContext context,
+    TaskFormController controller,
+  ) async {
     final saved = await controller.submit();
 
     if (!context.mounted) return;
@@ -61,9 +61,9 @@ class AddTaskScreen extends StatelessWidget {
     final message = controller.errorMessage;
 
     if (message != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -82,10 +82,7 @@ class AddTaskScreen extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.all(AppSizes.s20),
           children: [
-            Text(
-              'What needs to be done?',
-              style: theme.textTheme.titleMedium,
-            ),
+            Text('What needs to be done?', style: theme.textTheme.titleMedium),
             SizedBox(height: AppSizes.s8),
             TextField(
               controller: controller.titleController,
@@ -99,10 +96,7 @@ class AddTaskScreen extends StatelessWidget {
               ),
             ),
             SizedBox(height: AppSizes.s24),
-            Text(
-              'Description',
-              style: theme.textTheme.titleMedium,
-            ),
+            Text('Description', style: theme.textTheme.titleMedium),
             SizedBox(height: AppSizes.s8),
             TextField(
               controller: controller.descriptionController,
@@ -116,10 +110,7 @@ class AddTaskScreen extends StatelessWidget {
               ),
             ),
             SizedBox(height: AppSizes.s24),
-            Text(
-              'Priority',
-              style: theme.textTheme.titleMedium,
-            ),
+            Text('Priority', style: theme.textTheme.titleMedium),
             SizedBox(height: AppSizes.s12),
             SegmentedButton<Priority>(
               expandedInsets: EdgeInsets.zero,
@@ -148,10 +139,7 @@ class AddTaskScreen extends StatelessWidget {
               },
             ),
             SizedBox(height: AppSizes.s24),
-            Text(
-              'Schedule',
-              style: theme.textTheme.titleMedium,
-            ),
+            Text('Schedule', style: theme.textTheme.titleMedium),
             SizedBox(height: AppSizes.s12),
             Container(
               decoration: BoxDecoration(
@@ -170,8 +158,9 @@ class AddTaskScreen extends StatelessWidget {
                     subtitle: Text(
                       dueDate == null
                           ? 'Choose a due date'
-                          : MaterialLocalizations.of(context)
-                          .formatMediumDate(dueDate),
+                          : MaterialLocalizations.of(
+                              context,
+                            ).formatMediumDate(dueDate),
                     ),
                     onTap: () => _pickDate(context, controller),
                   ),
@@ -187,12 +176,12 @@ class AddTaskScreen extends StatelessWidget {
                     onChanged: dueDate == null
                         ? null
                         : (value) {
-                      if (value) {
-                        _pickTime(context, controller);
-                      } else {
-                        controller.removeTime();
-                      }
-                    },
+                            if (value) {
+                              _pickTime(context, controller);
+                            } else {
+                              controller.removeTime();
+                            }
+                          },
                   ),
                   if (time != null)
                     ListTile(
@@ -203,8 +192,7 @@ class AddTaskScreen extends StatelessWidget {
                       ),
                       title: const Text('Time'),
                       subtitle: Text(
-                        MaterialLocalizations.of(context)
-                            .formatTimeOfDay(time),
+                        MaterialLocalizations.of(context).formatTimeOfDay(time),
                       ),
                       onTap: () => _pickTime(context, controller),
                     ),

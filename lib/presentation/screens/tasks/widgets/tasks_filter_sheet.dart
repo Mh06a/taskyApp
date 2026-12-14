@@ -48,10 +48,7 @@ Future<void> showTasksFilterSheet(BuildContext context) async {
                   ),
                   SizedBox(height: AppSizes.s24),
 
-                  Text(
-                    'Sort by',
-                    style: theme.textTheme.titleMedium,
-                  ),
+                  Text('Sort by', style: theme.textTheme.titleMedium),
                   SizedBox(height: AppSizes.s8),
 
                   _SortOption(
@@ -87,9 +84,7 @@ Future<void> showTasksFilterSheet(BuildContext context) async {
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('High priority only'),
-                    subtitle: const Text(
-                      'Show only important tasks.',
-                    ),
+                    subtitle: const Text('Show only important tasks.'),
                     value: highPriorityOnly,
                     onChanged: (value) {
                       setSheetState(() {
@@ -104,9 +99,7 @@ Future<void> showTasksFilterSheet(BuildContext context) async {
                     text: 'Apply filters',
                     onPressed: () {
                       controller.changeSort(selectedSort);
-                      controller.toggleHighPriorityFilter(
-                        highPriorityOnly,
-                      );
+                      controller.toggleHighPriorityFilter(highPriorityOnly);
                       Navigator.pop(sheetContext);
                     },
                   ),
@@ -155,7 +148,9 @@ class _SortOption extends StatelessWidget {
           padding: EdgeInsets.all(AppSizes.s16),
           decoration: BoxDecoration(
             color: selected
-                ? theme.colorScheme.primary.withValues(alpha: AppColors.alphaSubtle)
+                ? theme.colorScheme.primary.withValues(
+                    alpha: AppColors.alphaSubtle,
+                  )
                 : theme.colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(AppSizes.r12),
             border: Border.all(
@@ -170,9 +165,7 @@ class _SortOption extends StatelessWidget {
                 child: Text(
                   title,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: selected
-                        ? FontWeight.w700
-                        : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
               ),
