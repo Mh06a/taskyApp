@@ -1,401 +1,605 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:tasky/core/enums/async_status.dart';
-import 'package:tasky/core/enums/priority.dart';
-import 'package:tasky/presentation/controllers/error_message_mixin.dart';
-import 'package:tasky/presentation/controllers/task_action_result.dart';
+import 'package:tasky/core/enums/due_group.dart';
 import 'package:tasky/core/enums/task_sort.dart';
 import 'package:tasky/core/enums/task_status_filter.dart';
+import 'package:tasky/core/extensions/date_extensions.dart';
 import 'package:tasky/core/services/clock.dart';
 import 'package:tasky/core/utils/result.dart';
+import 'package:tasky/domain/entities/recurrence_rule.dart';
 import 'package:tasky/domain/entities/task.dart';
+import 'package:tasky/domain/entities/task_instance.dart';
 import 'package:tasky/domain/entities/task_query.dart';
 import 'package:tasky/domain/entities/task_stats.dart';
+import 'package:tasky/domain/usecases/auth/get_current_user.dart';
 import 'package:tasky/domain/usecases/tasks/add_task.dart';
+import 'package:tasky/domain/usecases/tasks/complete_task_occurrence.dart';
 import 'package:tasky/domain/usecases/tasks/delete_task.dart';
 import 'package:tasky/domain/usecases/tasks/filter_and_sort_tasks.dart';
+import 'package:tasky/domain/usecases/tasks/get_task_instances.dart';
 import 'package:tasky/domain/usecases/tasks/get_tasks.dart';
+import 'package:tasky/domain/usecases/notifications/reschedule_all_reminders.dart';
 import 'package:tasky/domain/usecases/tasks/get_task_stats.dart';
+import 'package:tasky/domain/usecases/tasks/group_tasks_by_due_date.dart';
 import 'package:tasky/domain/usecases/tasks/restore_task.dart';
 import 'package:tasky/domain/usecases/tasks/toggle_task_done.dart';
 import 'package:tasky/domain/usecases/tasks/update_task.dart';
+import 'package:tasky/presentation/controllers/error_message_mixin.dart';
+import 'package:tasky/presentation/screens/tasks/models/task_action_result.dart';
+import 'package:tasky/presentation/screens/tasks/models/tasks_tab.dart';
 
+/// Holds the user's task instances (one-off tasks and the occurrences of
+/// recurring tasks) and prepares them for the Home and Tasks screens.
 class TasksController extends ChangeNotifier with ErrorMessageMixin {
   TasksController({
-    required GetTasks getTasks,
+    required GetCurrentUser getCurrentUser,
+    required GetTaskInstances getTaskInstances,
+    GetTasks? getTasks,
+    RescheduleAllReminders? rescheduleAllReminders,
     required AddTask addTask,
     required UpdateTask updateTask,
     required DeleteTask deleteTask,
     required ToggleTaskDone toggleTaskDone,
-    required FilterAndSortTasks filterAndSortTasks,
-    required GetTaskStats getTaskStats,
+    required CompleteTaskOccurrence completeTaskOccurrence,
     required RestoreTask restoreTask,
+    required FilterAndSortTasks filterAndSortTasks,
+    required GroupTasksByDueDate groupTasksByDueDate,
+    required GetTaskStats getTaskStats,
     Clock clock = DateTime.now,
-  }) : _getTasks = getTasks,
+  }) : _getCurrentUser = getCurrentUser,
+       _getTaskInstances = getTaskInstances,
+       _getTasks = getTasks,
+       _rescheduleAllReminders = rescheduleAllReminders,
        _addTask = addTask,
        _updateTask = updateTask,
        _deleteTask = deleteTask,
        _toggleTaskDone = toggleTaskDone,
-       _filterAndSortTasks = filterAndSortTasks,
-       _getTaskStats = getTaskStats,
+       _completeTaskOccurrence = completeTaskOccurrence,
        _restoreTask = restoreTask,
+       _filterAndSortTasks = filterAndSortTasks,
+       _groupTasksByDueDate = groupTasksByDueDate,
+       _getTaskStats = getTaskStats,
        _clock = clock;
 
-  final GetTasks _getTasks;
+  /// Recurring tasks are expanded inside this window around today. Missed
+  /// occurrences of the last [_lookBackDays] days stay on the list as overdue.
+  static const int _lookBackDays = 14;
+  static const int _lookAheadDays = 30;
+
+  final GetCurrentUser _getCurrentUser;
+  final GetTaskInstances _getTaskInstances;
+  final GetTasks? _getTasks;
+  final RescheduleAllReminders? _rescheduleAllReminders;
   final AddTask _addTask;
   final UpdateTask _updateTask;
   final DeleteTask _deleteTask;
   final ToggleTaskDone _toggleTaskDone;
-  final FilterAndSortTasks _filterAndSortTasks;
-  final GetTaskStats _getTaskStats;
+  final CompleteTaskOccurrence _completeTaskOccurrence;
   final RestoreTask _restoreTask;
+  final FilterAndSortTasks _filterAndSortTasks;
+  final GroupTasksByDueDate _groupTasksByDueDate;
+  final GetTaskStats _getTaskStats;
   final Clock _clock;
-  List<Task> _tasks = <Task>[];
-  TaskQuery _query = const TaskQuery();
+
+  String? _userId;
+  List<TaskInstance> _instances = <TaskInstance>[];
+  TaskQuery _query = const TaskQuery(sort: TaskSort.dueDate);
+  TasksTab _tab = TasksTab.all;
   AsyncStatus _loadStatus = AsyncStatus.initial;
-  final Set<String> _busyTaskIds = <String>{};
+  final Set<String> _busyKeys = <String>{};
   int _pendingSaves = 0;
   int _loadRequestId = 0;
+  bool _disposed = false;
+
+  List<TaskInstance>? _visibleCache;
 
   // State
-  List<Task> get tasks => List.unmodifiable(_tasks);
-  bool get hasTasks => _tasks.isNotEmpty;
+
+  List<TaskInstance> get instances => List.unmodifiable(_instances);
+  bool get hasTasks => _instances.isNotEmpty;
   TaskQuery get query => _query;
+  TasksTab get tab => _tab;
   AsyncStatus get loadStatus => _loadStatus;
   bool get isLoading => _loadStatus == AsyncStatus.loading;
   bool get isSaving => _pendingSaves > 0;
-  bool get hasPendingOperations => _pendingSaves > 0 || _busyTaskIds.isNotEmpty;
-  bool isTaskBusy(String id) => _busyTaskIds.contains(id);
+  bool get hasPendingOperations => _pendingSaves > 0 || _busyKeys.isNotEmpty;
+  bool isBusy(TaskInstance instance) => _busyKeys.contains(instance.key);
+  bool isTaskBusy(String taskId) =>
+      _busyKeys.any((key) => key == taskId || key.startsWith('$taskId@'));
   DateTime get currentTime => _clock();
+  String? get activeUserId => _userId;
 
-  // Derived lists
-  List<Task> get filteredTasks => _filterAndSortTasks(_tasks, _query);
-  List<Task> get highPriorityTasks => _filterAndSortTasks(
-    _tasks.where((task) => task.isHighPriority && !task.isDone).toList(),
-    const TaskQuery(sort: TaskSort.newest),
-  );
-  List<Task> get completedTasks => _filterAndSortTasks(
-    _tasks.where((task) => task.isDone).toList(),
-    const TaskQuery(sort: TaskSort.newest),
-  );
-  List<Task> get todayTasks => todayTasksFor(_clock());
+  // Tasks screen
 
-  List<Task> todayTasksFor(DateTime now) {
-    final highPriorityIds = highPriorityTasks.map((task) => task.id).toSet();
-
-    final visible = _tasks.where((task) {
-      if (task.isDone || highPriorityIds.contains(task.id)) {
-        return false;
-      }
-
-      return task.isOverdue(now) || task.isDueToday(now);
+  /// Counts for the Tasks header. Occurrences in the future are not counted,
+  /// so a daily task does not add a month of "open" items.
+  TaskStats get stats {
+    final now = _clock();
+    final today = now.dateOnly;
+    final current = _instances.where((instance) {
+      final date = instance.date;
+      return date == null || !date.dateOnly.isAfter(today);
     }).toList();
 
-    visible.sort((a, b) => _compareTodayOrder(a, b, now));
-
-    return visible;
+    return _getTaskStats.forInstances(current, now);
   }
 
-  int _compareTodayOrder(Task a, Task b, DateTime now) {
-    final aOverdue = a.isOverdue(now);
-    final bOverdue = b.isOverdue(now);
-
-    if (aOverdue != bOverdue) {
-      return aOverdue ? -1 : 1;
-    }
-
-    final dueA = a.dueDate;
-    final dueB = b.dueDate;
-
-    // Defensive fallback. Tasks in this section should have a due date.
-    if (dueA == null || dueB == null) {
-      return b.createdAt.compareTo(a.createdAt);
-    }
-
-    final dayA = DateTime(dueA.year, dueA.month, dueA.day);
-    final dayB = DateTime(dueB.year, dueB.month, dueB.day);
-
-    final byDay = dayA.compareTo(dayB);
-
-    if (byDay != 0) return byDay;
-
-    if (a.hasDueTime && b.hasDueTime) {
-      final byTime = dueA.compareTo(dueB);
-
-      if (byTime != 0) return byTime;
-    }
-
-    return b.createdAt.compareTo(a.createdAt);
+  /// Open items for the active tab, grouped by when they are due.
+  Map<DueGroup, List<TaskInstance>> get visibleGroups {
+    return _groupTasksByDueDate.forInstances(_visible, _clock());
   }
 
-  TaskStats get stats => _getTaskStats(_tasks, _clock());
+  /// Completed items for the active tab.
+  List<TaskInstance> get visibleCompleted {
+    return _visible.where((instance) => instance.isDone).toList();
+  }
 
-  TaskStats get todayStats => todayStatsFor(_clock());
+  bool get hasVisibleItems => _visible.isNotEmpty;
+
+  bool get hasCompleted => _instances.any((instance) => instance.isDone);
+
+  List<TaskInstance> get _visible {
+    if (_tab != TasksTab.overdue) {
+      final cached = _visibleCache;
+      if (cached != null) return cached;
+    }
+
+    final now = _clock();
+    final filtered = _filterAndSortTasks.forInstances(
+      _instances,
+      _query.copyWith(status: _statusFilterFor(_tab)),
+    );
+    final result = _tab == TasksTab.overdue
+        ? filtered.where((instance) => instance.isOverdue(now)).toList()
+        : filtered;
+
+    if (_tab == TasksTab.overdue) return result;
+    return _visibleCache = result;
+  }
+
+  TaskStatusFilter _statusFilterFor(TasksTab tab) {
+    return switch (tab) {
+      TasksTab.all => TaskStatusFilter.all,
+      TasksTab.open || TasksTab.overdue => TaskStatusFilter.todo,
+      TasksTab.completed => TaskStatusFilter.done,
+    };
+  }
+
+  // Home screen
+
+  /// What needs attention now: open overdue items and everything due today.
+  /// Items already done today come last.
+  List<TaskInstance> todayInstancesFor(DateTime now) {
+    final items = _instances
+        .where((i) => i.isOverdue(now) || i.isDueToday(now))
+        .toList();
+    final sorted = _filterAndSortTasks.forInstances(
+      items,
+      const TaskQuery(sort: TaskSort.dueDate),
+    );
+
+    return [
+      ...sorted.where((i) => !i.isDone),
+      ...sorted.where((i) => i.isDone),
+    ];
+  }
+
+  /// Open items due after today, soonest first.
+  List<TaskInstance> upcomingInstancesFor(DateTime now) {
+    final today = now.dateOnly;
+    final items = _instances.where((i) {
+      final date = i.date;
+      return !i.isDone && date != null && date.dateOnly.isAfter(today);
+    }).toList();
+
+    return _filterAndSortTasks.forInstances(
+      items,
+      const TaskQuery(sort: TaskSort.dueDate),
+    );
+  }
 
   TaskStats todayStatsFor(DateTime now) {
-    final items = _tasks.where((task) => task.isDueToday(now)).toList();
+    final items = _instances.where((i) => i.isDueToday(now)).toList();
 
-    return _getTaskStats(items, now);
+    return _getTaskStats.forInstances(items, now);
+  }
+
+  // Lookup
+
+  TaskInstance? findInstance(String taskId, DateTime? date) {
+    for (final instance in _instances) {
+      if (instance.task.id != taskId) continue;
+      if (date == null || instance.date?.dateOnly == date.dateOnly) {
+        return instance;
+      }
+    }
+
+    return null;
   }
 
   // Load
-  Future<void> loadTasks() async {
+
+  Future<void> loadTasks({String? userId}) async {
     final requestId = ++_loadRequestId;
 
     _loadStatus = AsyncStatus.loading;
+    final hadError = errorMessage != null;
     clearError();
-    notifyListeners();
+    if (!hadError) _notify();
 
-    final result = await _getTasks();
+    try {
+      final resolvedUserId = await _resolveUserId(userId);
+      if (_disposed || requestId != _loadRequestId) return;
 
-    // Ignore results from older requests.
-    if (requestId != _loadRequestId) return;
+      if (resolvedUserId == null) {
+        _failLoad();
+        return;
+      }
 
-    result.when(
-      ok: (items) {
-        _tasks = List<Task>.of(items, growable: true);
+      if (_userId != resolvedUserId) {
+        _userId = resolvedUserId;
+        _instances = <TaskInstance>[];
+        _visibleCache = null;
+      }
+
+      final ok = await _fetch(resolvedUserId, requestId);
+      if (_disposed || requestId != _loadRequestId) return;
+
+      if (ok) {
         _loadStatus = AsyncStatus.success;
-      },
-      err: (failure) {
-        debugPrint('Tasks load failed: $failure');
-        _loadStatus = AsyncStatus.failure;
-        errorMessage = 'Could not load tasks. Please try again.';
-      },
-    );
-
-    if (requestId == _loadRequestId) {
-      notifyListeners();
+        await refreshReminders();
+        _notify();
+      } else {
+        _failLoad();
+      }
+    } catch (error) {
+      if (_disposed || requestId != _loadRequestId) return;
+      debugPrint('Tasks load threw an exception: $error');
+      _failLoad();
     }
   }
 
+  /// Reconciles OS reminders against the active user's stored tasks.
+  /// Reminder failures are logged by the notification use case/repository and
+  /// never block task loading or editing.
+  Future<void> refreshReminders() async {
+    final userId = _userId;
+    final getTasks = _getTasks;
+    final rescheduleAll = _rescheduleAllReminders;
+    if (_disposed ||
+        userId == null ||
+        getTasks == null ||
+        rescheduleAll == null) {
+      return;
+    }
+
+    try {
+      final tasksResult = await getTasks(userId);
+      if (_disposed) return;
+      if (tasksResult.isErr) {
+        debugPrint(
+          'Could not load tasks for reminder reconciliation: '
+          '${tasksResult.failureOrNull}',
+        );
+        return;
+      }
+
+      final result = await rescheduleAll(
+        tasksResult.valueOrNull ?? const <Task>[],
+      );
+      if (result.isErr) {
+        debugPrint('Reminder reconciliation failed: ${result.failureOrNull}');
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Reminder reconciliation threw: $error\n$stackTrace');
+    }
+  }
+
+  Future<String?> _resolveUserId(String? userId) async {
+    final given = userId?.trim();
+    if (given != null && given.isNotEmpty) return given;
+
+    final result = await _getCurrentUser();
+    final id = result.valueOrNull?.id.trim();
+
+    return (id == null || id.isEmpty) ? null : id;
+  }
+
+  void _failLoad() {
+    _loadStatus = AsyncStatus.failure;
+    const message = 'Could not load tasks. Please try again.';
+    final alreadyShowingMessage = errorMessage == message;
+    errorMessage = message;
+    if (alreadyShowingMessage) _notify();
+  }
+
+  /// Reads the instances from the domain and stores them.
+  /// Returns false when the read failed or was superseded.
+  Future<bool> _fetch(String userId, int requestId) async {
+    final today = _clock().dateOnly;
+    final result = await _getTaskInstances(
+      userId: userId,
+      from: today.addCalendarDays(-_lookBackDays),
+      to: today.addCalendarDays(_lookAheadDays),
+    );
+
+    if (_disposed || requestId != _loadRequestId) return false;
+
+    return result.when(
+      ok: (items) {
+        _instances = List<TaskInstance>.of(items);
+        _visibleCache = null;
+        return true;
+      },
+      err: (failure) {
+        debugPrint('Tasks load failed: $failure');
+        return false;
+      },
+    );
+  }
+
+  /// Refreshes the list after a change without showing a loading state.
+  Future<void> _reload() async {
+    final userId = _userId;
+    if (userId == null || _disposed) return;
+
+    final requestId = ++_loadRequestId;
+    try {
+      if (await _fetch(userId, requestId)) {
+        _loadStatus = AsyncStatus.success;
+      }
+    } catch (error) {
+      debugPrint('Tasks reload threw an exception: $error');
+    }
+    _notify();
+  }
+
   // Add
+
   Future<bool> addNewTask({
     required String title,
     String description = '',
-    Priority priority = Priority.normal,
+    bool isImportant = false,
     DateTime? dueDate,
     bool hasDueTime = false,
+    RecurrenceRule? recurrenceRule,
   }) {
+    final userId = _userId;
+    if (_disposed || userId == null) {
+      errorMessage = 'Could not save task. Please try again.';
+      return Future.value(false);
+    }
+
     return _save(
       action: () => _addTask(
         title: title,
+        userId: userId,
         description: description,
-        priority: priority,
+        isImportant: isImportant,
         dueDate: dueDate,
         hasDueTime: hasDueTime,
+        recurrenceRule: recurrenceRule,
       ),
-      onSuccess: (task) {
-        _invalidatePendingLoads();
-        _tasks.insert(0, task);
-      },
       label: 'Task save',
       failureMessage: 'Could not save task. Please try again.',
     );
   }
 
   // Update
-  Future<bool> updateExistingTask(Task task) async {
-    if (!_busyTaskIds.add(task.id)) return false;
 
-    notifyListeners();
+  Future<bool> updateExistingTask(Task task) {
+    if (_disposed || task.userId != _userId) return Future.value(false);
 
-    try {
-      return await _save(
-        action: () => _updateTask(task),
-        onSuccess: _replaceTask,
-        label: 'Task update',
-        failureMessage: 'Could not update task. Please try again.',
-      );
-    } finally {
-      _busyTaskIds.remove(task.id);
-      notifyListeners();
-    }
+    return _save(
+      action: () => _updateTask(task),
+      label: 'Task update',
+      failureMessage: 'Could not update task. Please try again.',
+    );
   }
 
   // Toggle
-  Future<TaskActionResult> toggleDone(Task task) async {
-    if (!_busyTaskIds.add(task.id)) {
+
+  Future<TaskActionResult> toggleDone(TaskInstance instance) async {
+    if (_disposed || instance.task.userId != _userId) {
       return TaskActionResult.ignored;
     }
+    if (!_busyKeys.add(instance.key)) return TaskActionResult.ignored;
 
-    notifyListeners();
+    _notify();
 
     try {
       final success = await _perform(
-        action: () => _toggleTaskDone(task),
-        onSuccess: _replaceTask,
+        action: () => _toggleAction(instance),
         label: 'Task toggle',
         failureMessage: 'Could not update task status. Please try again.',
       );
 
       return success ? TaskActionResult.success : TaskActionResult.failed;
     } finally {
-      _busyTaskIds.remove(task.id);
-      notifyListeners();
+      _busyKeys.remove(instance.key);
+      _notify();
     }
   }
 
-  // Delete
-  Future<bool> removeTask(Task task) async {
-    if (!_busyTaskIds.add(task.id)) return false;
+  Future<Result<Object?>> _toggleAction(TaskInstance instance) async {
+    final date = instance.date;
+    if (instance.isRecurring && date != null) {
+      return _completeTaskOccurrence(
+        parentTaskId: instance.task.id,
+        userId: instance.task.userId,
+        occurrenceDate: date,
+        isDone: !instance.isDone,
+      );
+    }
 
-    notifyListeners();
+    return _toggleTaskDone(instance.task);
+  }
+
+  // Delete
+
+  Future<bool> removeTask(Task task) async {
+    if (_disposed || task.userId != _userId) return false;
+    if (!_busyKeys.add(task.id)) return false;
+
+    _notify();
 
     try {
       return await _perform(
-        action: () => _deleteTask(task.id),
-        onSuccess: (_) {
-          _invalidatePendingLoads();
-          _tasks.removeWhere((item) => item.id == task.id);
-        },
+        action: () => _deleteTask(task.id, task.userId),
         label: 'Task delete',
         failureMessage: 'Could not delete task. Please try again.',
       );
     } finally {
-      _busyTaskIds.remove(task.id);
-      notifyListeners();
+      _busyKeys.remove(task.id);
+      _notify();
     }
   }
 
   // Restore
+
   Future<bool> restoreTask(Task task) async {
-    final alreadyExists = _tasks.any((item) => item.id == task.id);
+    if (_disposed || task.userId != _userId) return false;
+    if (!_busyKeys.add(task.id)) return false;
 
-    if (alreadyExists) return false;
-
-    if (!_busyTaskIds.add(task.id)) return false;
-
-    notifyListeners();
+    _notify();
 
     try {
       return await _perform(
         action: () => _restoreTask(task),
-        onSuccess: (_) {
-          final exists = _tasks.any((item) => item.id == task.id);
-
-          if (exists) return;
-
-          _invalidatePendingLoads();
-          _tasks.insert(0, task);
-        },
         label: 'Task restore',
         failureMessage: 'Could not restore task. Please try again.',
       );
     } finally {
-      _busyTaskIds.remove(task.id);
-      notifyListeners();
+      _busyKeys.remove(task.id);
+      _notify();
     }
   }
 
   // Query
+
   void search(String value) {
     _updateQuery(_query.copyWith(searchText: value));
   }
 
-  void changeStatus(TaskStatusFilter status) {
-    _updateQuery(_query.copyWith(status: status));
+  void changeTab(TasksTab tab) {
+    if (_tab == tab) return;
+
+    _tab = tab;
+    _visibleCache = null;
+    _notify();
   }
 
   void changeSort(TaskSort sort) {
     _updateQuery(_query.copyWith(sort: sort));
   }
 
-  void toggleHighPriorityFilter(bool value) {
-    _updateQuery(_query.copyWith(onlyHighPriority: value));
+  /// Applies sort and tab together, as chosen in the sort-and-filter sheet.
+  void applyFilters({required TaskSort sort, required TasksTab tab}) {
+    final updatedQuery = _query.copyWith(sort: sort);
+    if (_tab == tab && _query == updatedQuery) return;
+
+    _tab = tab;
+    _query = updatedQuery;
+    _visibleCache = null;
+    _notify();
   }
 
   void resetFilters() {
-    _updateQuery(const TaskQuery());
+    const defaultQuery = TaskQuery(sort: TaskSort.dueDate);
+    if (_tab == TasksTab.all && _query == defaultQuery) return;
+
+    _tab = TasksTab.all;
+    _query = defaultQuery;
+    _visibleCache = null;
+    _notify();
   }
 
   // Local data
+
   void clearLocalTasks() {
     // Invalidate any load request that has not completed yet.
-    _invalidatePendingLoads();
+    _loadRequestId++;
 
-    _tasks.clear();
-    _query = const TaskQuery();
+    _instances = <TaskInstance>[];
+    _query = const TaskQuery(sort: TaskSort.dueDate);
+    _tab = TasksTab.all;
+    _visibleCache = null;
     _loadStatus = AsyncStatus.success;
+    final hadError = errorMessage != null;
     clearError();
-
-    notifyListeners();
+    if (!hadError) _notify();
+    unawaited(refreshReminders());
   }
 
   // Helpers
+
   void _updateQuery(TaskQuery query) {
+    if (_query == query) return;
+
     _query = query;
-    notifyListeners();
-  }
-
-  void _invalidatePendingLoads() {
-    _loadRequestId++;
-
-    if (_loadStatus == AsyncStatus.loading) {
-      _loadStatus = _tasks.isEmpty ? AsyncStatus.initial : AsyncStatus.success;
-    }
-  }
-
-  void _replaceTask(Task updated) {
-    final index = _tasks.indexWhere((item) => item.id == updated.id);
-
-    if (index < 0) return;
-
-    _invalidatePendingLoads();
-    _tasks[index] = updated;
+    _visibleCache = null;
+    _notify();
   }
 
   Future<bool> _save({
-    required Future<Result<Task>> Function() action,
-    required void Function(Task task) onSuccess,
+    required Future<Result<Object?>> Function() action,
     required String label,
     required String failureMessage,
   }) async {
     _pendingSaves++;
-    notifyListeners();
+    _notify();
 
     try {
       return await _perform(
         action: action,
-        onSuccess: onSuccess,
         label: label,
         failureMessage: failureMessage,
       );
     } finally {
       _pendingSaves--;
-      notifyListeners();
+      _notify();
     }
   }
 
-  Future<bool> _perform<T>({
-    required Future<Result<T>> Function() action,
-    required void Function(T value) onSuccess,
+  Future<bool> _perform({
+    required Future<Result<Object?>> Function() action,
     required String label,
     required String failureMessage,
   }) async {
     clearError();
 
-    final result = await action();
+    try {
+      final result = await action();
+      if (_disposed) return false;
 
-    final success = result.when(
-      ok: (value) {
-        onSuccess(value);
-        return true;
-      },
-      err: (failure) {
-        debugPrint('$label failed: $failure');
+      if (result.isErr) {
+        debugPrint('$label failed: ${result.failureOrNull}');
         errorMessage = failureMessage;
         return false;
-      },
-    );
+      }
 
-    notifyListeners();
-    return success;
+      await _reload();
+      return true;
+    } catch (error) {
+      if (_disposed) return false;
+      debugPrint('$label threw an exception: $error');
+      errorMessage = failureMessage;
+      return false;
+    }
   }
 
-  Task? findTaskById(String id) {
-    for (final task in _tasks) {
-      if (task.id == id) return task;
-    }
+  @override
+  void dispose() {
+    _disposed = true;
+    _loadRequestId++;
+    disposeErrorMessages();
+    super.dispose();
+  }
 
-    return null;
+  void _notify() {
+    if (_disposed) return;
+    notifyListeners();
   }
 }

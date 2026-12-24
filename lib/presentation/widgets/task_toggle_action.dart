@@ -1,23 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:tasky/presentation/controllers/task_action_result.dart';
-import 'package:tasky/domain/entities/task.dart';
-import 'package:tasky/presentation/controllers/tasks_controller.dart';
+import 'package:tasky/l10n/app_localizations.dart';
 
-abstract final class TaskToggleAction {
-  static Future<void> run(BuildContext context, Task task) async {
-    final controller = context.read<TasksController>();
-    final messenger = ScaffoldMessenger.of(context);
+class TaskToggleAction extends StatelessWidget {
+  const TaskToggleAction({
+    super.key,
+    required this.isDone,
+    required this.onChanged,
+  });
 
-    final result = await controller.toggleDone(task);
+  final bool isDone;
+  final ValueChanged<bool?>? onChanged;
 
-    if (result != TaskActionResult.failed || !messenger.mounted) {
-      return;
-    }
-
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(controller.errorMessage ?? 'Could not update task.'),
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: isDone
+          ? AppLocalizations.of(context)!.markNotDone
+          : AppLocalizations.of(context)!.markDone,
+      child: Checkbox(
+        value: isDone,
+        onChanged: onChanged,
+        visualDensity: VisualDensity.compact,
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
     );
   }

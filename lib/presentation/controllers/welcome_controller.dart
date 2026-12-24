@@ -16,12 +16,14 @@ class WelcomeController extends ChangeNotifier with ErrorMessageMixin {
 
   String? _nameError;
   bool _validated = false;
+  bool _isSaving = false;
+  bool _disposed = false;
 
   String? get nameError => _nameError;
-  bool get isSaving => _profileController.isSaving;
+  bool get isSaving => _isSaving || _profileController.isSaving;
 
   void _onNameChanged() {
-    if (_validated) {
+    if (!_disposed && _validated) {
       _validateName();
     }
   }
@@ -35,10 +37,11 @@ class WelcomeController extends ChangeNotifier with ErrorMessageMixin {
         'Name cannot exceed ${Limits.userName} characters',
       _ => null,
     };
-    notifyListeners();
+    _notify();
   }
 
   Future<bool> continueSave() async {
+    if (_disposed || isSaving) return false;
     _validated = true;
     _validateName();
 
@@ -47,25 +50,41 @@ class WelcomeController extends ChangeNotifier with ErrorMessageMixin {
     }
 
     clearError();
-    final name = nameController.text.trim();
-    final success = await _profileController.save(
-      name: name,
-      quote: Limits.defaultQuote,
-    );
-
-    if (!success) {
-      errorMessage =
-          _profileController.errorMessage ?? 'Could not save your profile';
+    _isSaving = true;
+    _notify();
+    try {
+      final success = await _profileController.save(
+        name: nameController.text.trim(),
+        quote: Limits.defaultQuote,
+      );
+      if (_disposed) return success;
+      if (!success) {
+        errorMessage =
+            _profileController.errorMessage ?? 'Could not save your profile';
+      }
+      return success;
+    } catch (error) {
+      if (!_disposed) {
+        debugPrint('Welcome profile save failed: $error');
+        errorMessage = 'Could not save your profile';
+      }
+      return false;
+    } finally {
+      _isSaving = false;
+      _notify();
     }
-
-    notifyListeners();
-    return success;
   }
 
   @override
   void dispose() {
+    _disposed = true;
+    disposeErrorMessages();
     nameController.removeListener(_onNameChanged);
     nameController.dispose();
     super.dispose();
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
   }
 }

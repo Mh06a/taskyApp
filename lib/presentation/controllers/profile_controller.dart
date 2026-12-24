@@ -4,6 +4,7 @@ import 'package:tasky/domain/entities/user_profile.dart';
 import 'package:tasky/domain/usecases/profile/clear_user_data.dart';
 import 'package:tasky/domain/usecases/profile/get_profile.dart';
 import 'package:tasky/domain/usecases/profile/save_profile.dart';
+import 'package:tasky/domain/usecases/auth/get_current_user.dart';
 import 'package:tasky/presentation/controllers/error_message_mixin.dart';
 
 class ProfileController extends ChangeNotifier with ErrorMessageMixin {
@@ -11,23 +12,29 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
     required GetProfile getProfile,
     required SaveProfile saveProfile,
     required ClearUserData clearUserData,
+    required GetCurrentUser getCurrentUser,
   }) : _getProfile = getProfile,
        _saveProfile = saveProfile,
-       _clearUserData = clearUserData;
+       _clearUserData = clearUserData,
+       _getCurrentUser = getCurrentUser;
 
   final GetProfile _getProfile;
   final SaveProfile _saveProfile;
   final ClearUserData _clearUserData;
+  final GetCurrentUser _getCurrentUser;
+  String? _userId;
 
   UserProfile? _profile;
 
   AsyncStatus _loadStatus = AsyncStatus.initial;
   AsyncStatus _saveStatus = AsyncStatus.initial;
   AsyncStatus _clearStatus = AsyncStatus.initial;
+  bool _disposed = false;
 
   // State
 
   UserProfile? get profile => _profile;
+  String? get activeUserId => _userId;
 
   AsyncStatus get loadStatus => _loadStatus;
   AsyncStatus get saveStatus => _saveStatus;
@@ -41,33 +48,55 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
 
   String get displayName {
     final name = _profile?.name.trim() ?? '';
-    return name.isEmpty ? 'Your name' : name;
+    return name;
   }
 
   // Load
 
   Future<void> loadProfile() async {
-    if (isLoading || isSaving || isClearing) return;
+    if (_disposed || isLoading || isSaving || isClearing) return;
 
     _loadStatus = AsyncStatus.loading;
     clearError();
     notifyListeners();
 
-    final result = await _getProfile();
-
-    result.when(
-      ok: (profile) {
-        _profile = profile;
-        _loadStatus = AsyncStatus.success;
-      },
-      err: (failure) {
-        debugPrint('Profile load failed: $failure');
+    try {
+      final userResult = await _getCurrentUser();
+      if (_disposed) return;
+      final user = userResult.valueOrNull;
+      if (user == null || user.id.trim().isEmpty) {
+        _userId = null;
+        _profile = null;
         _loadStatus = AsyncStatus.failure;
-        errorMessage = 'Something went wrong. Please try again.';
-      },
-    );
+        errorMessage = 'Could not load profile. Please try again.';
+        _notify();
+        return;
+      }
+      if (_userId != user.id) {
+        _userId = user.id;
+        _profile = null;
+      }
+      final result = await _getProfile(user.id);
+      if (_disposed) return;
 
-    notifyListeners();
+      result.when(
+        ok: (profile) {
+          _profile = profile;
+          _loadStatus = AsyncStatus.success;
+        },
+        err: (failure) {
+          debugPrint('Profile load failed: $failure');
+          _loadStatus = AsyncStatus.failure;
+          errorMessage = 'Something went wrong. Please try again.';
+        },
+      );
+    } catch (error) {
+      if (_disposed) return;
+      debugPrint('Profile load threw an exception: $error');
+      _loadStatus = AsyncStatus.failure;
+      errorMessage = 'Could not load profile. Please try again.';
+    }
+    _notify();
   }
 
   // Save
@@ -78,7 +107,7 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
     String? avatarPath,
     bool removeAvatar = false,
   }) async {
-    if (isLoading || isSaving || isClearing) return false;
+    if (_disposed || isLoading || isSaving || isClearing) return false;
 
     _saveStatus = AsyncStatus.loading;
     clearError();
@@ -86,37 +115,65 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
 
     final current = _profile;
 
-    final updatedProfile = UserProfile(
-      name: name,
-      quote: quote,
-      avatarPath: removeAvatar ? null : avatarPath ?? current?.avatarPath,
-    );
+    final userId = _userId;
+    if (userId == null) {
+      _saveStatus = AsyncStatus.failure;
+      errorMessage = 'Could not save profile. Please try again.';
+      notifyListeners();
+      return false;
+    }
+    final nextAvatarPath = removeAvatar
+        ? null
+        : avatarPath ?? current?.avatarPath;
+    final updatedProfile =
+        current?.copyWith(
+          name: name,
+          quote: quote,
+          avatarPath: nextAvatarPath,
+          avatarStoragePath: nextAvatarPath == current.avatarPath
+              ? current.avatarStoragePath
+              : null,
+        ) ??
+        UserProfile(
+          userId: userId,
+          name: name,
+          quote: quote,
+          avatarPath: nextAvatarPath,
+        );
 
     var success = false;
 
-    final result = await _saveProfile(updatedProfile);
+    try {
+      final result = await _saveProfile(updatedProfile);
+      if (_disposed) return false;
 
-    result.when(
-      ok: (savedProfile) {
-        _profile = savedProfile;
-        _saveStatus = AsyncStatus.success;
-        success = true;
-      },
-      err: (failure) {
-        debugPrint('Profile save failed: $failure');
-        _saveStatus = AsyncStatus.failure;
-        errorMessage = 'Something went wrong. Please try again.';
-      },
-    );
+      result.when(
+        ok: (savedProfile) {
+          _profile = savedProfile;
+          _saveStatus = AsyncStatus.success;
+          success = true;
+        },
+        err: (failure) {
+          debugPrint('Profile save failed: $failure');
+          _saveStatus = AsyncStatus.failure;
+          errorMessage = 'Something went wrong. Please try again.';
+        },
+      );
+    } catch (error) {
+      if (_disposed) return false;
+      debugPrint('Profile save threw an exception: $error');
+      _saveStatus = AsyncStatus.failure;
+      errorMessage = 'Could not save profile. Please try again.';
+    }
 
-    notifyListeners();
+    _notify();
     return success;
   }
 
   // Clear user data
 
   Future<bool> clearUserData() async {
-    if (isLoading || isSaving || isClearing) return false;
+    if (_disposed || isLoading || isSaving || isClearing) return false;
 
     _clearStatus = AsyncStatus.loading;
     clearError();
@@ -124,22 +181,48 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
 
     var success = false;
 
-    final result = await _clearUserData();
+    final userId = _userId;
+    if (userId == null) {
+      _clearStatus = AsyncStatus.failure;
+      errorMessage = 'Could not clear data. Please try again.';
+      notifyListeners();
+      return false;
+    }
+    try {
+      final result = await _clearUserData(userId);
+      if (_disposed) return false;
 
-    result.when(
-      ok: (_) {
-        _profile = null;
-        _clearStatus = AsyncStatus.success;
-        success = true;
-      },
-      err: (failure) {
-        debugPrint('Profile clear failed: $failure');
-        _clearStatus = AsyncStatus.failure;
-        errorMessage = 'Could not clear data. Please try again.';
-      },
-    );
+      result.when(
+        ok: (_) {
+          _profile = null;
+          _clearStatus = AsyncStatus.success;
+          success = true;
+        },
+        err: (failure) {
+          debugPrint('Profile clear failed: $failure');
+          _clearStatus = AsyncStatus.failure;
+          errorMessage = 'Could not clear data. Please try again.';
+        },
+      );
+    } catch (error) {
+      if (_disposed) return false;
+      debugPrint('Profile clear threw an exception: $error');
+      _clearStatus = AsyncStatus.failure;
+      errorMessage = 'Could not clear data. Please try again.';
+    }
 
-    notifyListeners();
+    _notify();
     return success;
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    disposeErrorMessages();
+    super.dispose();
   }
 }

@@ -110,7 +110,10 @@ final class SyncRepositoryImpl implements SyncRepository {
 
       // Tasks are reconciled by their stable task ID.
       final localTasks = await _localDataSource.getPendingSyncTasks(userId);
-      final remoteTasks = await _remoteDataSource.fetchRemoteTasks(userId, null);
+      final remoteTasks = await _remoteDataSource.fetchRemoteTasks(
+        userId,
+        null,
+      );
       final localTasksById = {for (final task in localTasks) task.id: task};
       final remoteTasksById = {for (final task in remoteTasks) task.id: task};
 
@@ -261,7 +264,10 @@ final class SyncRepositoryImpl implements SyncRepository {
     return '${occurrence.parentTaskId}|$year-$month-$day';
   }
 
-  static bool _sameJson(Map<String, Object?> first, Map<String, Object?> second) {
+  static bool _sameJson(
+    Map<String, Object?> first,
+    Map<String, Object?> second,
+  ) {
     return json.encode(first) == json.encode(second);
   }
 
@@ -272,11 +278,7 @@ final class SyncRepositoryImpl implements SyncRepository {
     if (localProfile == null && remoteProfile == null) return;
 
     if (remoteProfile == null) {
-      await _pushLocalProfile(
-        userId,
-        localProfile!,
-        previousRemotePath: null,
-      );
+      await _pushLocalProfile(userId, localProfile!, previousRemotePath: null);
       return;
     }
 
@@ -387,7 +389,8 @@ final class SyncRepositoryImpl implements SyncRepository {
       }
 
       final localAlreadyMatches =
-          local != null && local.avatarPath != null &&
+          local != null &&
+          local.avatarPath != null &&
           local.avatarStoragePath == remotePath;
 
       if (localAlreadyMatches) {

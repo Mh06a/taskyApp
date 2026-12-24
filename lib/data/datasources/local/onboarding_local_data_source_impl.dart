@@ -17,7 +17,8 @@ final class OnboardingLocalDataSourceImpl implements OnboardingLocalDataSource {
       StorageKeys.onboardingCompleted,
       true,
     );
-    if (!success)
+    if (!success) {
       throw const StorageException('Could not save onboarding state.');
+    }
   }
 }

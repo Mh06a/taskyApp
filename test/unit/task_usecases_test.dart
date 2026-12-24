@@ -125,20 +125,23 @@ class FakeTasksRepository implements TasksRepository {
 class FakeNotificationRepository implements NotificationRepository {
   final scheduled = <String, DateTime>{};
   final cancelled = <String>[];
+  Result<void> scheduleResult = const Ok(null);
+  Result<void> cancelResult = const Ok(null);
 
   @override
   Future<Result<bool>> requestPermission() async => const Ok(true);
 
   @override
   Future<Result<void>> scheduleReminder(Task task, DateTime at) async {
+    if (scheduleResult.isErr) return scheduleResult;
     scheduled[task.id] = at;
-    return const Ok(null);
+    return scheduleResult;
   }
 
   @override
   Future<Result<void>> cancelReminder(String taskId) async {
     cancelled.add(taskId);
-    return const Ok(null);
+    return cancelResult;
   }
 
   @override
@@ -157,7 +160,7 @@ void main() {
     final now = DateTime(2025, 1, 10, 12, 0);
     const userId = 'user_1';
 
-    test('FilterAndSortTasks filters and sorts correctly', () {
+    test('FilterAndSortTasks filters and sorts by newest by default', () {
       const filterSort = FilterAndSortTasks();
       final tasks = [
         Task(
@@ -182,12 +185,9 @@ void main() {
       expect(filtered.length, 1);
       expect(filtered.first.id, '1');
 
-      final sortedByImportant = filterSort(
-        tasks,
-        const TaskQuery(onlyImportant: true),
-      );
-      expect(sortedByImportant.length, 1);
-      expect(sortedByImportant.first.id, '2');
+      final sortedByNewest = filterSort(tasks, const TaskQuery());
+      expect(sortedByNewest.length, 2);
+      expect(sortedByNewest.first.id, '2');
     });
 
     test('GetTaskStats calculates correctly', () {
@@ -501,49 +501,51 @@ void main() {
         updatedAt: created,
         completedAt: created,
       );
-      final instances = GetTaskInstances(
-        repository: FakeTasksRepository(),
-      ).build(
-        [task],
-        [done],
-        from: DateTime(2025, 1, 10),
-        to: DateTime(2025, 1, 12),
-      );
+      final instances = GetTaskInstances(repository: FakeTasksRepository())
+          .build(
+            [task],
+            [done],
+            from: DateTime(2025, 1, 10),
+            to: DateTime(2025, 1, 12),
+          );
       expect(instances.length, 3);
       expect(instances.map((i) => i.isDone), [false, true, false]);
     });
 
-    test('CompleteTaskOccurrence rejects a date that is not an occurrence', () async {
-      final repo = FakeTasksRepository()
-        ..tasks = [
-          Task(
-            id: 'w1',
-            userId: userId,
-            title: 'Weekly',
-            createdAt: created,
-            updatedAt: created,
-            dueDate: DateTime(2025, 1, 6, 9, 0), // Monday
-            hasDueTime: true,
-            recurrenceRule: RecurrenceRule(
-              frequency: RecurrenceFrequency.weekly,
-              daysOfWeek: const [1],
+    test(
+      'CompleteTaskOccurrence rejects a date that is not an occurrence',
+      () async {
+        final repo = FakeTasksRepository()
+          ..tasks = [
+            Task(
+              id: 'w1',
+              userId: userId,
+              title: 'Weekly',
+              createdAt: created,
+              updatedAt: created,
+              dueDate: DateTime(2025, 1, 6, 9, 0), // Monday
+              hasDueTime: true,
+              recurrenceRule: RecurrenceRule(
+                frequency: RecurrenceFrequency.weekly,
+                daysOfWeek: const [1],
+              ),
             ),
-          ),
-        ];
-      final complete = CompleteTaskOccurrence(
-        repository: repo,
-        idGenerator: FakeIdGenerator(),
-        clock: () => created,
-      );
-      final result = await complete(
-        parentTaskId: 'w1',
-        userId: userId,
-        occurrenceDate: DateTime(2025, 1, 8), // Wednesday
-        isDone: true,
-      );
-      expect(result.isErr, true);
-      expect(repo.occurrences, isEmpty);
-    });
+          ];
+        final complete = CompleteTaskOccurrence(
+          repository: repo,
+          idGenerator: FakeIdGenerator(),
+          clock: () => created,
+        );
+        final result = await complete(
+          parentTaskId: 'w1',
+          userId: userId,
+          occurrenceDate: DateTime(2025, 1, 8), // Wednesday
+          isDone: true,
+        );
+        expect(result.isErr, true);
+        expect(repo.occurrences, isEmpty);
+      },
+    );
 
     test('RefreshTaskReminder skips completed occurrences', () async {
       final task = daily(dueDate: DateTime(2025, 1, 10, 9, 0));
@@ -571,27 +573,91 @@ void main() {
       expect(notifications.scheduled[task.id], DateTime(2025, 1, 11, 9, 0));
     });
 
-    test('RefreshTaskReminder cancels when a one-off task is in the past', () async {
-      final task = Task(
-        id: 't1',
+    test('reminder scheduling failure does not fail a saved task', () async {
+      final fakeNow = DateTime(2025, 1, 10, 12, 0);
+      final repository = FakeTasksRepository();
+      final notifications = FakeNotificationRepository()
+        ..scheduleResult = const Err(StorageFailure());
+      final refresh = RefreshTaskReminder(
+        tasksRepository: repository,
+        notificationRepository: notifications,
+        clock: () => fakeNow,
+      );
+      final add = AddTask(
+        repository: repository,
+        idGenerator: FakeIdGenerator(),
+        clock: () => fakeNow,
+        refreshReminder: refresh,
+      );
+
+      final result = await add(
+        title: 'Reminder task',
         userId: userId,
-        title: 'Past',
-        createdAt: created,
-        updatedAt: created,
-        dueDate: DateTime(2025, 1, 2, 9, 0),
+        dueDate: fakeNow.add(const Duration(minutes: 5)),
         hasDueTime: true,
       );
-      final notifications = FakeNotificationRepository();
-      final refresh = RefreshTaskReminder(
-        tasksRepository: FakeTasksRepository(),
-        notificationRepository: notifications,
-        clock: () => DateTime(2025, 1, 3),
-      );
 
-      await refresh(task);
-
+      expect(result.isOk, isTrue);
+      expect(repository.tasks, hasLength(1));
       expect(notifications.scheduled, isEmpty);
-      expect(notifications.cancelled, ['t1']);
     });
+
+    test('updating a reminder replaces its previous scheduled time', () async {
+      final fakeNow = DateTime(2025, 1, 10, 12, 0);
+      final original = Task(
+        id: 'reminder_update',
+        userId: userId,
+        title: 'Reminder task',
+        createdAt: fakeNow,
+        updatedAt: fakeNow,
+        dueDate: fakeNow.add(const Duration(minutes: 5)),
+        hasDueTime: true,
+      );
+      final repository = FakeTasksRepository()..tasks.add(original);
+      final notifications = FakeNotificationRepository()
+        ..scheduled[original.id] = original.dueDate!;
+      final refresh = RefreshTaskReminder(
+        tasksRepository: repository,
+        notificationRepository: notifications,
+        clock: () => fakeNow,
+      );
+      final update = UpdateTask(
+        repository: repository,
+        clock: () => fakeNow,
+        refreshReminder: refresh,
+      );
+      final changedTime = fakeNow.add(const Duration(minutes: 10));
+
+      final result = await update(original.copyWith(dueDate: changedTime));
+
+      expect(result.isOk, isTrue);
+      expect(notifications.scheduled[original.id], changedTime);
+    });
+
+    test(
+      'RefreshTaskReminder cancels when a one-off task is in the past',
+      () async {
+        final task = Task(
+          id: 't1',
+          userId: userId,
+          title: 'Past',
+          createdAt: created,
+          updatedAt: created,
+          dueDate: DateTime(2025, 1, 2, 9, 0),
+          hasDueTime: true,
+        );
+        final notifications = FakeNotificationRepository();
+        final refresh = RefreshTaskReminder(
+          tasksRepository: FakeTasksRepository(),
+          notificationRepository: notifications,
+          clock: () => DateTime(2025, 1, 3),
+        );
+
+        await refresh(task);
+
+        expect(notifications.scheduled, isEmpty);
+        expect(notifications.cancelled, ['t1']);
+      },
+    );
   });
 }

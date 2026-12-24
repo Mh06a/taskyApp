@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:tasky/core/enums/validation_error.dart';
 import 'package:tasky/core/errors/failure.dart';
 import 'package:tasky/core/services/clock.dart';
@@ -28,7 +30,14 @@ final class DeleteTask {
 
     if (result.isOk) {
       // Best effort: a reminder problem must not fail the deletion.
-      await _notificationRepository?.cancelReminder(id);
+      final reminderResult = await _notificationRepository?.cancelReminder(id);
+      if (reminderResult?.isErr == true) {
+        developer.log(
+          'Could not cancel reminder for deleted task $id.',
+          name: 'tasky.notifications',
+          error: reminderResult?.failureOrNull,
+        );
+      }
     }
 
     return result;

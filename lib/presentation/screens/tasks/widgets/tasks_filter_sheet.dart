@@ -1,181 +1,120 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:tasky/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
-import 'package:tasky/core/theme/app_colors.dart';
 import 'package:tasky/core/enums/task_sort.dart';
 import 'package:tasky/presentation/controllers/tasks_controller.dart';
+import 'package:tasky/presentation/screens/tasks/models/tasks_tab.dart';
+import 'package:tasky/presentation/formatters/tasks_tab_label.dart';
+import 'package:tasky/presentation/screens/tasks/widgets/tasks_filter_pill.dart';
 import 'package:tasky/presentation/widgets/app_button.dart';
+import 'package:tasky/presentation/widgets/app_outlined_button.dart';
+import 'package:tasky/presentation/widgets/radio_option_tile.dart';
+import 'package:tasky/presentation/widgets/section_label.dart';
+import 'package:tasky/presentation/widgets/sheet_header.dart';
 
-Future<void> showTasksFilterSheet(BuildContext context) async {
-  final controller = context.read<TasksController>();
+/// Bottom sheet to choose the sort order and which tasks to show.
+/// The choices are applied only when Apply Filters is pressed.
+class TasksFilterSheet extends StatefulWidget {
+  const TasksFilterSheet({super.key});
 
-  var selectedSort = controller.query.sort;
-  var highPriorityOnly = controller.query.onlyHighPriority;
+  static Future<void> show(BuildContext context) {
+    final controller = context.read<TasksController>();
 
-  await showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (sheetContext) {
-      final theme = Theme.of(sheetContext);
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => ChangeNotifierProvider<TasksController>.value(
+        value: controller,
+        child: const TasksFilterSheet(),
+      ),
+    );
+  }
 
-      return StatefulBuilder(
-        builder: (context, setSheetState) {
-          return SafeArea(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSizes.s20,
-                AppSizes.s8,
-                AppSizes.s20,
-                AppSizes.s24,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Sort & filter',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  SizedBox(height: AppSizes.s4),
-                  Text(
-                    'Keep what matters in view.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  SizedBox(height: AppSizes.s24),
-
-                  Text('Sort by', style: theme.textTheme.titleMedium),
-                  SizedBox(height: AppSizes.s8),
-
-                  _SortOption(
-                    title: 'Newest first',
-                    selected: selectedSort == TaskSort.newest,
-                    onTap: () {
-                      setSheetState(() {
-                        selectedSort = TaskSort.newest;
-                      });
-                    },
-                  ),
-                  _SortOption(
-                    title: 'Due date',
-                    selected: selectedSort == TaskSort.dueDate,
-                    onTap: () {
-                      setSheetState(() {
-                        selectedSort = TaskSort.dueDate;
-                      });
-                    },
-                  ),
-                  _SortOption(
-                    title: 'Priority',
-                    selected: selectedSort == TaskSort.priority,
-                    onTap: () {
-                      setSheetState(() {
-                        selectedSort = TaskSort.priority;
-                      });
-                    },
-                  ),
-
-                  SizedBox(height: AppSizes.s20),
-
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('High priority only'),
-                    subtitle: const Text('Show only important tasks.'),
-                    value: highPriorityOnly,
-                    onChanged: (value) {
-                      setSheetState(() {
-                        highPriorityOnly = value;
-                      });
-                    },
-                  ),
-
-                  SizedBox(height: AppSizes.s16),
-
-                  AppButton(
-                    text: 'Apply filters',
-                    onPressed: () {
-                      controller.changeSort(selectedSort);
-                      controller.toggleHighPriorityFilter(highPriorityOnly);
-                      Navigator.pop(sheetContext);
-                    },
-                  ),
-
-                  Center(
-                    child: TextButton(
-                      onPressed: () {
-                        controller.resetFilters();
-                        Navigator.pop(sheetContext);
-                      },
-                      child: const Text('Reset filters'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      );
-    },
-  );
+  @override
+  State<TasksFilterSheet> createState() => _TasksFilterSheetState();
 }
 
-class _SortOption extends StatelessWidget {
-  const _SortOption({
-    required this.title,
-    required this.selected,
-    required this.onTap,
-  });
+class _TasksFilterSheetState extends State<TasksFilterSheet> {
+  late TaskSort _sort;
+  late TasksTab _tab;
 
-  final String title;
-  final bool selected;
-  final VoidCallback onTap;
+  @override
+  void initState() {
+    super.initState();
+    final controller = context.read<TasksController>();
+    // "Important first" is not offered by the design; fall back to due date.
+    _sort = controller.query.sort == TaskSort.newest
+        ? TaskSort.newest
+        : TaskSort.dueDate;
+    _tab = controller.tab;
+  }
+
+  void _apply() {
+    context.read<TasksController>().applyFilters(sort: _sort, tab: _tab);
+    Navigator.of(context).pop();
+  }
+
+  void _reset() {
+    context.read<TasksController>().resetFilters();
+    Navigator.of(context).pop();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSizes.s8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSizes.r12),
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(AppSizes.s16),
-          decoration: BoxDecoration(
-            color: selected
-                ? theme.colorScheme.primary.withValues(
-                    alpha: AppColors.alphaSubtle,
-                  )
-                : theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(AppSizes.r12),
-            border: Border.all(
-              color: selected
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.outlineVariant,
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
+    final sortOptions = <(TaskSort, String)>[
+      (TaskSort.dueDate, AppLocalizations.of(context)!.dueDate),
+      (TaskSort.newest, AppLocalizations.of(context)!.newestFirst),
+    ];
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSizes.screenHorizontalPadding,
+          AppSizes.s4,
+          AppSizes.screenHorizontalPadding,
+          AppSizes.s20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SheetHeader(title: AppLocalizations.of(context)!.sortAndFilter),
+            SizedBox(height: AppSizes.s12),
+            SectionLabel(AppLocalizations.of(context)!.sortBy),
+            for (final (sort, label) in sortOptions)
+              RadioOptionTile(
+                title: label,
+                selected: _sort == sort,
+                onTap: () => setState(() => _sort = sort),
               ),
-              if (selected)
-                Icon(
-                  Icons.check_circle_rounded,
-                  color: theme.colorScheme.primary,
-                ),
-            ],
-          ),
+            SizedBox(height: AppSizes.s12),
+            SectionLabel(AppLocalizations.of(context)!.show),
+            Row(
+              children: [
+                for (final tab in TasksTab.values) ...[
+                  Expanded(
+                    child: TasksFilterPill(
+                      label: tab.label(AppLocalizations.of(context)!),
+                      selected: _tab == tab,
+                      onTap: () => setState(() => _tab = tab),
+                    ),
+                  ),
+                  if (tab != TasksTab.values.last) SizedBox(width: AppSizes.s8),
+                ],
+              ],
+            ),
+            SizedBox(height: AppSizes.s20),
+            AppButton(
+              text: AppLocalizations.of(context)!.applyFilters,
+              onPressed: _apply,
+            ),
+            SizedBox(height: AppSizes.s8),
+            AppOutlinedButton(
+              text: AppLocalizations.of(context)!.resetFilters,
+              onPressed: _reset,
+            ),
+          ],
         ),
       ),
     );

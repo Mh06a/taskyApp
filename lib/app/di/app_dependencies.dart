@@ -25,6 +25,16 @@ import 'package:tasky/data/services/supabase_service.dart';
 import 'package:tasky/domain/repositories/auth_repository.dart';
 import 'package:tasky/domain/repositories/sync_repository.dart';
 import 'package:tasky/domain/usecases/onboarding/complete_onboarding.dart';
+import 'package:tasky/domain/usecases/auth/get_current_user.dart';
+import 'package:tasky/domain/usecases/auth/sign_in_with_email.dart';
+import 'package:tasky/domain/usecases/auth/sign_out.dart';
+import 'package:tasky/domain/usecases/auth/sign_up_with_email.dart';
+import 'package:tasky/domain/usecases/auth/watch_auth_state.dart';
+import 'package:tasky/domain/usecases/notifications/request_notification_permission.dart';
+import 'package:tasky/domain/usecases/sync/sync_tasks.dart';
+import 'package:tasky/domain/usecases/sync/watch_sync_status.dart';
+import 'package:tasky/presentation/controllers/auth_controller.dart';
+import 'package:tasky/presentation/controllers/sync_controller.dart';
 import 'package:tasky/domain/usecases/onboarding/get_onboarding_status.dart';
 import 'package:tasky/domain/usecases/profile/clear_user_data.dart';
 import 'package:tasky/domain/usecases/profile/delete_avatar_usecase.dart';
@@ -34,10 +44,14 @@ import 'package:tasky/domain/usecases/profile/save_profile.dart';
 import 'package:tasky/domain/usecases/settings/get_settings.dart';
 import 'package:tasky/domain/usecases/settings/save_settings.dart';
 import 'package:tasky/domain/usecases/notifications/refresh_task_reminder.dart';
+import 'package:tasky/domain/usecases/notifications/reschedule_all_reminders.dart';
 import 'package:tasky/domain/usecases/tasks/add_task.dart';
 import 'package:tasky/domain/usecases/tasks/delete_task.dart';
 import 'package:tasky/domain/usecases/tasks/filter_and_sort_tasks.dart';
+import 'package:tasky/domain/usecases/tasks/complete_task_occurrence.dart';
+import 'package:tasky/domain/usecases/tasks/get_task_instances.dart';
 import 'package:tasky/domain/usecases/tasks/get_tasks.dart';
+import 'package:tasky/domain/usecases/tasks/group_tasks_by_due_date.dart';
 import 'package:tasky/domain/usecases/tasks/get_task_stats.dart';
 import 'package:tasky/domain/usecases/tasks/restore_task.dart';
 import 'package:tasky/domain/usecases/tasks/toggle_task_done.dart';
@@ -56,7 +70,10 @@ class AppDependencies {
     required this.syncRepository,
     required this.tasksController,
     required this.profileController,
+    required this.requestNotificationPermission,
     required this.settingsController,
+    required this.authController,
+    required this.syncController,
   });
 
   final GetOnboardingStatus getOnboardingStatus;
@@ -70,7 +87,10 @@ class AppDependencies {
 
   final TasksController tasksController;
   final ProfileController profileController;
+  final RequestNotificationPermission requestNotificationPermission;
   final SettingsController settingsController;
+  final AuthController authController;
+  final SyncController syncController;
 
   static Future<AppDependencies> create() async {
     // External dependencies
@@ -150,6 +170,10 @@ class AppDependencies {
       notificationRepository: notificationRepository,
       clock: DateTime.now,
     );
+    final rescheduleAllReminders = RescheduleAllReminders(
+      refreshTaskReminder: refreshTaskReminder,
+      notificationRepository: notificationRepository,
+    );
 
     final settingsRepository = SettingsRepositoryImpl(settingsDataSource);
 
@@ -159,7 +183,10 @@ class AppDependencies {
 
     // Tasks controller
     final tasksController = TasksController(
+      getCurrentUser: GetCurrentUser(authRepository),
+      getTaskInstances: GetTaskInstances(repository: tasksRepository),
       getTasks: GetTasks(tasksRepository),
+      rescheduleAllReminders: rescheduleAllReminders,
       addTask: AddTask(
         repository: tasksRepository,
         idGenerator: const UuidIdGenerator(),
@@ -181,7 +208,14 @@ class AppDependencies {
         clock: DateTime.now,
         refreshReminder: refreshTaskReminder,
       ),
+      completeTaskOccurrence: CompleteTaskOccurrence(
+        repository: tasksRepository,
+        idGenerator: const UuidIdGenerator(),
+        clock: DateTime.now,
+        refreshReminder: refreshTaskReminder,
+      ),
       filterAndSortTasks: const FilterAndSortTasks(),
+      groupTasksByDueDate: const GroupTasksByDueDate(),
       getTaskStats: const GetTaskStats(),
       restoreTask: RestoreTask(
         tasksRepository,
@@ -192,6 +226,7 @@ class AppDependencies {
 
     // Profile controller
     final profileController = ProfileController(
+      getCurrentUser: GetCurrentUser(authRepository),
       getProfile: GetProfile(profileRepository),
       saveProfile: SaveProfile(
         profileRepository,
@@ -207,6 +242,24 @@ class AppDependencies {
       saveSettings: SaveSettings(settingsRepository),
     );
 
+    // Session and sync controllers
+    final authController = AuthController(
+      watchAuthState: WatchAuthState(authRepository),
+      signInWithEmail: SignInWithEmail(authRepository),
+      signUpWithEmail: SignUpWithEmail(authRepository),
+      signOut: SignOut(authRepository),
+      profileController: profileController,
+      tasksController: tasksController,
+    );
+
+    final syncController = SyncController(
+      syncTasks: SyncTasks(syncRepository),
+      watchSyncStatus: WatchSyncStatus(syncRepository),
+      authController: authController,
+      settingsController: settingsController,
+      tasksController: tasksController,
+    );
+
     return AppDependencies(
       getOnboardingStatus: GetOnboardingStatus(onboardingRepository),
       completeOnboarding: CompleteOnboarding(onboardingRepository),
@@ -216,7 +269,12 @@ class AppDependencies {
       syncRepository: syncRepository,
       tasksController: tasksController,
       profileController: profileController,
+      requestNotificationPermission: RequestNotificationPermission(
+        notificationRepository,
+      ),
       settingsController: settingsController,
+      authController: authController,
+      syncController: syncController,
     );
   }
 }

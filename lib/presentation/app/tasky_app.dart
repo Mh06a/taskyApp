@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:tasky/l10n/app_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/app/di/app_dependencies.dart';
@@ -12,6 +13,9 @@ import 'package:tasky/domain/usecases/profile/save_avatar_usecase.dart';
 import 'package:tasky/presentation/app/app_router.dart';
 import 'package:tasky/presentation/controllers/profile_controller.dart';
 import 'package:tasky/presentation/controllers/settings_controller.dart';
+import 'package:tasky/domain/usecases/notifications/request_notification_permission.dart';
+import 'package:tasky/presentation/controllers/auth_controller.dart';
+import 'package:tasky/presentation/controllers/sync_controller.dart';
 import 'package:tasky/presentation/controllers/tasks_controller.dart';
 
 class TaskyApp extends StatelessWidget {
@@ -35,6 +39,9 @@ class TaskyApp extends StatelessWidget {
         Provider<DeleteAvatarUseCase>.value(
           value: dependencies.deleteAvatarUseCase,
         ),
+        Provider<RequestNotificationPermission>.value(
+          value: dependencies.requestNotificationPermission,
+        ),
 
         ChangeNotifierProvider<TasksController>.value(
           value: dependencies.tasksController,
@@ -44,6 +51,12 @@ class TaskyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<SettingsController>.value(
           value: dependencies.settingsController,
+        ),
+        ChangeNotifierProvider<AuthController>.value(
+          value: dependencies.authController,
+        ),
+        ChangeNotifierProvider<SyncController>.value(
+          value: dependencies.syncController,
         ),
       ],
       child: ScreenUtilInit(
@@ -66,7 +79,7 @@ class _TaskyMaterialApp extends StatelessWidget {
     return Consumer<SettingsController>(
       builder: (context, settings, child) {
         return MaterialApp(
-          title: 'Tasky',
+          onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
           debugShowCheckedModeBanner: false,
 
           theme: AppTheme.light,
@@ -74,12 +87,22 @@ class _TaskyMaterialApp extends StatelessWidget {
           themeMode: settings.materialThemeMode,
 
           locale: settings.locale,
-          supportedLocales: const [Locale('en'), Locale('ar')],
+          supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
+            AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
+          localeResolutionCallback: (locale, supportedLocales) {
+            if (locale == null) return const Locale('en');
+            for (final supported in supportedLocales) {
+              if (supported.languageCode == locale.languageCode) {
+                return supported;
+              }
+            }
+            return const Locale('en');
+          },
 
           initialRoute: AppRoutes.splash,
           onGenerateRoute: AppRouter.onGenerateRoute,

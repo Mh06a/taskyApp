@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:tasky/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:tasky/core/constants/app_assets.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/core/constants/limits.dart';
-import 'package:tasky/core/enums/priority.dart';
+import 'package:tasky/presentation/app/app_navigator.dart';
 import 'package:tasky/presentation/controllers/task_form_controller.dart';
+import 'package:tasky/presentation/screens/tasks/widgets/task_schedule_card.dart';
 import 'package:tasky/presentation/widgets/app_button.dart';
+import 'package:tasky/presentation/widgets/app_outlined_button.dart';
+import 'package:tasky/presentation/widgets/bottom_action_bar.dart';
+import 'package:tasky/presentation/widgets/form_heading.dart';
+import 'package:tasky/presentation/widgets/info_banner.dart';
+import 'package:tasky/presentation/widgets/labeled_text_field.dart';
+import 'package:tasky/presentation/widgets/section_label.dart';
 
+/// Create a new task, or edit an existing one.
 class AddTaskScreen extends StatelessWidget {
   const AddTaskScreen({super.key});
 
@@ -15,16 +22,14 @@ class AddTaskScreen extends StatelessWidget {
     BuildContext context,
     TaskFormController controller,
   ) async {
-    final now = controller.now;
-
     final selected = await showDatePicker(
       context: context,
-      initialDate: controller.dueDate ?? now,
+      initialDate: controller.dueDate ?? controller.now,
       firstDate: DateTime(1900),
       lastDate: DateTime(2100),
     );
 
-    if (!context.mounted || selected == null) return;
+    if (selected == null) return;
 
     controller.setDate(selected);
   }
@@ -33,185 +38,159 @@ class AddTaskScreen extends StatelessWidget {
     BuildContext context,
     TaskFormController controller,
   ) async {
-    if (controller.dueDate == null) return;
-
     final selected = await showTimePicker(
       context: context,
       initialTime: controller.time ?? TimeOfDay.fromDateTime(controller.now),
     );
 
-    if (!context.mounted || selected == null) return;
+    if (selected == null) return;
 
     controller.setTime(selected);
+  }
+
+  Future<void> _pickRepeat(
+    BuildContext context,
+    TaskFormController controller,
+  ) async {
+    final dueDate = controller.dueDate;
+    if (dueDate == null) return;
+
+    final rule = await AppNavigator.openRepeatSchedule(
+      context,
+      dueDate: dueDate,
+      rule: controller.recurrenceRule,
+    );
+
+    if (rule == null) return;
+
+    controller.setRecurrenceRule(rule);
   }
 
   Future<void> _save(
     BuildContext context,
     TaskFormController controller,
   ) async {
-    final saved = await controller.submit();
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
 
+    final saved = await controller.submit();
     if (!context.mounted) return;
 
     if (saved) {
-      Navigator.of(context).pop();
+      navigator.pop();
       return;
     }
 
     final message = controller.errorMessage;
 
     if (message != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final controller = context.watch<TaskFormController>();
-    final dueDate = controller.dueDate;
-    final time = controller.time;
+    final isEditing = controller.isEditing;
+    final isSeries = isEditing && controller.recurrenceRule != null;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(controller.isEditing ? 'Edit task' : 'New task'),
+        title: Text(
+          isEditing
+              ? AppLocalizations.of(context)!.editTask
+              : AppLocalizations.of(context)!.newTask,
+        ),
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.all(AppSizes.s20),
-          children: [
-            Text('What needs to be done?', style: theme.textTheme.titleMedium),
-            SizedBox(height: AppSizes.s8),
-            TextField(
-              controller: controller.titleController,
-              autofocus: !controller.isEditing,
-              maxLength: Limits.taskTitle,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: 'Write your task',
-                counterText: '',
-                errorText: controller.titleErrorText,
-              ),
-            ),
-            SizedBox(height: AppSizes.s24),
-            Text('Description', style: theme.textTheme.titleMedium),
-            SizedBox(height: AppSizes.s8),
-            TextField(
-              controller: controller.descriptionController,
-              maxLength: Limits.taskDescription,
-              maxLines: 4,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: 'Add some details (optional)',
-                alignLabelWithHint: true,
-                errorText: controller.descriptionErrorText,
-              ),
-            ),
-            SizedBox(height: AppSizes.s24),
-            Text('Priority', style: theme.textTheme.titleMedium),
-            SizedBox(height: AppSizes.s12),
-            SegmentedButton<Priority>(
-              expandedInsets: EdgeInsets.zero,
-              segments: [
-                ButtonSegment(
-                  value: Priority.normal,
-                  label: const Text('Normal'),
-                ),
-                ButtonSegment(
-                  value: Priority.high,
-                  label: const Text('High'),
-                  icon: SvgPicture.asset(
-                    AppAssets.flagIcon,
-                    width: AppSizes.icon18,
-                    height: AppSizes.icon18,
-                    colorFilter: ColorFilter.mode(
-                      theme.colorScheme.primary,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                ),
-              ],
-              selected: {controller.priority},
-              onSelectionChanged: (selection) {
-                controller.setPriority(selection.first);
-              },
-            ),
-            SizedBox(height: AppSizes.s24),
-            Text('Schedule', style: theme.textTheme.titleMedium),
-            SizedBox(height: AppSizes.s12),
-            Container(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(AppSizes.r16),
-              ),
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: SvgPicture.asset(
-                      AppAssets.dateIcon,
-                      width: AppSizes.icon22,
-                      height: AppSizes.icon22,
-                    ),
-                    title: const Text('Due date'),
-                    subtitle: Text(
-                      dueDate == null
-                          ? 'Choose a due date'
-                          : MaterialLocalizations.of(
-                              context,
-                            ).formatMediumDate(dueDate),
-                    ),
-                    onTap: () => _pickDate(context, controller),
-                  ),
-                  Divider(height: AppSizes.stroke1),
-                  SwitchListTile.adaptive(
-                    secondary: SvgPicture.asset(
-                      AppAssets.clockIcon,
-                      width: AppSizes.icon22,
-                      height: AppSizes.icon22,
-                    ),
-                    title: const Text('Set a time'),
-                    value: controller.hasDueTime,
-                    onChanged: dueDate == null
-                        ? null
-                        : (value) {
-                            if (value) {
-                              _pickTime(context, controller);
-                            } else {
-                              controller.removeTime();
-                            }
-                          },
-                  ),
-                  if (time != null)
-                    ListTile(
-                      leading: SvgPicture.asset(
-                        AppAssets.clockIcon,
-                        width: AppSizes.icon22,
-                        height: AppSizes.icon22,
-                      ),
-                      title: const Text('Time'),
-                      subtitle: Text(
-                        MaterialLocalizations.of(context).formatTimeOfDay(time),
-                      ),
-                      onTap: () => _pickTime(context, controller),
-                    ),
-                  if (dueDate != null)
-                    TextButton(
-                      onPressed: controller.removeDate,
-                      child: const Text('Remove date'),
-                    ),
-                ],
-              ),
-            ),
-            SizedBox(height: AppSizes.s32),
-            AppButton(
-              text: controller.isEditing ? 'Save changes' : 'Create task',
-              isLoading: controller.isSaving,
-              onPressed: () => _save(context, controller),
+      body: ListView(
+        padding: EdgeInsets.all(AppSizes.screenHorizontalPadding),
+        children: [
+          FormHeading(
+            title: isEditing
+                ? AppLocalizations.of(context)!.updateTask
+                : AppLocalizations.of(context)!.captureTask,
+            subtitle: isEditing
+                ? null
+                : AppLocalizations.of(context)!.captureTaskSubtitle,
+          ),
+          if (isSeries) ...[
+            SizedBox(height: AppSizes.s16),
+            InfoBanner(
+              message: AppLocalizations.of(context)!.repeatSeriesChanges,
             ),
           ],
-        ),
+          SizedBox(height: AppSizes.s24),
+          LabeledTextField(
+            label: AppLocalizations.of(context)!.titleRequired,
+            controller: controller.titleController,
+            hintText: AppLocalizations.of(context)!.taskExample,
+            maxLength: Limits.taskTitle,
+            autofocus: !isEditing,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.next,
+            errorText: controller.titleErrorText,
+          ),
+          SizedBox(height: AppSizes.s16),
+          LabeledTextField(
+            label: AppLocalizations.of(context)!.descriptionOptional,
+            controller: controller.descriptionController,
+            hintText: AppLocalizations.of(context)!.addNotes,
+            maxLength: Limits.taskDescription,
+            maxLines: 4,
+            textCapitalization: TextCapitalization.sentences,
+            errorText: controller.descriptionErrorText,
+          ),
+          SizedBox(height: AppSizes.s16),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(AppLocalizations.of(context)!.important),
+            subtitle: Text(AppLocalizations.of(context)!.highlightTask),
+            value: controller.isImportant,
+            onChanged: controller.setImportant,
+            secondary: Icon(
+              controller.isImportant
+                  ? Icons.star_rounded
+                  : Icons.star_outline_rounded,
+              color: controller.isImportant
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          SizedBox(height: AppSizes.s24),
+          SectionLabel(AppLocalizations.of(context)!.schedule),
+          TaskScheduleCard(
+            controller: controller,
+            onPickDate: () => _pickDate(context, controller),
+            onPickTime: () => _pickTime(context, controller),
+            onPickRepeat: () => _pickRepeat(context, controller),
+          ),
+        ],
+      ),
+      bottomNavigationBar: BottomActionBar(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: AppOutlinedButton(
+                  text: AppLocalizations.of(context)!.cancel,
+                  onPressed: controller.isSaving
+                      ? null
+                      : () => Navigator.of(context).pop(),
+                ),
+              ),
+              SizedBox(width: AppSizes.s12),
+              Expanded(
+                child: AppButton(
+                  text: isEditing
+                      ? AppLocalizations.of(context)!.saveChanges
+                      : AppLocalizations.of(context)!.saveTask,
+                  isLoading: controller.isSaving,
+                  onPressed: () => _save(context, controller),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -1,207 +1,124 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:tasky/l10n/app_localizations.dart';
+import 'package:tasky/presentation/formatters/presentation_message_localizer.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:tasky/core/constants/app_assets.dart';
-import 'package:tasky/core/constants/app_info.dart';
 import 'package:tasky/core/constants/app_routes.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
-import 'package:tasky/core/enums/app_language.dart';
-import 'package:tasky/core/enums/app_theme_mode.dart';
+import 'package:tasky/presentation/controllers/auth_controller.dart';
 import 'package:tasky/presentation/controllers/profile_controller.dart';
-import 'package:tasky/presentation/controllers/settings_controller.dart';
-import 'package:tasky/presentation/controllers/tasks_controller.dart';
-import 'package:tasky/presentation/screens/profile/widgets/appearance_sheet.dart';
-import 'package:tasky/presentation/screens/profile/widgets/clear_data_dialog.dart';
-import 'package:tasky/presentation/screens/profile/widgets/language_sheet.dart';
-import 'package:tasky/presentation/screens/profile/widgets/profile_summary_card.dart';
-import 'package:tasky/presentation/screens/profile/widgets/settings_tile.dart';
+import 'package:tasky/presentation/screens/profile/widgets/profile_guest_card.dart';
+import 'package:tasky/presentation/screens/profile/widgets/profile_header.dart';
+import 'package:tasky/presentation/screens/profile/widgets/profile_sync_row.dart';
 import 'package:tasky/presentation/widgets/app_svg_icon.dart';
+import 'package:tasky/presentation/widgets/confirm_dialog.dart';
+import 'package:tasky/presentation/widgets/grouped_card.dart';
+import 'package:tasky/presentation/widgets/nav_row.dart';
+import 'package:tasky/presentation/widgets/section_label.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Consumer2<ProfileController, SettingsController>(
-      builder: (context, profileController, settingsController, child) {
-        return Scaffold(
-          body: SafeArea(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                AppSizes.s20,
-                AppSizes.s20,
-                AppSizes.s20,
-                AppSizes.s28,
-              ),
-              children: [
-                Text('Your space', style: theme.textTheme.headlineLarge),
-                SizedBox(height: AppSizes.s20),
-                ProfileSummaryCard(
-                  displayName: profileController.displayName,
-                  profile: profileController.profile,
-                ),
-                SizedBox(height: AppSizes.s8),
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pushNamed(AppRoutes.editProfile);
-                  },
-                  child: const Text('Edit profile'),
-                ),
-                SizedBox(height: AppSizes.s20),
-                Text('Preferences', style: theme.textTheme.titleMedium),
-                SizedBox(height: AppSizes.s8),
-                SettingsTile(
-                  leading: const AppSvgIcon(assetPath: AppAssets.moonIcon),
-                  title: 'Theme',
-                  subtitle: _themeLabel(settingsController.themeMode),
-                  onTap: () => AppearanceSheet.show(context),
-                ),
-                SizedBox(height: AppSizes.s8),
-                SettingsTile(
-                  leading: const AppSvgIcon(assetPath: AppAssets.languageIcon),
-                  title: 'Language',
-                  subtitle: _languageLabel(settingsController.language),
-                  onTap: () => LanguageSheet.show(context),
-                ),
-                SizedBox(height: AppSizes.s24),
-                Text('Your data', style: theme.textTheme.titleMedium),
-                SizedBox(height: AppSizes.s8),
-                SettingsTile(
-                  icon: Icons.storage_outlined,
-                  title: 'Offline by design',
-                  subtitle: 'Your tasks live only on this device.',
-                  onTap: () => _showAbout(
-                    context,
-                    'Your tasks and profile are stored locally on this device.',
-                  ),
-                ),
-                SizedBox(height: AppSizes.s8),
-                SettingsTile(
-                  icon: Icons.mail_outline_rounded,
-                  title: 'Contact support',
-                  subtitle: AppInfo.supportEmail,
-                  onTap: () => _contactSupport(context),
-                ),
-                SizedBox(height: AppSizes.s8),
-                SettingsTile(
-                  icon: Icons.info_outline_rounded,
-                  title: 'About ${AppInfo.name}',
-                  subtitle: 'Version ${AppInfo.version}',
-                  onTap: () =>
-                      _showAbout(context, 'A little focus. A lighter day.'),
-                ),
-                SizedBox(height: AppSizes.s8),
-                SettingsTile(
-                  leading: const AppSvgIcon(
-                    assetPath: AppAssets.recycleBinIcon,
-                  ),
-                  title: 'Clear all data',
-                  subtitle: 'Remove tasks and profile from this device',
-                  onTap: () => _clearAllData(context),
-                ),
-                SizedBox(height: AppSizes.s20),
-                Center(
-                  child: Text(
-                    '${AppInfo.name} · A little focus. A lighter day.',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+  Future<void> _signOut(BuildContext context, AuthController auth) async {
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: AppLocalizations.of(context)!.signOutQuestion,
+      message: AppLocalizations.of(context)!.signOutDescription,
+      confirmLabel: AppLocalizations.of(context)!.signOut,
     );
-  }
-
-  void _showAbout(BuildContext context, String message) {
-    showAboutDialog(
-      context: context,
-      applicationName: AppInfo.name,
-      applicationVersion: AppInfo.version,
-      children: [Text(message)],
-    );
-  }
-
-  Future<void> _contactSupport(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-
-    final uri = Uri(
-      scheme: 'mailto',
-      path: AppInfo.supportEmail,
-      queryParameters: {'subject': '${AppInfo.name} Support'},
-    );
-
-    if (await launchUrl(uri)) return;
-
-    await Clipboard.setData(const ClipboardData(text: AppInfo.supportEmail));
-
-    if (!context.mounted) return;
-
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Support email copied to clipboard.')),
-    );
-  }
-
-  Future<void> _clearAllData(BuildContext context) async {
-    final confirmed = await ClearDataDialog.confirm(context);
 
     if (!confirmed || !context.mounted) return;
 
-    final tasksController = context.read<TasksController>();
-
-    if (tasksController.hasPendingOperations) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please wait a moment and try again.')),
-      );
-      return;
-    }
-
-    final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
-    final profileController = context.read<ProfileController>();
-
-    final cleared = await profileController.clearUserData();
-
+    final signedOut = await auth.signOut();
     if (!context.mounted) return;
 
-    if (!cleared) {
+    if (!signedOut) {
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            profileController.errorMessage ?? 'Could not clear data.',
+            PresentationMessageLocalizer.localize(
+              AppLocalizations.of(context)!,
+              auth.errorMessage ?? AppLocalizations.of(context)!.signOutFailed,
+            ),
           ),
         ),
       );
-      return;
     }
+  }
 
-    tasksController.clearLocalTasks();
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final profile = context.watch<ProfileController>();
+    final auth = context.watch<AuthController>();
+    final navigator = Navigator.of(context);
+    final isGuest = auth.isGuest;
 
-    await navigator.pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
-
-    messenger.showSnackBar(
-      const SnackBar(content: Text('All personal data has been cleared.')),
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            AppSizes.screenHorizontalPadding,
+            AppSizes.screenVerticalPadding,
+            AppSizes.screenHorizontalPadding,
+            AppSizes.bottomContentPadding,
+          ),
+          children: [
+            Text(
+              AppLocalizations.of(context)!.profile,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            SizedBox(height: AppSizes.s20),
+            ProfileHeader(
+              name: profile.displayName.isEmpty
+                  ? AppLocalizations.of(context)!.yourName
+                  : profile.displayName,
+              subtitle: isGuest
+                  ? AppLocalizations.of(context)!.guestMode
+                  : auth.email ?? AppLocalizations.of(context)!.signedIn,
+              avatarPath: profile.profile?.avatarPath,
+            ),
+            SizedBox(height: AppSizes.s24),
+            SectionLabel(AppLocalizations.of(context)!.preferences),
+            GroupedCard(
+              children: [
+                NavRow(
+                  leading: const AppSvgIcon(assetPath: AppAssets.profileIcon),
+                  title: AppLocalizations.of(context)!.editProfile,
+                  subtitle: AppLocalizations.of(context)!.nameAndPhoto,
+                  onTap: () => navigator.pushNamed(AppRoutes.editProfile),
+                ),
+                NavRow(
+                  leading: const Icon(Icons.tune_rounded),
+                  title: AppLocalizations.of(context)!.appSettings,
+                  subtitle: AppLocalizations.of(
+                    context,
+                  )!.appearanceLanguageNotifications,
+                  onTap: () => navigator.pushNamed(AppRoutes.settings),
+                ),
+              ],
+            ),
+            SizedBox(height: AppSizes.s24),
+            if (isGuest)
+              const ProfileGuestCard()
+            else ...[
+              SectionLabel(AppLocalizations.of(context)!.yourAccount),
+              GroupedCard(children: [const ProfileSyncRow()]),
+              SizedBox(height: AppSizes.s16),
+              Center(
+                child: TextButton(
+                  onPressed: auth.isBusy ? null : () => _signOut(context, auth),
+                  child: Text(AppLocalizations.of(context)!.signOut),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
-  }
-
-  String _themeLabel(AppThemeMode mode) {
-    return switch (mode) {
-      AppThemeMode.system => 'System',
-      AppThemeMode.light => 'Light',
-      AppThemeMode.dark => 'Dark',
-    };
-  }
-
-  String _languageLabel(AppLanguage language) {
-    return switch (language) {
-      AppLanguage.system => 'System default',
-      AppLanguage.english => 'English',
-      AppLanguage.arabic => 'العربية',
-    };
   }
 }

@@ -1,170 +1,343 @@
 import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tasky/core/enums/async_status.dart';
-import 'package:tasky/presentation/controllers/task_action_result.dart';
+import 'package:tasky/core/errors/failure.dart';
+import 'package:tasky/core/services/id_generator.dart';
+import 'package:tasky/core/enums/guest_data_merge_strategy.dart';
+import 'package:tasky/core/enums/task_sort.dart';
 import 'package:tasky/core/utils/result.dart';
+import 'package:tasky/domain/entities/auth_result.dart';
 import 'package:tasky/domain/entities/task.dart';
+import 'package:tasky/domain/entities/task_occurrence.dart';
+import 'package:tasky/domain/entities/user.dart';
+import 'package:tasky/domain/repositories/auth_repository.dart';
 import 'package:tasky/domain/repositories/tasks_repository.dart';
+import 'package:tasky/domain/usecases/auth/get_current_user.dart';
 import 'package:tasky/domain/usecases/tasks/add_task.dart';
+import 'package:tasky/domain/usecases/tasks/complete_task_occurrence.dart';
 import 'package:tasky/domain/usecases/tasks/delete_task.dart';
 import 'package:tasky/domain/usecases/tasks/filter_and_sort_tasks.dart';
+import 'package:tasky/domain/usecases/tasks/get_task_instances.dart';
 import 'package:tasky/domain/usecases/tasks/get_task_stats.dart';
-import 'package:tasky/domain/usecases/tasks/get_tasks.dart';
+import 'package:tasky/domain/usecases/tasks/group_tasks_by_due_date.dart';
 import 'package:tasky/domain/usecases/tasks/restore_task.dart';
 import 'package:tasky/domain/usecases/tasks/toggle_task_done.dart';
 import 'package:tasky/domain/usecases/tasks/update_task.dart';
 import 'package:tasky/presentation/controllers/tasks_controller.dart';
-import 'package:tasky/core/services/id_generator.dart';
-import 'package:tasky/core/errors/failure.dart';
+import 'package:tasky/presentation/screens/tasks/models/tasks_tab.dart';
 
-class FakeTasksRepository implements TasksRepository {
-  List<Task> tasks = [];
-  bool fail = false;
-  Future<Result<List<Task>>> Function()? customGetTasks;
-  Future<Result<void>> Function(Task)? customAddTask;
+class _FakeTasksRepository implements TasksRepository {
+  final List<Task> tasks = [];
+  final List<TaskOccurrence> occurrences = [];
+  Future<Result<void>> Function(Task)? onAdd;
+  bool failLoad = false;
 
   @override
-  Future<Result<List<Task>>> getTasks() async {
-    if (customGetTasks != null) return customGetTasks!();
-    if (fail) return Err(StorageFailure());
-    return Ok(tasks);
-  }
+  Future<Result<List<Task>>> getTasks(String userId) async => failLoad
+      ? Err(StorageFailure())
+      : Ok(
+          tasks
+              .where((task) => task.userId == userId && !task.isDeleted)
+              .toList(),
+        );
+
+  @override
+  Stream<Result<List<Task>>> watchTasks(String userId) => const Stream.empty();
+
+  @override
+  Future<Result<Task?>> getTaskById(String id, String userId) async => Ok(
+    tasks.where((task) => task.id == id && task.userId == userId).firstOrNull,
+  );
 
   @override
   Future<Result<void>> addTask(Task task) async {
-    if (customAddTask != null) return customAddTask!(task);
-    tasks.add(task);
-    return const Ok(null);
+    final result = await onAdd?.call(task) ?? const Ok(null);
+    if (result.isOk) tasks.add(task);
+    return result;
   }
 
   @override
   Future<Result<void>> updateTask(Task task) async {
-    final idx = tasks.indexWhere((t) => t.id == task.id);
-    if (idx >= 0) {
-      tasks[idx] = task;
-      return const Ok(null);
-    }
-    return Err(NotFoundFailure(task.id));
-  }
-
-  @override
-  Future<Result<void>> deleteTask(String id) async {
-    tasks.removeWhere((t) => t.id == id);
+    final index = tasks.indexWhere((item) => item.id == task.id);
+    if (index < 0) return Err(NotFoundFailure(task.id));
+    tasks[index] = task;
     return const Ok(null);
   }
 
   @override
-  Future<Result<void>> deleteAllTasks() async {
-    tasks.clear();
+  Future<Result<void>> deleteTask(
+    String id,
+    String userId,
+    DateTime deletedAt,
+  ) async => _replace(id, userId, (task) => task.markDeleted(deletedAt));
+
+  @override
+  Future<Result<void>> restoreTask(
+    String id,
+    String userId,
+    DateTime restoredAt,
+  ) async => _replace(id, userId, (task) => task.markRestored(restoredAt));
+
+  Result<void> _replace(String id, String userId, Task Function(Task) change) {
+    final index = tasks.indexWhere(
+      (task) => task.id == id && task.userId == userId,
+    );
+    if (index < 0) return Err(NotFoundFailure(id));
+    tasks[index] = change(tasks[index]);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<List<TaskOccurrence>>> getOccurrences(
+    String parentTaskId,
+    String userId,
+  ) async => Ok(
+    occurrences
+        .where(
+          (item) => item.parentTaskId == parentTaskId && item.userId == userId,
+        )
+        .toList(),
+  );
+
+  @override
+  Future<Result<List<TaskOccurrence>>> getUserOccurrences(
+    String userId,
+  ) async => Ok(occurrences.where((item) => item.userId == userId).toList());
+
+  @override
+  Future<Result<void>> saveOccurrence(TaskOccurrence occurrence) async {
+    occurrences.removeWhere(
+      (item) =>
+          item.parentTaskId == occurrence.parentTaskId &&
+          item.occurrenceDate == occurrence.occurrenceDate,
+    );
+    occurrences.add(occurrence);
     return const Ok(null);
   }
 }
 
-class FakeIdGenerator implements IdGenerator {
-  int i = 0;
+class _FakeAuthRepository implements AuthRepository {
+  _FakeAuthRepository(this.user);
+  final User user;
+
   @override
-  String generate() => 'task_${++i}';
+  Future<Result<User?>> getCurrentUser() async => Ok(user);
+  @override
+  Stream<Result<User?>> watchAuthState() => const Stream.empty();
+  @override
+  Future<Result<User>> signInAsGuest() async => Ok(user);
+  @override
+  Future<Result<AuthResult>> signInWithEmail({
+    required String email,
+    required String password,
+    required GuestDataMergeStrategy guestDataStrategy,
+  }) => throw UnimplementedError();
+  @override
+  Future<Result<AuthResult>> signUpWithEmail({
+    required String email,
+    required String password,
+    required GuestDataMergeStrategy guestDataStrategy,
+  }) => throw UnimplementedError();
+  @override
+  Future<Result<AuthResult>> convertGuestToAccount({
+    required String email,
+    required String password,
+  }) => throw UnimplementedError();
+  @override
+  Future<Result<void>> signOut() async => const Ok(null);
+}
+
+class _FakeIdGenerator implements IdGenerator {
+  int value = 0;
+  @override
+  String generate() => 'task_${++value}';
 }
 
 void main() {
-  group('TasksController tests', () {
-    final now = DateTime(2025, 1, 1);
-    late FakeTasksRepository repo;
+  group('TasksController', () {
+    late DateTime now;
+    late _FakeTasksRepository repository;
     late TasksController controller;
 
     setUp(() {
-      repo = FakeTasksRepository();
+      now = DateTime(2025, 1, 1);
+      repository = _FakeTasksRepository();
+      final user = User(id: 'guest', isGuest: true, createdAt: now);
+      final authRepository = _FakeAuthRepository(user);
       controller = TasksController(
-        getTasks: GetTasks(repo),
+        getCurrentUser: GetCurrentUser(authRepository),
+        getTaskInstances: GetTaskInstances(repository: repository),
         addTask: AddTask(
-          repository: repo,
-          idGenerator: FakeIdGenerator(),
+          repository: repository,
+          idGenerator: _FakeIdGenerator(),
           clock: () => now,
         ),
-        updateTask: UpdateTask(repo),
-        deleteTask: DeleteTask(repo),
-        toggleTaskDone: ToggleTaskDone(repository: repo, clock: () => now),
+        updateTask: UpdateTask(repository: repository, clock: () => now),
+        deleteTask: DeleteTask(repository, clock: () => now),
+        toggleTaskDone: ToggleTaskDone(
+          repository: repository,
+          clock: () => now,
+        ),
+        completeTaskOccurrence: CompleteTaskOccurrence(
+          repository: repository,
+          idGenerator: _FakeIdGenerator(),
+          clock: () => now,
+        ),
+        restoreTask: RestoreTask(repository, clock: () => now),
         filterAndSortTasks: const FilterAndSortTasks(),
+        groupTasksByDueDate: const GroupTasksByDueDate(),
         getTaskStats: const GetTaskStats(),
-        restoreTask: RestoreTask(repo),
         clock: () => now,
       );
     });
 
-    test('loadTasks loads successfully', () async {
-      repo.tasks = [Task(id: '1', title: 'Task 1', createdAt: now)];
-      await controller.loadTasks();
+    tearDown(() => controller.dispose());
 
+    test('loads instances for the active guest', () async {
+      repository.tasks.add(
+        Task(
+          id: 'one',
+          userId: 'guest',
+          title: 'Task',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await controller.loadTasks();
       expect(controller.loadStatus, AsyncStatus.success);
-      expect(controller.tasks.length, 1);
+      expect(controller.instances.single.task.title, 'Task');
+      expect(controller.activeUserId, 'guest');
     });
 
-    test('addNewTask adds task and updates list', () async {
-      final success = await controller.addNewTask(title: 'New Task');
-      expect(success, true);
-      expect(controller.tasks.length, 1);
-      expect(controller.tasks.first.title, 'New Task');
-    });
-
-    test('toggleDone toggles task status', () async {
-      final task = Task(id: '1', title: 'Task', createdAt: now);
-      repo.tasks = [task];
+    test('reports load failure without losing the active user', () async {
+      repository.failLoad = true;
       await controller.loadTasks();
-
-      final actionResult = await controller.toggleDone(task);
-      expect(actionResult, TaskActionResult.success);
-      expect(controller.tasks.first.isDone, true);
+      expect(controller.loadStatus, AsyncStatus.failure);
+      expect(controller.activeUserId, 'guest');
+      expect(controller.errorMessage, isNotNull);
     });
 
-    test('delete and restore task works', () async {
-      final task = Task(id: '1', title: 'Task', createdAt: now);
-      repo.tasks = [task];
-      await controller.loadTasks();
+    test('does not notify listeners for unchanged filters', () {
+      var notifications = 0;
+      controller.addListener(() => notifications++);
 
-      await controller.removeTask(task);
-      expect(controller.tasks.isEmpty, true);
+      controller.search('');
+      controller.changeSort(TaskSort.dueDate);
+      controller.applyFilters(sort: TaskSort.dueDate, tab: TasksTab.all);
+      controller.resetFilters();
 
-      await controller.restoreTask(task);
-      expect(controller.tasks.length, 1);
+      expect(notifications, 0);
     });
 
     test(
-      'clearLocalTasks ignores a loadTasks result that arrives afterwards',
+      'overdue filtering reflects time passing without data changes',
       () async {
-        final completer = Completer<Result<List<Task>>>();
-        repo.customGetTasks = () => completer.future;
-
-        final loadFuture = controller.loadTasks();
-
-        repo.tasks = [Task(id: 'existing', title: 'Existing', createdAt: now)];
-        controller.clearLocalTasks();
-        expect(controller.tasks.isEmpty, true);
-
-        completer.complete(
-          Ok([Task(id: 'stale', title: 'Stale', createdAt: now)]),
+        final dueAt = DateTime(2025, 1, 1, 12);
+        repository.tasks.add(
+          Task(
+            id: 'timed',
+            userId: 'guest',
+            title: 'Timed task',
+            dueDate: dueAt,
+            hasDueTime: true,
+            createdAt: now,
+            updatedAt: now,
+          ),
         );
-        await loadFuture;
+        await controller.loadTasks();
+        controller.changeTab(TasksTab.overdue);
 
-        expect(controller.tasks.isEmpty, true);
+        expect(
+          controller.visibleGroups.values.expand((group) => group),
+          isEmpty,
+        );
+
+        now = dueAt.add(const Duration(seconds: 1));
+
+        expect(
+          controller.visibleGroups.values
+              .expand((group) => group)
+              .map((instance) => instance.task.id),
+          contains('timed'),
+        );
       },
     );
 
     test(
-      'hasPendingOperations is true while an add is awaiting and false after',
+      'invalidates visible tasks when switching users and clearing',
       () async {
-        final completer = Completer<Result<void>>();
-        repo.customAddTask = (_) => completer.future;
+        repository.tasks.addAll([
+          Task(
+            id: 'guest-task',
+            userId: 'guest',
+            title: 'Guest task',
+            createdAt: now,
+            updatedAt: now,
+          ),
+          Task(
+            id: 'account-task',
+            userId: 'account',
+            title: 'Account task',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ]);
+        await controller.loadTasks();
+        expect(
+          controller.visibleGroups.values
+              .expand((group) => group)
+              .map((instance) => instance.task.id),
+          contains('guest-task'),
+        );
 
-        expect(controller.hasPendingOperations, false);
+        await controller.loadTasks(userId: 'account');
+        expect(
+          controller.visibleGroups.values
+              .expand((group) => group)
+              .map((instance) => instance.task.id),
+          contains('account-task'),
+        );
+        expect(
+          controller.visibleGroups.values
+              .expand((group) => group)
+              .map((instance) => instance.task.id),
+          isNot(contains('guest-task')),
+        );
 
-        final addFuture = controller.addNewTask(title: 'New Task');
-        expect(controller.hasPendingOperations, true);
-
-        completer.complete(const Ok(null));
-        await addFuture;
-
-        expect(controller.hasPendingOperations, false);
+        controller.clearLocalTasks();
+        expect(controller.hasVisibleItems, isFalse);
+        expect(
+          controller.visibleGroups.values.expand((group) => group),
+          isEmpty,
+        );
       },
     );
+
+    test(
+      'failed load notifies once for the failure state transition',
+      () async {
+        repository.failLoad = true;
+        var notifications = 0;
+        controller.addListener(() => notifications++);
+
+        await controller.loadTasks();
+
+        // One notification for loading and one for the error/failure state.
+        expect(notifications, 2);
+      },
+    );
+
+    test('tracks a pending add and exposes the saved task', () async {
+      await controller.loadTasks();
+      final pending = Completer<Result<void>>();
+      repository.onAdd = (_) => pending.future;
+      final add = controller.addNewTask(title: 'New task');
+      expect(controller.hasPendingOperations, isTrue);
+      pending.complete(const Ok(null));
+      expect(await add, isTrue);
+      expect(controller.hasPendingOperations, isFalse);
+      expect(controller.instances.single.task.title, 'New task');
+    });
   });
 }

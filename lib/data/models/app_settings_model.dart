@@ -30,7 +30,7 @@ final class AppSettingsModel extends AppSettings {
         json['language'] as String?,
         orElse: AppLanguage.system,
       ),
-      notificationsEnabled: (json['notificationsEnabled'] as bool?) ?? true,
+      notificationsEnabled: (json['notificationsEnabled'] as bool?) ?? false,
       autoSyncEnabled: (json['autoSyncEnabled'] as bool?) ?? false,
     );
   }

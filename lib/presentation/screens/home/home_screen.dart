@@ -1,109 +1,111 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
-import 'package:tasky/core/enums/task_status_filter.dart';
-import 'package:tasky/domain/entities/task.dart';
+import 'package:tasky/domain/entities/task_instance.dart';
 import 'package:tasky/presentation/app/app_navigator.dart';
 import 'package:tasky/presentation/controllers/profile_controller.dart';
 import 'package:tasky/presentation/controllers/tasks_controller.dart';
+import 'package:tasky/presentation/screens/tasks/models/tasks_tab.dart';
 import 'package:tasky/presentation/formatters/task_date_formatter.dart';
-import 'package:tasky/presentation/widgets/task_toggle_action.dart';
+import 'package:tasky/presentation/screens/home/widgets/home_completed_link.dart';
 import 'package:tasky/presentation/screens/home/widgets/home_header.dart';
-import 'package:tasky/presentation/screens/home/widgets/progress_card.dart';
-import 'package:tasky/presentation/screens/home/widgets/today_tasks_section.dart';
+import 'package:tasky/presentation/screens/home/widgets/home_progress_card.dart';
+import 'package:tasky/presentation/screens/home/widgets/home_task_section.dart';
+import 'package:tasky/presentation/screens/home/widgets/home_upcoming_empty.dart';
 import 'package:tasky/presentation/widgets/empty_state.dart';
-import 'package:tasky/presentation/widgets/section_header.dart';
-import 'package:tasky/presentation/widgets/task_card.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onSeeAllHighPriority});
+  const HomeScreen({super.key, required this.onShowCompleted});
 
-  final VoidCallback onSeeAllHighPriority;
-
-  void _openDetails(BuildContext context, Task task) {
-    AppNavigator.openTaskDetails(context, task.id);
-  }
+  /// Called after the completed filter is applied, so the shell can switch
+  /// to the Tasks tab.
+  final VoidCallback onShowCompleted;
 
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
 
-    return Consumer2<TasksController, ProfileController>(
-      builder: (context, tasksController, profileController, child) {
+    return Consumer<TasksController>(
+      builder: (context, tasksController, child) {
         final now = tasksController.currentTime;
         final stats = tasksController.todayStatsFor(now);
-        final highPriorityTasks = tasksController.highPriorityTasks;
-        final todayTasks = tasksController.todayTasksFor(now);
 
         return Scaffold(
           body: SafeArea(
             child: RefreshIndicator(
-              onRefresh: () async {
-                await Future.wait([
-                  tasksController.loadTasks(),
-                  profileController.loadProfile(),
-                ]);
-              },
+              onRefresh: () => Future.wait([
+                tasksController.loadTasks(),
+                context.read<ProfileController>().loadProfile(),
+              ]),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  AppSizes.s20,
+                  AppSizes.screenHorizontalPadding,
                   AppSizes.s16,
-                  AppSizes.s20,
+                  AppSizes.screenHorizontalPadding,
                   AppSizes.bottomContentPadding,
                 ),
                 children: [
-                  HomeHeader(
-                    name: profileController.displayName,
-                    avatarPath: profileController.profile?.avatarPath,
-                    date: TaskDateFormatter.formatHeaderDate(
-                      now,
-                      locale: locale,
+                  Selector<ProfileController, (String, String?)>(
+                    selector: (_, profile) =>
+                        (profile.displayName, profile.profile?.avatarPath),
+                    builder: (context, profileData, _) => HomeHeader(
+                      name: profileData.$1.isEmpty
+                          ? AppLocalizations.of(context)!.yourName
+                          : profileData.$1,
+                      avatarPath: profileData.$2,
+                      date: TaskDateFormatter.formatHeaderDate(
+                        now,
+                        locale: locale,
+                      ),
+                      now: now,
                     ),
+                  ),
+                  SizedBox(height: AppSizes.s20),
+                  if (stats.total > 0) ...[
+                    HomeProgressCard(
+                      total: stats.total,
+                      done: stats.done,
+                      percent: stats.percent,
+                    ),
+                    SizedBox(height: AppSizes.s20),
+                  ],
+                  HomeTaskSection(
+                    title: AppLocalizations.of(context)!.today,
+                    instances: tasksController.todayInstancesFor(now),
                     now: now,
+                    empty: EmptyState(
+                      title: AppLocalizations.of(context)!.todayEmptyTitle,
+                      description:
+                          "Add something you'd like to do today. A title is all you need.",
+                    ),
+                    isBusy: tasksController.isBusy,
+                    onTap: (instance) => _open(context, instance),
+                    onToggle: tasksController.toggleDone,
                   ),
-                  SizedBox(height: AppSizes.s24),
-                  ProgressCard(
-                    total: stats.total,
-                    done: stats.done,
-                    percent: stats.percent,
-                  ),
-                  SizedBox(height: AppSizes.s24),
-                  SectionHeader(
-                    title: 'High priority',
-                    actionText: highPriorityTasks.length > 3 ? 'See all' : null,
-                    onAction: highPriorityTasks.length > 3
-                        ? () {
-                            tasksController.changeStatus(TaskStatusFilter.todo);
-                            tasksController.toggleHighPriorityFilter(true);
-                            onSeeAllHighPriority();
-                          }
-                        : null,
-                  ),
-                  SizedBox(height: AppSizes.s8),
-                  if (highPriorityTasks.isEmpty)
-                    const EmptyState(
-                      title: 'No high priority tasks',
-                      description: 'Your important tasks will appear here.',
-                    )
-                  else
-                    ...highPriorityTasks.take(3).map((task) {
-                      return TaskCard(
-                        task: task,
-                        now: now,
-                        onTap: () => _openDetails(context, task),
-                        onToggle: () => TaskToggleAction.run(context, task),
-                      );
-                    }),
-                  SizedBox(height: AppSizes.s24),
-                  TodayTasksSection(
-                    tasks: todayTasks,
+                  SizedBox(height: AppSizes.s20),
+                  HomeTaskSection(
+                    title: AppLocalizations.of(context)!.upcoming,
+                    instances: tasksController
+                        .upcomingInstancesFor(now)
+                        .take(3)
+                        .toList(),
                     now: now,
-                    onTaskTap: (task) => _openDetails(context, task),
-                    onTaskToggle: (task) {
-                      TaskToggleAction.run(context, task);
-                    },
+                    empty: const HomeUpcomingEmpty(),
+                    isBusy: tasksController.isBusy,
+                    onTap: (instance) => _open(context, instance),
+                    onToggle: tasksController.toggleDone,
                   ),
+                  if (tasksController.hasCompleted) ...[
+                    SizedBox(height: AppSizes.s12),
+                    HomeCompletedLink(
+                      onTap: () {
+                        tasksController.changeTab(TasksTab.completed);
+                        onShowCompleted();
+                      },
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -111,5 +113,9 @@ class HomeScreen extends StatelessWidget {
         );
       },
     );
+  }
+
+  void _open(BuildContext context, TaskInstance instance) {
+    AppNavigator.openTaskDetails(context, instance);
   }
 }

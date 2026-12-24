@@ -160,20 +160,24 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final code = switch (message) {
         _ when message.contains('invalid login credentials') =>
           AuthErrorCode.invalidCredentials,
-        _ when message.contains('already registered') ||
-            message.contains('already been registered') =>
+        _
+            when message.contains('already registered') ||
+                message.contains('already been registered') =>
           AuthErrorCode.emailAlreadyRegistered,
-        _ when message.contains('password should be at least') ||
-            message.contains('weak password') =>
+        _
+            when message.contains('password should be at least') ||
+                message.contains('weak password') =>
           AuthErrorCode.weakPassword,
         _ when message.contains('email not confirmed') =>
           AuthErrorCode.emailNotConfirmed,
-        _ when message.contains('rate limit') ||
-            message.contains('too many requests') ||
-            status == 429 =>
+        _
+            when message.contains('rate limit') ||
+                message.contains('too many requests') ||
+                status == 429 =>
           AuthErrorCode.rateLimited,
-        _ when message.contains('invalid email') ||
-            message.contains('unable to validate email') =>
+        _
+            when message.contains('invalid email') ||
+                message.contains('unable to validate email') =>
           AuthErrorCode.invalidEmail,
         _ => AuthErrorCode.unknown,
       };

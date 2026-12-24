@@ -15,9 +15,8 @@ class OnboardingContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
-          flex: 6,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSizes.s16),
+            padding: EdgeInsets.symmetric(horizontal: AppSizes.s12),
             child: Image.asset(
               item.imagePath,
               fit: BoxFit.contain,
@@ -25,33 +24,21 @@ class OnboardingContent extends StatelessWidget {
             ),
           ),
         ),
-
-        SizedBox(height: AppSizes.s32),
-
-        Expanded(
-          flex: 3,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSizes.s8),
-            child: Column(
-              children: [
-                Text(
-                  item.title,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineMedium,
-                ),
-
-                SizedBox(height: AppSizes.s16),
-
-                Text(
-                  item.description,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    height: AppSizes.lineHeightRelaxed,
-                  ),
-                ),
-              ],
-            ),
+        SizedBox(height: AppSizes.s24),
+        Text(
+          item.title,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        SizedBox(height: AppSizes.s12),
+        Text(
+          item.description,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            height: AppSizes.lineHeightRelaxed,
           ),
         ),
       ],

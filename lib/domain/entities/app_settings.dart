@@ -6,7 +6,7 @@ class AppSettings extends Equatable {
   const AppSettings({
     this.themeMode = AppThemeMode.system,
     this.language = AppLanguage.system,
-    this.notificationsEnabled = true,
+    this.notificationsEnabled = false,
     this.autoSyncEnabled = false,
   });
 

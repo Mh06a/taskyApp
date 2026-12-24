@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:tasky/l10n/app_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:tasky/core/utils/result.dart';
 import 'package:tasky/core/errors/failure.dart';
+import 'package:tasky/core/utils/result.dart';
 import 'package:tasky/domain/repositories/onboarding_repository.dart';
 import 'package:tasky/domain/usecases/onboarding/complete_onboarding.dart';
 import 'package:tasky/presentation/controllers/onboarding_controller.dart';
@@ -36,6 +37,8 @@ void main() {
         ScreenUtilInit(
           designSize: const Size(390, 844),
           builder: (context, child) => MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: ChangeNotifierProvider<OnboardingController>(
               create: (_) =>
                   OnboardingController(completeOnboarding: completeOnboarding),
@@ -45,7 +48,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Catch it before it slips away.'), findsOneWidget);
+      expect(find.text('Capture tasks in seconds.'), findsOneWidget);
 
       expect(find.text('Skip'), findsOneWidget);
     });
@@ -60,6 +63,8 @@ void main() {
         ScreenUtilInit(
           designSize: const Size(390, 844),
           builder: (context, child) => MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: ChangeNotifierProvider<OnboardingController>(
               create: (_) =>
                   OnboardingController(completeOnboarding: completeOnboarding),
@@ -73,7 +78,7 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('See how far you’ve come.'), findsOneWidget);
+      expect(find.text('See your day at a glance.'), findsOneWidget);
     });
 
     test(
@@ -99,5 +104,49 @@ void main() {
         expect(repo.completed, false);
       },
     );
+  });
+
+  testWidgets('Arabic localization sets Arabic text and RTL direction', (
+    WidgetTester tester,
+  ) async {
+    late TextDirection direction;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Builder(
+          builder: (context) {
+            direction = Directionality.of(context);
+            return Text(AppLocalizations.of(context)!.settings);
+          },
+        ),
+      ),
+    );
+
+    expect(direction, TextDirection.rtl);
+    expect(find.text('الإعدادات'), findsOneWidget);
+  });
+
+  testWidgets('English localization uses LTR direction', (
+    WidgetTester tester,
+  ) async {
+    late TextDirection direction;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Builder(
+          builder: (context) {
+            direction = Directionality.of(context);
+            return Text(AppLocalizations.of(context)!.settings);
+          },
+        ),
+      ),
+    );
+
+    expect(direction, TextDirection.ltr);
+    expect(find.text('Settings'), findsOneWidget);
   });
 }

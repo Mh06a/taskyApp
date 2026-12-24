@@ -218,8 +218,9 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
         _originalAvatarPath = _profileController.profile?.avatarPath;
 
         _pendingAvatarPath = null;
-      } else if (_disposed) {
+      } else {
         await _cleanupPendingAvatar();
+        _avatarPath = _originalAvatarPath;
       }
 
       _saveStatus = success ? AsyncStatus.success : AsyncStatus.failure;
@@ -238,6 +239,8 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
       debugPrint('Profile save failed: $error');
 
       _saveStatus = AsyncStatus.failure;
+      await _cleanupPendingAvatar();
+      _avatarPath = _originalAvatarPath;
 
       if (_disposed) {
         await _cleanupPendingAvatar();
@@ -286,6 +289,7 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
   @override
   void dispose() {
     _disposed = true;
+    disposeErrorMessages();
 
     // If a profile save is running, let save() handle cleanup
     // after the operation completes.

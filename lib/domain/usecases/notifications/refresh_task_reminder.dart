@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:tasky/core/extensions/date_extensions.dart';
 import 'package:tasky/core/services/clock.dart';
 import 'package:tasky/domain/entities/task.dart';
@@ -32,13 +34,32 @@ final class RefreshTaskReminder {
   Future<void> call(Task task) async {
     try {
       final at = await nextReminderTime(task);
-      if (at == null) {
-        await _notifications.cancelReminder(task.id);
+      final result = at == null
+          ? await _notifications.cancelReminder(task.id)
+          : await _notifications.scheduleReminder(task, at);
+      if (result.isErr) {
+        developer.log(
+          at == null
+              ? 'Could not cancel reminder for task ${task.id}.'
+              : 'Could not schedule reminder for task ${task.id} at $at.',
+          name: 'tasky.notifications',
+          error: result.failureOrNull,
+        );
       } else {
-        await _notifications.scheduleReminder(task, at);
+        developer.log(
+          at == null
+              ? 'Reminder cancelled for task ${task.id}.'
+              : 'Reminder scheduled for task ${task.id} at $at.',
+          name: 'tasky.notifications',
+        );
       }
-    } catch (_) {
-      // A reminder problem must not fail the task operation.
+    } catch (error, stackTrace) {
+      developer.log(
+        'Reminder refresh failed for task ${task.id}.',
+        name: 'tasky.notifications',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 
@@ -54,6 +75,11 @@ final class RefreshTaskReminder {
     }
 
     final stored = await _tasks.getOccurrences(task.id, task.userId);
+    if (stored.isErr) {
+      throw StateError(
+        'Could not read reminder occurrences: ${stored.failureOrNull}',
+      );
+    }
     final records = stored.valueOrNull ?? <TaskOccurrence>[];
     final doneDays = <DateTime>{
       for (final occurrence in records)

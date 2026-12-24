@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
-import 'package:tasky/core/theme/tasky_theme_extension.dart';
+import 'package:tasky/core/theme/app_colors.dart';
 
+/// Card shown where a list has nothing to display yet.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
     required this.title,
     required this.description,
-    this.icon = Icons.check_rounded,
+    this.icon = Icons.checklist_rounded,
   });
 
   final String title;
@@ -17,34 +18,43 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final taskyColors = theme.extension<TaskyThemeExtension>()!;
+    final colorScheme = theme.colorScheme;
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSizes.s20,
-        vertical: AppSizes.s32,
-      ),
+      padding: EdgeInsets.all(AppSizes.s20),
       decoration: BoxDecoration(
-        color: taskyColors.surfaceSecondary,
-        borderRadius: BorderRadius.circular(AppSizes.r20),
+        color: colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(AppSizes.r16),
+        border: Border.all(
+          color: colorScheme.outline.withValues(alpha: AppColors.alphaBorder),
+          width: AppSizes.stroke1,
+        ),
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: AppSizes.icon32, color: theme.colorScheme.primary),
-          SizedBox(height: AppSizes.s16),
+          Container(
+            padding: EdgeInsets.all(AppSizes.s8),
+            decoration: BoxDecoration(
+              color: colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(AppSizes.r12),
+            ),
+            child: Icon(
+              icon,
+              size: AppSizes.icon20,
+              color: colorScheme.primary,
+            ),
+          ),
+          SizedBox(height: AppSizes.s12),
           Text(
             title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          SizedBox(height: AppSizes.s8),
-          Text(
-            description,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium,
-          ),
+          SizedBox(height: AppSizes.s4),
+          Text(description, style: theme.textTheme.bodyMedium),
         ],
       ),
     );

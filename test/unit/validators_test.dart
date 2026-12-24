@@ -38,12 +38,12 @@ void main() {
 
     test('newPassword enforces length limits', () {
       expect(Validators.newPassword(''), ValidationError.passwordEmpty);
-      expect(Validators.newPassword('1234567'), ValidationError.passwordTooShort);
-      expect(Validators.newPassword('12345678'), isNull);
       expect(
-        Validators.newPassword('a' * 73),
-        ValidationError.passwordTooLong,
+        Validators.newPassword('1234567'),
+        ValidationError.passwordTooShort,
       );
+      expect(Validators.newPassword('12345678'), isNull);
+      expect(Validators.newPassword('a' * 73), ValidationError.passwordTooLong);
     });
   });
 }

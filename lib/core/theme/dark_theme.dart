@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:tasky/core/theme/app_colors.dart';
 import 'package:tasky/core/theme/app_typography.dart';
@@ -6,33 +5,44 @@ import 'package:tasky/core/theme/theme_factory.dart';
 
 abstract final class DarkTheme {
   static ThemeData build() {
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.darkPrimary,
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: AppColors.darkPrimary,
+          onPrimary: AppColors.darkOnPrimary,
+          primaryContainer: AppColors.darkPrimaryContainer,
+          onPrimaryContainer: AppColors.darkOnPrimaryContainer,
+          secondary: AppColors.darkPrimary,
+          onSecondary: AppColors.darkOnPrimary,
+          tertiary: AppColors.darkSuccess,
+          onTertiary: AppColors.darkOnPrimary,
+          error: AppColors.darkError,
+          onError: AppColors.darkOnError,
+          errorContainer: AppColors.darkErrorContainer,
+          onErrorContainer: AppColors.darkOnErrorContainer,
+          surface: AppColors.darkSurface,
+          onSurface: AppColors.darkText,
+          surfaceDim: AppColors.darkBackground,
+          surfaceBright: AppColors.darkSurfaceSecondary,
+          surfaceContainerLowest: AppColors.darkBackground,
+          surfaceContainerLow: AppColors.darkBackground,
+          surfaceContainer: AppColors.darkSurface,
+          surfaceContainerHigh: AppColors.darkSurfaceSecondary,
+          surfaceContainerHighest: AppColors.darkSurfaceSecondary,
+          onSurfaceVariant: AppColors.darkSecondaryText,
+          outline: AppColors.darkBorder,
+          outlineVariant: AppColors.darkBorderStrong,
+          surfaceTint: AppColors.transparent,
+        );
+
     return ThemeFactory.create(
-      brightness: Brightness.dark,
-
+      colorScheme: colorScheme,
       background: AppColors.darkBackground,
-      surface: AppColors.darkSurface,
-      surfaceSecondary: AppColors.darkSurfaceSecondary,
-
-      text: AppColors.darkText,
-      secondaryText: AppColors.darkSecondaryText,
-      placeholder: AppColors.darkPlaceholder,
-
-      border: AppColors.darkBorder,
-      borderStrong: AppColors.darkBorderStrong,
-
-      primary: AppColors.primaryLight,
-      onPrimary: AppColors.darkBackground,
-
-      error: AppColors.dangerDark,
-      errorSoft: AppColors.dangerSoftDark,
-
-      priorityHigh: AppColors.priorityHighDark,
-      priorityHighText: AppColors.priorityHighTextDark,
-
-      primarySoft: AppColors.darkPrimarySoft,
-      primarySoftText: AppColors.darkPrimarySoftText,
-
       textTheme: AppTypography.dark,
+      importantBackground: AppColors.darkImportantBackground,
+      importantForeground: AppColors.darkImportantForeground,
     );
   }
 }

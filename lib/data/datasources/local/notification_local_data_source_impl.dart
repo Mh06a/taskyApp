@@ -35,6 +35,13 @@ final class NotificationLocalDataSourceImpl
     if (_initialized) return;
 
     tz_data.initializeTimeZones();
+    final localTimezone = await const MethodChannel(
+      'tasky/device_timezone',
+    ).invokeMethod<String>('getLocalTimezone');
+    if (localTimezone == null || localTimezone.isEmpty) {
+      throw StateError('The device did not provide its local timezone.');
+    }
+    tz.setLocalLocation(tz.getLocation(localTimezone));
 
     const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
@@ -50,7 +57,10 @@ final class NotificationLocalDataSourceImpl
     // A failure here is reported to the caller instead of being swallowed, so
     // the app does not believe a reminder exists when it does not.
     final success = await _plugin.initialize(initSettings);
-    _initialized = success ?? true;
+    if (success == false) {
+      throw StateError('Local notification plugin initialization failed.');
+    }
+    _initialized = true;
   }
 
   Future<bool> _enabledInSettings() async {

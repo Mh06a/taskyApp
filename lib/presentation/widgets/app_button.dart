@@ -17,19 +17,9 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: AppSizes.buttonHeight,
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        child: _buildContent(context),
-      ),
-    );
-  }
-
-  Widget _buildContent(BuildContext context) {
+    final Widget child;
     if (isLoading) {
-      return SizedBox(
+      child = SizedBox(
         width: AppSizes.icon20,
         height: AppSizes.icon20,
         child: CircularProgressIndicator(
@@ -37,19 +27,26 @@ class AppButton extends StatelessWidget {
           color: Theme.of(context).colorScheme.onPrimary,
         ),
       );
+    } else if (icon case final iconData?) {
+      child = Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(iconData, size: AppSizes.icon20),
+          SizedBox(width: AppSizes.s8),
+          Text(text),
+        ],
+      );
+    } else {
+      child = Text(text);
     }
 
-    if (icon == null) {
-      return Text(text);
-    }
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: AppSizes.icon20),
-        SizedBox(width: AppSizes.s8),
-        Text(text),
-      ],
+    return SizedBox(
+      width: double.infinity,
+      height: AppSizes.buttonHeight,
+      child: ElevatedButton(
+        onPressed: isLoading ? null : onPressed,
+        child: child,
+      ),
     );
   }
 }

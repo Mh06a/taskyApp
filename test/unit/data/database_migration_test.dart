@@ -13,18 +13,20 @@ void main() {
   });
 
   group('DatabaseService Migrations', () {
-    test('migrates schema version 3 database to the current version safely', () async {
-      final dbPath = join(
-        Directory.systemTemp.path,
-        'test_migration_${DateTime.now().millisecondsSinceEpoch}.db',
-      );
+    test(
+      'migrates schema version 3 database to the current version safely',
+      () async {
+        final dbPath = join(
+          Directory.systemTemp.path,
+          'test_migration_${DateTime.now().millisecondsSinceEpoch}.db',
+        );
 
-      try {
-        final dbV3 = await openDatabase(
-          dbPath,
-          version: 3,
-          onCreate: (db, version) async {
-            await db.execute('''
+        try {
+          final dbV3 = await openDatabase(
+            dbPath,
+            version: 3,
+            onCreate: (db, version) async {
+              await db.execute('''
               CREATE TABLE tasks (
                 id TEXT PRIMARY KEY,
                 title TEXT NOT NULL,
@@ -37,7 +39,7 @@ void main() {
               )
             ''');
 
-            await db.execute('''
+              await db.execute('''
               CREATE TABLE profiles (
                 id INTEGER PRIMARY KEY,
                 name TEXT NOT NULL,
@@ -45,69 +47,70 @@ void main() {
                 avatar_file TEXT
               )
             ''');
-          },
-        );
+            },
+          );
 
-        await dbV3.insert('tasks', {
-          'id': 'legacy_1',
-          'title': 'Legacy High Priority Task',
-          'description': 'Description',
-          'priority': 'high',
-          'created_at': 1736500000000,
-        });
+          await dbV3.insert('tasks', {
+            'id': 'legacy_1',
+            'title': 'Legacy High Priority Task',
+            'description': 'Description',
+            'priority': 'high',
+            'created_at': 1736500000000,
+          });
 
-        await dbV3.insert('tasks', {
-          'id': 'legacy_2',
-          'title': 'Legacy Normal Task',
-          'description': '',
-          'priority': 'normal',
-          'created_at': 1736500100000,
-        });
+          await dbV3.insert('tasks', {
+            'id': 'legacy_2',
+            'title': 'Legacy Normal Task',
+            'description': '',
+            'priority': 'normal',
+            'created_at': 1736500100000,
+          });
 
-        await dbV3.insert('profiles', {
-          'id': 1,
-          'name': 'Existing User',
-          'quote': 'Hello',
-        });
+          await dbV3.insert('profiles', {
+            'id': 1,
+            'name': 'Existing User',
+            'quote': 'Hello',
+          });
 
-        await dbV3.close();
+          await dbV3.close();
 
-        final service = DatabaseService(path: dbPath);
-        final upgradedDb = await service.database;
+          final service = DatabaseService(path: dbPath);
+          final upgradedDb = await service.database;
 
-        final rows1 = await upgradedDb.query(
-          TasksTable.name,
-          where: '${TasksTable.id} = ?',
-          whereArgs: ['legacy_1'],
-        );
-        expect(rows1.length, 1);
-        expect(rows1.first[TasksTable.isImportant], 1);
-        expect(rows1.first[TasksTable.userId], ProfileTable.guestUserId);
-        expect(rows1.first[TasksTable.updatedAt], 1736500000000);
+          final rows1 = await upgradedDb.query(
+            TasksTable.name,
+            where: '${TasksTable.id} = ?',
+            whereArgs: ['legacy_1'],
+          );
+          expect(rows1.length, 1);
+          expect(rows1.first[TasksTable.isImportant], 1);
+          expect(rows1.first[TasksTable.userId], ProfileTable.guestUserId);
+          expect(rows1.first[TasksTable.updatedAt], 1736500000000);
 
-        final rows2 = await upgradedDb.query(
-          TasksTable.name,
-          where: '${TasksTable.id} = ?',
-          whereArgs: ['legacy_2'],
-        );
-        expect(rows2.length, 1);
-        expect(rows2.first[TasksTable.isImportant], 0);
+          final rows2 = await upgradedDb.query(
+            TasksTable.name,
+            where: '${TasksTable.id} = ?',
+            whereArgs: ['legacy_2'],
+          );
+          expect(rows2.length, 1);
+          expect(rows2.first[TasksTable.isImportant], 0);
 
-        final profileRows = await upgradedDb.query(ProfileTable.name);
-        expect(profileRows.length, 1);
-        expect(
-          profileRows.first[ProfileTable.userId],
-          ProfileTable.guestUserId,
-        );
+          final profileRows = await upgradedDb.query(ProfileTable.name);
+          expect(profileRows.length, 1);
+          expect(
+            profileRows.first[ProfileTable.userId],
+            ProfileTable.guestUserId,
+          );
 
-        await service.close();
-      } finally {
-        final file = File(dbPath);
-        if (await file.exists()) {
-          await file.delete();
+          await service.close();
+        } finally {
+          final file = File(dbPath);
+          if (await file.exists()) {
+            await file.delete();
+          }
         }
-      }
-    });
+      },
+    );
 
     test('migrates a schema version 2 database (no user columns)', () async {
       final dbPath = join(

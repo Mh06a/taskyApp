@@ -45,8 +45,6 @@ final class FilterAndSortTasks {
     };
     if (!statusMatches) return false;
 
-    if (query.onlyImportant && !task.isImportant) return false;
-
     if (search.isEmpty) return true;
     return task.title.toLowerCase().contains(search) ||
         task.description.toLowerCase().contains(search);
@@ -56,7 +54,6 @@ final class FilterAndSortTasks {
     return switch (sort) {
       TaskSort.newest => _byNewest,
       TaskSort.dueDate => _byDueDate,
-      TaskSort.important => _byImportant,
     };
   }
 
@@ -64,7 +61,6 @@ final class FilterAndSortTasks {
     return switch (sort) {
       TaskSort.newest => _instanceByNewest,
       TaskSort.dueDate => _instanceByDueDate,
-      TaskSort.important => _instanceByImportant,
     };
   }
 
@@ -76,13 +72,6 @@ final class FilterAndSortTasks {
   int _byDueDate(Task a, Task b) {
     final byDue = _compareDue(a.dueDate, a.hasDueTime, b.dueDate, b.hasDueTime);
     return byDue != 0 ? byDue : _byNewest(a, b);
-  }
-
-  int _byImportant(Task a, Task b) {
-    if (a.isImportant != b.isImportant) {
-      return a.isImportant ? -1 : 1;
-    }
-    return _byNewest(a, b);
   }
 
   int _instanceByNewest(TaskInstance a, TaskInstance b) {
@@ -99,13 +88,6 @@ final class FilterAndSortTasks {
       b.task.hasDueTime,
     );
     return byDue != 0 ? byDue : _instanceByNewest(a, b);
-  }
-
-  int _instanceByImportant(TaskInstance a, TaskInstance b) {
-    if (a.task.isImportant != b.task.isImportant) {
-      return a.task.isImportant ? -1 : 1;
-    }
-    return _instanceByNewest(a, b);
   }
 
   /// Dated items first, earliest day first; on the same day, items with a time

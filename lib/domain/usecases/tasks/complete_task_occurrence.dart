@@ -83,7 +83,9 @@ final class CompleteTaskOccurrence {
 
     final TaskOccurrence occurrenceToSave;
     if (existing != null) {
-      occurrenceToSave = isDone ? existing.markDone(now) : existing.markUndone(now);
+      occurrenceToSave = isDone
+          ? existing.markDone(now)
+          : existing.markUndone(now);
     } else {
       occurrenceToSave = TaskOccurrence(
         id: _idGenerator.generate(),

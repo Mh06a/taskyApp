@@ -1,5 +1,4 @@
 abstract final class AppAssets {
-
   /// Icons
   static const homeIcon = 'assets/icons/home_icon.svg';
   static const tasksIcon = 'assets/icons/tasks_icon.svg';
@@ -14,7 +13,4 @@ abstract final class AppAssets {
   /// Images
   static const onboarding1 = 'assets/images/onboarding1.png';
   static const onboarding2 = 'assets/images/onboarding2.png';
-  static const lightModeImage = 'assets/images/light_mode.png';
-  static const darkModeImage = 'assets/images/dark_mode.png';
-  static const systemModeImage = 'assets/images/device_mode.png';
 }

@@ -3,12 +3,12 @@ import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/core/theme/app_colors.dart';
 
 abstract final class AppTypography {
-  static TextTheme light = _createTextTheme(
+  static final TextTheme light = _createTextTheme(
     textColor: AppColors.lightText,
     secondaryColor: AppColors.lightSecondaryText,
   );
 
-  static TextTheme dark = _createTextTheme(
+  static final TextTheme dark = _createTextTheme(
     textColor: AppColors.darkText,
     secondaryColor: AppColors.darkSecondaryText,
   );

@@ -1,9 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tasky/core/enums/recurrence_frequency.dart';
 import 'package:tasky/data/datasources/remote/sync_remote_data_source_impl.dart';
-import 'package:tasky/data/models/task_model.dart';
 import 'package:tasky/data/models/task_occurrence_model.dart';
-import 'package:tasky/domain/entities/recurrence_rule.dart';
 
 void main() {
   group('Supabase Remote Datasource & Sync Mapping Tests', () {
