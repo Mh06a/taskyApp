@@ -500,7 +500,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repeatScheduleDescription =>
-      'Each scheduled date gets its own task. Missed tasks stay on your list until you complete or handle them.';
+      'Each scheduled date gets its own task. A missed date leaves your list after 7 days.';
 
   @override
   String get repeatOn => 'Repeat on';

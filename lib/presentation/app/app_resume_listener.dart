@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:tasky/core/constants/app_routes.dart';
-import 'package:tasky/core/services/app_resume_signal.dart';
 import 'package:tasky/presentation/app/app_navigator.dart';
 import 'package:tasky/presentation/app/task_details_arguments.dart';
 
@@ -32,16 +31,15 @@ class _AppResumeListenerState extends State<AppResumeListener> {
   @override
   void initState() {
     super.initState();
-    _listener = AppLifecycleListener(onResume: _handleResume);
+    _listener = AppLifecycleListener(onResume: () => widget.onResume());
     _notificationSubscription = widget.notificationTaskIds.listen(_openTask);
   }
 
-  void _handleResume() {
-    widget.onResume();
-    AppResumeSignal.notifyResumed();
-  }
+  Future<void> _openTask(String taskId) async {
+    // A tap that launched the app arrives while the splash is still showing.
+    await AppNavigator.started;
+    if (!mounted) return;
 
-  void _openTask(String taskId) {
     final cleanId = taskId.trim();
     final navigator = AppNavigator.navigatorKey.currentState;
     if (cleanId.isEmpty ||

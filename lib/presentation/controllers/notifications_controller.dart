@@ -1,6 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'dart:async';
-import 'package:tasky/core/services/app_resume_signal.dart';
 import 'package:tasky/presentation/controllers/ui_message.dart';
 import 'package:tasky/domain/usecases/notifications/request_notification_permission.dart';
 import 'package:tasky/domain/usecases/notifications/get_notification_permission.dart';
@@ -22,9 +20,6 @@ class NotificationsController extends ChangeNotifier with ErrorMessageMixin {
        _getPermission = getPermission,
        _tasksController = tasksController,
        _state = NotificationsState.notRequested {
-    _resumeSubscription = AppResumeSignal.events.listen((_) {
-      refreshPermissionStatus();
-    });
     refreshPermissionStatus();
   }
 
@@ -37,7 +32,6 @@ class NotificationsController extends ChangeNotifier with ErrorMessageMixin {
   bool _isBusy = false;
   bool _disposed = false;
   Future<void>? _permissionRefresh;
-  late final StreamSubscription<void> _resumeSubscription;
 
   NotificationsState get state => _state;
   bool get isBusy => _isBusy;
@@ -154,7 +148,6 @@ class NotificationsController extends ChangeNotifier with ErrorMessageMixin {
   @override
   void dispose() {
     _disposed = true;
-    _resumeSubscription.cancel();
     disposeErrorMessages();
     super.dispose();
   }

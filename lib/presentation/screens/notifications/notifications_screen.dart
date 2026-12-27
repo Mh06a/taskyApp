@@ -22,6 +22,24 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // The user may change the permission in system settings and come back.
+    _lifecycle = AppLifecycleListener(
+      onResume: () =>
+          context.read<NotificationsController>().refreshPermissionStatus(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<NotificationsController>();
@@ -41,9 +59,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           if (state == NotificationsState.disabled) ...[
             SizedBox(height: AppSizes.s16),
             InfoBanner(
-              message: AppLocalizations.of(
-                context,
-              )!.remindersNoPermissionNotice,
+              message: AppLocalizations.of(context)!
+                  .remindersNoPermissionNotice,
               icon: Icons.warning_amber_rounded,
               tone: InfoBannerTone.warning,
             ),

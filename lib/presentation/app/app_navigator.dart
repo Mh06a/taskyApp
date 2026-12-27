@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:tasky/core/constants/app_routes.dart';
 import 'package:tasky/domain/entities/recurrence_rule.dart';
@@ -9,6 +11,16 @@ import 'package:tasky/presentation/app/task_details_arguments.dart';
 abstract final class AppNavigator {
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
+
+  static final Completer<void> _started = Completer<void>();
+
+  /// Completes once the splash screen has been replaced. Opening a screen
+  /// earlier would let the splash replace it.
+  static Future<void> get started => _started.future;
+
+  static void markStarted() {
+    if (!_started.isCompleted) _started.complete();
+  }
 
   static Future<void> openTaskDetails(
     BuildContext context,

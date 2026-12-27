@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:tasky/presentation/widgets/app_button.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/l10n/app_localizations.dart';
+import 'package:tasky/presentation/app/app_navigator.dart';
 import 'package:tasky/presentation/controllers/splash_controller.dart';
 import 'package:tasky/presentation/screens/splash/widgets/splash_logo.dart';
 
@@ -37,6 +38,7 @@ class _SplashScreenState extends State<SplashScreen> {
       if (!mounted) return;
 
       navigator.pushReplacementNamed(destination.routeName);
+      AppNavigator.markStarted();
     } catch (error) {
       debugPrint('Start-up failed: $error');
       if (!mounted) return;

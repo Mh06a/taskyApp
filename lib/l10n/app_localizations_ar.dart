@@ -515,7 +515,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get repeatScheduleDescription =>
-      'لكل موعد مهمة مستقلة. تبقى المهام الفائتة في قائمتك حتى تُكملها أو تتعامل معها.';
+      'لكل موعد مهمة مستقلة. يختفي الموعد الفائت من قائمتك بعد 7 أيام.';
 
   @override
   String get repeatOn => 'التكرار في';

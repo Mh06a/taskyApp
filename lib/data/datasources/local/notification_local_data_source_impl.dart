@@ -19,8 +19,10 @@ final class NotificationLocalDataSourceImpl
 
   final SettingsLocalDataSource? _settings;
   final FlutterLocalNotificationsPlugin _plugin;
-  final StreamController<String> _taskIds =
-      StreamController<String>.broadcast();
+
+  /// Not broadcast on purpose: it keeps a tap that arrives before the app
+  /// starts listening.
+  final StreamController<String> _taskIds = StreamController<String>();
   bool _initialized = false;
   bool _launchDetailsRead = false;
   Future<void>? _initialization;
@@ -52,9 +54,8 @@ final class NotificationLocalDataSourceImpl
 
   Future<void> _initialize() async {
     tz_data.initializeTimeZones();
-    final localTimezone = await const MethodChannel(
-      'tasky/device_timezone',
-    ).invokeMethod<String>('getLocalTimezone');
+    final localTimezone = await const MethodChannel('tasky/device_timezone')
+        .invokeMethod<String>('getLocalTimezone');
     if (localTimezone == null || localTimezone.isEmpty) {
       throw StateError('The device did not provide its local timezone.');
     }
@@ -268,8 +269,11 @@ final class NotificationLocalDataSourceImpl
     }
 
     // Remove prior dates first so an edit can never leave its stale alarm
-    // active if a replacement request fails.
-    await _plugin.cancelAll();
+    // active if a replacement request fails. Only pending ones: cancelAll()
+    // would also clear reminders the user has not read yet.
+    for (final request in await _plugin.pendingNotificationRequests()) {
+      await _plugin.cancel(request.id);
+    }
 
     Object? firstError;
     for (final MapEntry(key: id, value: plan) in wanted.entries) {

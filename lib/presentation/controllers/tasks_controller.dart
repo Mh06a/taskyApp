@@ -65,6 +65,8 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
        _clock = clock;
 
   static const int _lookAheadDays = 30;
+  static const int _missedRepeatDays = 7;
+  static const int _completedDays = 30;
 
   final GetCurrentUser _getCurrentUser;
   final GetTaskInstances _getTaskInstances;
@@ -207,15 +209,29 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
 
   // Lookup
 
+  /// The occurrence of [taskId] on [date]. Without a date, as when a reminder
+  /// is tapped, the latest one that is already due.
   TaskInstance? findInstance(String taskId, DateTime? date) {
+    final now = _clock();
+    TaskInstance? first;
+    TaskInstance? latestDue;
+
     for (final instance in _instances) {
       if (instance.task.id != taskId) continue;
-      if (date == null || instance.date?.dateOnly == date.dateOnly) {
-        return instance;
+      final at = instance.date;
+
+      if (date != null) {
+        if (at?.dateOnly == date.dateOnly) return instance;
+        continue;
       }
+
+      first ??= instance;
+      if (at == null || at.isAfter(now)) continue;
+      final best = latestDue?.date;
+      if (best == null || at.isAfter(best)) latestDue = instance;
     }
 
-    return null;
+    return latestDue ?? first;
   }
 
   // Load
@@ -346,7 +362,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
 
     return result.when(
       ok: (items) {
-        _instances = List<TaskInstance>.of(items);
+        _instances = items.where((item) => _isListed(item, today)).toList();
         _visibleCache = null;
         return true;
       },
@@ -355,6 +371,18 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
         return false;
       },
     );
+  }
+
+  /// Old items are only hidden from the list, never deleted.
+  bool _isListed(TaskInstance item, DateTime today) {
+    final completedAt = item.completedAt;
+    if (completedAt != null) {
+      return !completedAt.isBefore(today.addCalendarDays(-_completedDays));
+    }
+
+    final date = item.date;
+    if (!item.isRecurring || date == null) return true;
+    return !date.isBefore(today.addCalendarDays(-_missedRepeatDays));
   }
 
   /// Refreshes the list after a change without showing a loading state.
