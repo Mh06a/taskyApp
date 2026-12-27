@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:tasky/data/datasources/local/notification_local_data_source.dart';
@@ -17,7 +19,17 @@ final class NotificationLocalDataSourceImpl
 
   final SettingsLocalDataSource? _settings;
   final FlutterLocalNotificationsPlugin _plugin;
+  final StreamController<String> _taskIds =
+      StreamController<String>.broadcast();
   bool _initialized = false;
+  bool _launchDetailsRead = false;
+  Future<void>? _initialization;
+  Future<void> _replacementQueue = Future<void>.value();
+
+  static const int _maxPending = 60;
+
+  @override
+  Stream<String> get notificationTaskIds => _taskIds.stream;
 
   static const NotificationDetails _details = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -31,9 +43,14 @@ final class NotificationLocalDataSourceImpl
     macOS: DarwinNotificationDetails(),
   );
 
-  Future<void> _ensureInitialized() async {
-    if (_initialized) return;
+  Future<void> _ensureInitialized() {
+    if (_initialized) return Future<void>.value();
+    return _initialization ??= _initialize().whenComplete(() {
+      _initialization = null;
+    });
+  }
 
+  Future<void> _initialize() async {
     tz_data.initializeTimeZones();
     final localTimezone = await const MethodChannel(
       'tasky/device_timezone',
@@ -56,11 +73,39 @@ final class NotificationLocalDataSourceImpl
 
     // A failure here is reported to the caller instead of being swallowed, so
     // the app does not believe a reminder exists when it does not.
-    final success = await _plugin.initialize(initSettings);
+    final success = await _plugin.initialize(
+      initSettings,
+      onDidReceiveNotificationResponse: (response) =>
+          _emitTaskId(response.payload),
+    );
     if (success == false) {
       throw StateError('Local notification plugin initialization failed.');
     }
     _initialized = true;
+    if (!_launchDetailsRead) {
+      _launchDetailsRead = true;
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp == true) {
+        _emitTaskId(launch?.notificationResponse?.payload);
+      }
+    }
+  }
+
+  void _emitTaskId(String? payload) {
+    final taskId = taskIdFromPayload(payload);
+    if (taskId == null) return;
+    if (!_taskIds.isClosed) _taskIds.add(taskId);
+  }
+
+  static String? taskIdFromPayload(String? payload) {
+    final value = payload?.trim();
+    if (value == null ||
+        value.isEmpty ||
+        value.length > 128 ||
+        !RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(value)) {
+      return null;
+    }
+    return value;
   }
 
   Future<bool> _enabledInSettings() async {
@@ -69,11 +114,13 @@ final class NotificationLocalDataSourceImpl
     return (await settings.getSettings()).notificationsEnabled;
   }
 
-  /// Stable 31-bit id for a task, FNV-1a. The same on every run and platform.
-  static int notificationIdFor(String taskId) {
+  /// Stable 31-bit id for one reminder of a task, FNV-1a. The same on every
+  /// run and platform. [slot] numbers the upcoming reminders of one task.
+  static int notificationIdFor(String taskId, [int slot = 0]) {
+    final key = slot == 0 ? taskId : '$taskId#$slot';
     var hash = 0x811c9dc5;
-    for (var i = 0; i < taskId.length; i++) {
-      hash ^= taskId.codeUnitAt(i);
+    for (var i = 0; i < key.length; i++) {
+      hash ^= key.codeUnitAt(i);
       hash = (hash * 0x01000193) & 0xFFFFFFFF;
     }
     return hash & 0x7FFFFFFF;
@@ -117,26 +164,38 @@ final class NotificationLocalDataSourceImpl
           false;
     }
 
-    return true;
+    return false;
   }
 
   @override
-  Future<void> scheduleReminder(Task task, DateTime at) async {
-    if (!await _enabledInSettings()) {
-      await cancelReminder(task.id);
-      return;
-    }
-    if (!at.isAfter(DateTime.now())) {
-      await cancelReminder(task.id);
-      return;
+  Future<bool> areNotificationsAllowed() async {
+    await _ensureInitialized();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (android != null) {
+      return await android.areNotificationsEnabled() ?? false;
     }
 
-    await _ensureInitialized();
-    await _schedule(task, at);
+    final ios = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+    if (ios != null) return (await ios.checkPermissions())?.isEnabled ?? false;
+
+    final macos = _plugin
+        .resolvePlatformSpecificImplementation<
+          MacOSFlutterLocalNotificationsPlugin
+        >();
+    if (macos != null) {
+      return (await macos.checkPermissions())?.isEnabled ?? false;
+    }
+
+    return false;
   }
 
-  Future<void> _schedule(Task task, DateTime at) async {
-    final id = notificationIdFor(task.id);
+  Future<void> _schedule(int id, Task task, DateTime at) async {
     final title = task.title;
     final body = task.description.isNotEmpty ? task.description : null;
     final when = tz.TZDateTime.from(at, tz.local);
@@ -149,6 +208,8 @@ final class NotificationLocalDataSourceImpl
         when,
         _details,
         androidScheduleMode: mode,
+        // Lets every reminder of a task be found again when cancelling.
+        payload: task.id,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
       );
@@ -167,33 +228,59 @@ final class NotificationLocalDataSourceImpl
   @override
   Future<void> cancelReminder(String taskId) async {
     await _ensureInitialized();
-    await _plugin.cancel(notificationIdFor(taskId));
+
+    final pending = await _plugin.pendingNotificationRequests();
+    final ids = <int>{
+      notificationIdFor(taskId),
+      for (final request in pending)
+        if (request.payload == taskId) request.id,
+    };
+    for (final id in ids) {
+      await _plugin.cancel(id);
+    }
   }
 
   @override
-  Future<void> replaceAllReminders(List<ReminderPlan> plans) async {
+  Future<void> replaceAllReminders(List<ReminderPlan> plans) {
+    final replacement = _replacementQueue.then(
+      (_) => _replaceAllReminders(plans),
+    );
+    _replacementQueue = replacement.catchError((Object _) {});
+    return replacement;
+  }
+
+  Future<void> _replaceAllReminders(List<ReminderPlan> plans) async {
     await _ensureInitialized();
 
-    if (!await _enabledInSettings()) {
+    if (!await _enabledInSettings() || !await areNotificationsAllowed()) {
       await _plugin.cancelAll();
       return;
     }
 
     final now = DateTime.now();
-    final wanted = <int, ReminderPlan>{
-      for (final plan in plans)
-        if (plan.at.isAfter(now)) notificationIdFor(plan.task.id): plan,
-    };
-
-    final pending = await _plugin.pendingNotificationRequests();
-    for (final request in pending) {
-      if (!wanted.containsKey(request.id)) {
-        await _plugin.cancel(request.id);
-      }
+    final upcoming = plans.where((plan) => plan.at.isAfter(now)).toList()
+      ..sort((a, b) => a.at.compareTo(b.at));
+    final slots = <String, int>{};
+    final wanted = <int, ReminderPlan>{};
+    for (final plan in upcoming.take(_maxPending)) {
+      final slot = slots.update(plan.task.id, (n) => n + 1, ifAbsent: () => 0);
+      wanted[notificationIdFor(plan.task.id, slot)] = plan;
     }
 
-    for (final plan in wanted.values) {
-      await _schedule(plan.task, plan.at);
+    // Remove prior dates first so an edit can never leave its stale alarm
+    // active if a replacement request fails.
+    await _plugin.cancelAll();
+
+    Object? firstError;
+    for (final MapEntry(key: id, value: plan) in wanted.entries) {
+      try {
+        await _schedule(id, plan.task, plan.at);
+      } catch (error) {
+        firstError ??= error;
+      }
+    }
+    if (firstError != null) {
+      throw StateError('Some reminders could not be scheduled: $firstError');
     }
   }
 }

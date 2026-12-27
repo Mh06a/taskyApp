@@ -141,14 +141,17 @@ class RepeatScheduleController extends ChangeNotifier {
   void setEndDate(DateTime? value) {
     if (_disposed) return;
 
-    _endDate = value?.dateOnly;
+    final date = value?.dateOnly;
+    _endDate = date != null && date.isBefore(_dueDate.dateOnly) ? null : date;
     notifyListeners();
   }
 
   List<int> get _sortedWeekdays => _weekdays.toList()..sort();
 
   void _loadRule(RecurrenceRule rule) {
-    _endDate = rule.endDate?.dateOnly;
+    // The due date may have moved past the old end date; drop it then.
+    final end = rule.endDate?.dateOnly;
+    _endDate = end != null && end.isBefore(_dueDate.dateOnly) ? null : end;
 
     switch (rule.frequency) {
       case RecurrenceFrequency.daily || RecurrenceFrequency.custom:

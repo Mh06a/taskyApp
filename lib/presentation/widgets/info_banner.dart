@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:tasky/l10n/app_localizations.dart';
-import 'package:tasky/presentation/formatters/presentation_message_localizer.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/core/theme/app_colors.dart';
 import 'package:tasky/core/theme/tasky_theme_extension.dart';
@@ -73,10 +71,7 @@ class InfoBanner extends StatelessWidget {
                   SizedBox(height: AppSizes.s4),
                 ],
                 Text(
-                  PresentationMessageLocalizer.localize(
-                    AppLocalizations.of(context)!,
-                    message,
-                  ),
+                  message,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: foreground,
                     height: AppSizes.lineHeightNormal,

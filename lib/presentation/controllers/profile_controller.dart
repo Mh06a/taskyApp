@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:tasky/presentation/controllers/ui_message.dart';
 import 'package:tasky/core/enums/async_status.dart';
 import 'package:tasky/domain/entities/user_profile.dart';
 import 'package:tasky/domain/usecases/profile/clear_user_data.dart';
@@ -30,6 +31,7 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
   AsyncStatus _saveStatus = AsyncStatus.initial;
   AsyncStatus _clearStatus = AsyncStatus.initial;
   bool _disposed = false;
+  Future<void>? _loading;
 
   // State
 
@@ -54,8 +56,23 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
   // Load
 
   Future<void> loadProfile() async {
+    // Start-up and sign-in may both ask at once. Wait for the running load so
+    // the caller never reads a half-loaded profile.
+    while (_loading != null) {
+      await _loading;
+    }
     if (_disposed || isLoading || isSaving || isClearing) return;
 
+    final load = _loadProfile();
+    _loading = load;
+    try {
+      await load;
+    } finally {
+      _loading = null;
+    }
+  }
+
+  Future<void> _loadProfile() async {
     _loadStatus = AsyncStatus.loading;
     clearError();
     notifyListeners();
@@ -68,7 +85,7 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
         _userId = null;
         _profile = null;
         _loadStatus = AsyncStatus.failure;
-        errorMessage = 'Could not load profile. Please try again.';
+        errorMessage = UiMessage.couldNotLoadProfile;
         _notify();
         return;
       }
@@ -87,14 +104,14 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
         err: (failure) {
           debugPrint('Profile load failed: $failure');
           _loadStatus = AsyncStatus.failure;
-          errorMessage = 'Something went wrong. Please try again.';
+          errorMessage = UiMessage.somethingWentWrong;
         },
       );
     } catch (error) {
       if (_disposed) return;
       debugPrint('Profile load threw an exception: $error');
       _loadStatus = AsyncStatus.failure;
-      errorMessage = 'Could not load profile. Please try again.';
+      errorMessage = UiMessage.couldNotLoadProfile;
     }
     _notify();
   }
@@ -118,7 +135,7 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
     final userId = _userId;
     if (userId == null) {
       _saveStatus = AsyncStatus.failure;
-      errorMessage = 'Could not save profile. Please try again.';
+      errorMessage = UiMessage.couldNotSaveProfile;
       notifyListeners();
       return false;
     }
@@ -156,14 +173,14 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
         err: (failure) {
           debugPrint('Profile save failed: $failure');
           _saveStatus = AsyncStatus.failure;
-          errorMessage = 'Something went wrong. Please try again.';
+          errorMessage = UiMessage.somethingWentWrong;
         },
       );
     } catch (error) {
       if (_disposed) return false;
       debugPrint('Profile save threw an exception: $error');
       _saveStatus = AsyncStatus.failure;
-      errorMessage = 'Could not save profile. Please try again.';
+      errorMessage = UiMessage.couldNotSaveProfile;
     }
 
     _notify();
@@ -184,7 +201,7 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
     final userId = _userId;
     if (userId == null) {
       _clearStatus = AsyncStatus.failure;
-      errorMessage = 'Could not clear data. Please try again.';
+      errorMessage = UiMessage.couldNotClearData;
       notifyListeners();
       return false;
     }
@@ -201,14 +218,14 @@ class ProfileController extends ChangeNotifier with ErrorMessageMixin {
         err: (failure) {
           debugPrint('Profile clear failed: $failure');
           _clearStatus = AsyncStatus.failure;
-          errorMessage = 'Could not clear data. Please try again.';
+          errorMessage = UiMessage.couldNotClearData;
         },
       );
     } catch (error) {
       if (_disposed) return false;
       debugPrint('Profile clear threw an exception: $error');
       _clearStatus = AsyncStatus.failure;
-      errorMessage = 'Could not clear data. Please try again.';
+      errorMessage = UiMessage.couldNotClearData;
     }
 
     _notify();

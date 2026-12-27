@@ -5,7 +5,7 @@ import 'package:tasky/l10n/app_localizations.dart';
 
 /// Turns a [RecurrenceRule] into short, readable localized phrases.
 abstract final class RecurrenceFormatter {
-  /// "Repeats weekly" â€” the compact label shown on task cards.
+  /// "Repeats weekly": the compact label shown on task cards.
   static String repeatsLabel(RecurrenceRule rule, AppLocalizations l10n) {
     final n = rule.interval;
 
@@ -38,15 +38,16 @@ abstract final class RecurrenceFormatter {
 
       case RecurrenceFrequency.weekly:
         final days = _selectedWeekdays(rule, dueDate);
+        final separator = locale.startsWith('ar') ? '، ' : ', ';
         if (n == 1) {
           final names = days
               .map((d) => DateFormat.EEEE(locale).format(DateTime(2024, 1, d)))
-              .join(', ');
+              .join(separator);
           return l10n.everyWeekday(names);
         }
         final names = days
             .map((d) => DateFormat.E(locale).format(DateTime(2024, 1, d)))
-            .join(', ');
+            .join(separator);
         return l10n.everyWeeksOn(n, names);
 
       case RecurrenceFrequency.monthly:
@@ -61,6 +62,4 @@ abstract final class RecurrenceFormatter {
 
     return [...days]..sort();
   }
-
-  /// 1 â†’ "1st", 2 â†’ "2nd", 11 â†’ "11th".
 }

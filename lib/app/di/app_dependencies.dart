@@ -31,6 +31,7 @@ import 'package:tasky/domain/usecases/auth/sign_out.dart';
 import 'package:tasky/domain/usecases/auth/sign_up_with_email.dart';
 import 'package:tasky/domain/usecases/auth/watch_auth_state.dart';
 import 'package:tasky/domain/usecases/notifications/request_notification_permission.dart';
+import 'package:tasky/domain/usecases/notifications/get_notification_permission.dart';
 import 'package:tasky/domain/usecases/sync/sync_tasks.dart';
 import 'package:tasky/domain/usecases/sync/watch_sync_status.dart';
 import 'package:tasky/presentation/controllers/auth_controller.dart';
@@ -71,6 +72,8 @@ class AppDependencies {
     required this.tasksController,
     required this.profileController,
     required this.requestNotificationPermission,
+    required this.notificationTaskIds,
+    required this.getNotificationPermission,
     required this.settingsController,
     required this.authController,
     required this.syncController,
@@ -88,6 +91,8 @@ class AppDependencies {
   final TasksController tasksController;
   final ProfileController profileController;
   final RequestNotificationPermission requestNotificationPermission;
+  final Stream<String> notificationTaskIds;
+  final GetNotificationPermission getNotificationPermission;
   final SettingsController settingsController;
   final AuthController authController;
   final SyncController syncController;
@@ -172,7 +177,6 @@ class AppDependencies {
     );
     final rescheduleAllReminders = RescheduleAllReminders(
       refreshTaskReminder: refreshTaskReminder,
-      notificationRepository: notificationRepository,
     );
 
     final settingsRepository = SettingsRepositoryImpl(settingsDataSource);
@@ -201,7 +205,7 @@ class AppDependencies {
       deleteTask: DeleteTask(
         tasksRepository,
         clock: DateTime.now,
-        notificationRepository: notificationRepository,
+        refreshReminder: refreshTaskReminder,
       ),
       toggleTaskDone: ToggleTaskDone(
         repository: tasksRepository,
@@ -270,6 +274,10 @@ class AppDependencies {
       tasksController: tasksController,
       profileController: profileController,
       requestNotificationPermission: RequestNotificationPermission(
+        notificationRepository,
+      ),
+      notificationTaskIds: notificationRepository.notificationTaskIds,
+      getNotificationPermission: GetNotificationPermission(
         notificationRepository,
       ),
       settingsController: settingsController,

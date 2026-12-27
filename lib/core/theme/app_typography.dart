@@ -3,15 +3,39 @@ import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/core/theme/app_colors.dart';
 
 abstract final class AppTypography {
-  static final TextTheme light = _createTextTheme(
-    textColor: AppColors.lightText,
-    secondaryColor: AppColors.lightSecondaryText,
+  static const String _latinFamily = 'Inter';
+  static const String _arabicFamily = 'IBMPlexSansArabic';
+
+  /// Arabic glyphs look smaller than Latin ones at the same point size.
+  static const double _arabicScale = 1.1;
+
+  static TextTheme light(Locale locale) => _localize(
+    _createTextTheme(
+      textColor: AppColors.lightText,
+      secondaryColor: AppColors.lightSecondaryText,
+    ),
+    locale,
   );
 
-  static final TextTheme dark = _createTextTheme(
-    textColor: AppColors.darkText,
-    secondaryColor: AppColors.darkSecondaryText,
+  static TextTheme dark(Locale locale) => _localize(
+    _createTextTheme(
+      textColor: AppColors.darkText,
+      secondaryColor: AppColors.darkSecondaryText,
+    ),
+    locale,
   );
+
+  /// Picks the font of the language. The other family is the fallback, so
+  /// mixed text such as an English task title in the Arabic UI stays styled.
+  static TextTheme _localize(TextTheme theme, Locale locale) {
+    final isArabic = locale.languageCode == 'ar';
+
+    return theme.apply(
+      fontFamily: isArabic ? _arabicFamily : _latinFamily,
+      fontFamilyFallback: [isArabic ? _latinFamily : _arabicFamily],
+      fontSizeFactor: isArabic ? _arabicScale : 1,
+    );
+  }
 
   static TextTheme _createTextTheme({
     required Color textColor,

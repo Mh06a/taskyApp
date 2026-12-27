@@ -13,6 +13,7 @@ import 'package:tasky/domain/entities/reminder_plan.dart';
 import 'package:tasky/domain/repositories/notification_repository.dart';
 import 'package:tasky/domain/repositories/tasks_repository.dart';
 import 'package:tasky/domain/usecases/notifications/refresh_task_reminder.dart';
+import 'package:tasky/domain/usecases/notifications/reschedule_all_reminders.dart';
 import 'package:tasky/domain/usecases/tasks/complete_task_occurrence.dart';
 import 'package:tasky/domain/usecases/tasks/get_task_instances.dart';
 import 'package:tasky/domain/usecases/tasks/add_task.dart';
@@ -123,7 +124,10 @@ class FakeTasksRepository implements TasksRepository {
 }
 
 class FakeNotificationRepository implements NotificationRepository {
+  @override
+  Stream<String> get notificationTaskIds => const Stream<String>.empty();
   final scheduled = <String, DateTime>{};
+  List<ReminderPlan> pendingPlans = [];
   final cancelled = <String>[];
   Result<void> scheduleResult = const Ok(null);
   Result<void> cancelResult = const Ok(null);
@@ -132,11 +136,7 @@ class FakeNotificationRepository implements NotificationRepository {
   Future<Result<bool>> requestPermission() async => const Ok(true);
 
   @override
-  Future<Result<void>> scheduleReminder(Task task, DateTime at) async {
-    if (scheduleResult.isErr) return scheduleResult;
-    scheduled[task.id] = at;
-    return scheduleResult;
-  }
+  Future<Result<bool>> areNotificationsAllowed() async => const Ok(true);
 
   @override
   Future<Result<void>> cancelReminder(String taskId) async {
@@ -145,8 +145,13 @@ class FakeNotificationRepository implements NotificationRepository {
   }
 
   @override
-  Future<Result<void>> rescheduleAllReminders(List<ReminderPlan> plans) async =>
-      const Ok(null);
+  Future<Result<void>> rescheduleAllReminders(List<ReminderPlan> plans) async {
+    pendingPlans = scheduleResult.isOk ? List.of(plans) : [];
+    scheduled
+      ..clear()
+      ..addEntries(pendingPlans.map((plan) => MapEntry(plan.task.id, plan.at)));
+    return scheduleResult;
+  }
 }
 
 class FakeIdGenerator implements IdGenerator {
@@ -438,16 +443,17 @@ void main() {
     const userId = 'user_1';
     final created = DateTime(2025, 1, 1);
 
-    Task daily({DateTime? dueDate, bool hasDueTime = true}) => Task(
-      id: 'r1',
-      userId: userId,
-      title: 'Daily',
-      createdAt: created,
-      updatedAt: created,
-      dueDate: dueDate ?? DateTime(2025, 1, 10, 9, 0),
-      hasDueTime: hasDueTime,
-      recurrenceRule: RecurrenceRule(frequency: RecurrenceFrequency.daily),
-    );
+    Task daily({DateTime? dueDate, bool hasDueTime = true, String id = 'r1'}) =>
+        Task(
+          id: id,
+          userId: userId,
+          title: 'Daily',
+          createdAt: created,
+          updatedAt: created,
+          dueDate: dueDate ?? DateTime(2025, 1, 10, 9, 0),
+          hasDueTime: hasDueTime,
+          recurrenceRule: RecurrenceRule(frequency: RecurrenceFrequency.daily),
+        );
 
     test('daily recurrence keeps the same wall-clock time across DST', () {
       const generator = GenerateTaskOccurrences();
@@ -463,6 +469,20 @@ void main() {
         expect(d.minute, 0);
       }
     });
+
+    test(
+      'missed recurring occurrences older than 14 days remain available',
+      () {
+        final task = daily(dueDate: DateTime(2025, 1, 1, 9));
+        final instances = GetTaskInstances(
+          repository: FakeTasksRepository(),
+        ).build([task], const [], from: DateTime(1), to: DateTime(2025, 1, 20));
+
+        expect(instances, hasLength(20));
+        expect(instances.first.date, DateTime(2025, 1, 1, 9));
+        expect(instances.last.date, DateTime(2025, 1, 20, 9));
+      },
+    );
 
     test('AddTask rejects a recurring task without a due date', () async {
       final repo = FakeTasksRepository();
@@ -570,7 +590,228 @@ void main() {
 
       await refresh(task);
 
-      expect(notifications.scheduled[task.id], DateTime(2025, 1, 11, 9, 0));
+      expect(
+        notifications.pendingPlans
+            .where((plan) => plan.task.id == task.id)
+            .first
+            .at,
+        DateTime(2025, 1, 11, 9, 0),
+      );
+    });
+
+    test(
+      'global reminder planning keeps only the 60 earliest reminders',
+      () async {
+        final now = DateTime(2025, 1, 10, 8);
+        final tasks = List.generate(
+          75,
+          (index) => Task(
+            id: 'global_$index',
+            userId: userId,
+            title: 'Reminder $index',
+            createdAt: now,
+            updatedAt: now,
+            dueDate: now.add(Duration(minutes: index + 1)),
+            hasDueTime: true,
+          ),
+        );
+        final repository = FakeTasksRepository()..tasks.addAll(tasks);
+        final notifications = FakeNotificationRepository();
+        final refresh = RefreshTaskReminder(
+          tasksRepository: repository,
+          notificationRepository: notifications,
+          clock: () => now,
+        );
+
+        final result = await RescheduleAllReminders(
+          refreshTaskReminder: refresh,
+        )(tasks);
+
+        expect(result.isOk, isTrue);
+        expect(notifications.pendingPlans, hasLength(60));
+        expect(
+          notifications.pendingPlans.map((plan) => plan.at),
+          orderedEquals(
+            List.generate(60, (index) => now.add(Duration(minutes: index + 1))),
+          ),
+        );
+      },
+    );
+
+    test('one recurring task can use the full global queue', () async {
+      final now = DateTime(2025, 1, 10, 8);
+      final task = daily(
+        id: 'single_recurring',
+        dueDate: DateTime(2025, 1, 10, 9),
+      );
+      final repository = FakeTasksRepository()..tasks.add(task);
+      final notifications = FakeNotificationRepository();
+      final refresh = RefreshTaskReminder(
+        tasksRepository: repository,
+        notificationRepository: notifications,
+        clock: () => now,
+      );
+
+      await RescheduleAllReminders(refreshTaskReminder: refresh)([task]);
+
+      expect(notifications.pendingPlans, hasLength(60));
+      expect(notifications.pendingPlans.first.at, DateTime(2025, 1, 10, 9));
+    });
+
+    test('recurring reminders compete within the same global limit', () async {
+      final now = DateTime(2025, 1, 10, 8);
+      final tasks = List.generate(
+        10,
+        (index) => daily(
+          id: 'recurring_$index',
+          dueDate: DateTime(2025, 1, 10, 9 + index % 2),
+        ),
+      );
+      final repository = FakeTasksRepository()..tasks.addAll(tasks);
+      final notifications = FakeNotificationRepository();
+      final refresh = RefreshTaskReminder(
+        tasksRepository: repository,
+        notificationRepository: notifications,
+        clock: () => now,
+      );
+
+      await RescheduleAllReminders(refreshTaskReminder: refresh)(tasks);
+
+      expect(notifications.pendingPlans, hasLength(60));
+      final times = notifications.pendingPlans.map((plan) => plan.at).toList();
+      expect(times, orderedEquals(times.toList()..sort()));
+      expect(
+        notifications.pendingPlans.map((plan) => plan.task.id).toSet(),
+        hasLength(10),
+      );
+
+      final firstQueue = notifications.pendingPlans
+          .map((plan) => '${plan.task.id}@${plan.at.toIso8601String()}')
+          .toSet();
+
+      await RescheduleAllReminders(refreshTaskReminder: refresh)(tasks);
+      expect(notifications.pendingPlans, hasLength(60));
+      expect(
+        notifications.pendingPlans
+            .map((plan) => '${plan.task.id}@${plan.at.toIso8601String()}')
+            .toSet(),
+        firstQueue,
+      );
+    });
+
+    test(
+      'deleting a task rebuilds the global queue and includes the next eligible reminder',
+      () async {
+        final now = DateTime(2025, 1, 10, 8);
+        final tasks = List.generate(
+          61,
+          (index) => Task(
+            id: 'task_$index',
+            userId: userId,
+            title: 'Task $index',
+            createdAt: now,
+            updatedAt: now,
+            dueDate: now.add(Duration(minutes: index + 1)),
+            hasDueTime: true,
+          ),
+        );
+        final repository = FakeTasksRepository()..tasks.addAll(tasks);
+        final notifications = FakeNotificationRepository();
+        final refresh = RefreshTaskReminder(
+          tasksRepository: repository,
+          notificationRepository: notifications,
+          clock: () => now,
+        );
+        final delete = DeleteTask(
+          repository,
+          clock: () => now,
+          refreshReminder: refresh,
+        );
+
+        await RescheduleAllReminders(refreshTaskReminder: refresh)(tasks);
+        expect(notifications.pendingPlans, hasLength(60));
+        expect(
+          notifications.pendingPlans.any((p) => p.task.id == 'task_0'),
+          isTrue,
+        );
+        expect(
+          notifications.pendingPlans.any((p) => p.task.id == 'task_60'),
+          isFalse,
+        );
+
+        final result = await delete('task_0', userId);
+        expect(result.isOk, isTrue);
+        expect(
+          notifications.pendingPlans.any((p) => p.task.id == 'task_60'),
+          isTrue,
+        );
+      },
+    );
+
+    test('recurring reminders do not exceed the recurrence end date', () async {
+      final task = Task(
+        id: 'ends_soon',
+        userId: userId,
+        title: 'Ending series',
+        createdAt: created,
+        updatedAt: created,
+        dueDate: DateTime(2025, 1, 10, 9),
+        hasDueTime: true,
+        recurrenceRule: RecurrenceRule(
+          frequency: RecurrenceFrequency.daily,
+          endDate: DateTime(2025, 1, 11),
+        ),
+      );
+      final repository = FakeTasksRepository()..tasks.add(task);
+      final refresh = RefreshTaskReminder(
+        tasksRepository: repository,
+        notificationRepository: FakeNotificationRepository(),
+        clock: () => DateTime(2025, 1, 10, 8),
+      );
+
+      expect(await refresh.upcomingReminderTimes(task), [
+        DateTime(2025, 1, 10, 9),
+        DateTime(2025, 1, 11, 9),
+      ]);
+    });
+
+    test('completed and deleted tasks do not receive reminders', () async {
+      final now = DateTime(2025, 1, 10, 8);
+      final completed = Task(
+        id: 'completed_reminder',
+        userId: userId,
+        title: 'Completed',
+        createdAt: now,
+        updatedAt: now,
+        dueDate: now.add(const Duration(hours: 1)),
+        hasDueTime: true,
+        completedAt: now,
+      );
+      final deleted = Task(
+        id: 'deleted_reminder',
+        userId: userId,
+        title: 'Deleted',
+        createdAt: now,
+        updatedAt: now,
+        dueDate: now.add(const Duration(hours: 2)),
+        hasDueTime: true,
+        isDeleted: true,
+      );
+      final repository = FakeTasksRepository()
+        ..tasks.addAll([completed, deleted]);
+      final notifications = FakeNotificationRepository();
+      final refresh = RefreshTaskReminder(
+        tasksRepository: repository,
+        notificationRepository: notifications,
+        clock: () => now,
+      );
+
+      await RescheduleAllReminders(refreshTaskReminder: refresh)([
+        completed,
+        deleted,
+      ]);
+
+      expect(notifications.pendingPlans, isEmpty);
     });
 
     test('reminder scheduling failure does not fail a saved task', () async {
@@ -647,8 +888,9 @@ void main() {
           hasDueTime: true,
         );
         final notifications = FakeNotificationRepository();
+        final repository = FakeTasksRepository()..tasks.add(task);
         final refresh = RefreshTaskReminder(
-          tasksRepository: FakeTasksRepository(),
+          tasksRepository: repository,
           notificationRepository: notifications,
           clock: () => DateTime(2025, 1, 3),
         );
@@ -656,7 +898,7 @@ void main() {
         await refresh(task);
 
         expect(notifications.scheduled, isEmpty);
-        expect(notifications.cancelled, ['t1']);
+        expect(notifications.pendingPlans, isEmpty);
       },
     );
   });

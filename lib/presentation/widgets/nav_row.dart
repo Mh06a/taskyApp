@@ -32,9 +32,8 @@ class NavRow extends StatelessWidget {
         (onTap == null
             ? null
             : Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_left_rounded
-                    : Icons.chevron_right_rounded,
+                // Flutter mirrors this icon by itself in right-to-left.
+                Icons.chevron_right_rounded,
                 color: colorScheme.onSurfaceVariant,
               ));
 

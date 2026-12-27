@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/presentation/formatters/message_text.dart';
 import 'package:tasky/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
@@ -52,22 +53,31 @@ class EditProfileScreen extends StatelessWidget {
             textCapitalization: TextCapitalization.words,
             enabled: !controller.isBusy,
             onChanged: controller.updateName,
-            errorText: controller.nameError,
+            errorText: fieldErrorText(
+              AppLocalizations.of(context)!,
+              controller.nameError,
+            ),
           ),
           SizedBox(height: AppSizes.s16),
           LabeledTextField(
             label: AppLocalizations.of(context)!.quoteOptional,
             initialValue: controller.quote,
-            hintText: Limits.defaultQuote,
+            hintText: AppLocalizations.of(context)!.defaultQuote,
             maxLength: Limits.quote,
             maxLines: 3,
             enabled: !controller.isBusy,
             onChanged: controller.updateQuote,
-            errorText: controller.quoteError,
+            errorText: fieldErrorText(
+              AppLocalizations.of(context)!,
+              controller.quoteError,
+            ),
           ),
           if (error != null) ...[
             SizedBox(height: AppSizes.s16),
-            InfoBanner(message: error, tone: InfoBannerTone.error),
+            InfoBanner(
+              message: error.text(AppLocalizations.of(context)!),
+              tone: InfoBannerTone.error,
+            ),
           ],
         ],
       ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:tasky/presentation/controllers/ui_message.dart';
 import 'package:tasky/core/enums/guest_data_merge_strategy.dart';
 import 'package:tasky/core/utils/result.dart';
 import 'package:tasky/domain/entities/auth_result.dart';
@@ -113,7 +114,7 @@ class AuthController extends ChangeNotifier with ErrorMessageMixin {
       return true;
     } catch (error) {
       debugPrint('Sign out threw an exception: $error');
-      errorMessage = 'Something went wrong. Please try again.';
+      errorMessage = UiMessage.somethingWentWrong;
       return false;
     } finally {
       _setBusy(false);
@@ -146,12 +147,12 @@ class AuthController extends ChangeNotifier with ErrorMessageMixin {
         case EmailConfirmationRequired():
           return AuthOutcome.confirmationRequired;
         case null:
-          errorMessage = 'Something went wrong. Please try again.';
+          errorMessage = UiMessage.somethingWentWrong;
           return AuthOutcome.failed;
       }
     } catch (error) {
       debugPrint('Authentication threw an exception: $error');
-      errorMessage = 'Something went wrong. Please try again.';
+      errorMessage = UiMessage.somethingWentWrong;
       return AuthOutcome.failed;
     } finally {
       _setBusy(false);

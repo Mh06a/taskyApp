@@ -19,8 +19,6 @@ final class GetTaskInstances {
   }) : _repository = repository,
        _generator = generator;
 
-  static const int _maxOccurrencesPerTask = 366;
-
   final TasksRepository _repository;
   final GenerateTaskOccurrences _generator;
 
@@ -85,7 +83,7 @@ final class GetTaskInstances {
         task: task,
         startDate: from,
         endDate: to,
-        maxLimit: _maxOccurrencesPerTask,
+        maxLimit: null,
       );
       for (final date in dates) {
         instances.add(

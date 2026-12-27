@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/presentation/widgets/app_snack_bar.dart';
 import 'package:tasky/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:tasky/core/constants/app_info.dart';
@@ -27,7 +28,7 @@ class AboutScreen extends StatelessWidget {
 
     await Clipboard.setData(const ClipboardData(text: AppInfo.supportEmail));
 
-    messenger.showSnackBar(SnackBar(content: Text(l10n.supportCopied)));
+    AppSnackBar.show(messenger, message: l10n.supportCopied);
   }
 
   @override

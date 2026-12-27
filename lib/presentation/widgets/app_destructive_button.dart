@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 
 /// Full-width tinted button for irreversible actions such as delete task action.

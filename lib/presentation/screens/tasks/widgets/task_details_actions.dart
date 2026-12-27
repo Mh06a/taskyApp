@@ -31,7 +31,7 @@ class TaskDetailsActions extends StatelessWidget {
           children: [
             Expanded(
               child: AppOutlinedButton(
-                text: 'Edit',
+                text: AppLocalizations.of(context)!.edit,
                 onPressed: isBusy ? null : onEdit,
               ),
             ),

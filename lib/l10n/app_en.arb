@@ -52,8 +52,8 @@
   "taskDetails": "Task details",
   "saveTask": "Save task",
   "saveChanges": "Save changes",
-  "descriptionOptional": "Description Ãƒâ€šÃ‚Â· optional",
-  "titleRequired": "Title Ãƒâ€šÃ‚Â· required",
+  "descriptionOptional": "Description · optional",
+  "titleRequired": "Title · required",
   "addNotes": "Add notes or details",
   "search": "Search",
   "clearSearch": "Clear search",
@@ -78,14 +78,12 @@
   "weekly": "Weekly",
   "monthly": "Monthly",
   "custom": "Custom",
-  "endDateOptional": "End date Ãƒâ€šÃ‚Â· optional",
+  "endDateOptional": "End date · optional",
   "removeEndDate": "Remove end date",
-  "notificationsOff": "Notifications are off",
   "allowed": "Allowed",
   "notRequested": "Not requested",
   "off": "Off",
   "syncNow": "Sync now",
-  "tryAgainSync": "Try again",
   "syncing": "Syncing...",
   "readyToSync": "Ready to sync",
   "upToDate": "Up to date",
@@ -107,12 +105,10 @@
   "clearData": "Clear data",
   "clearDataQuestion": "Clear data on this device?",
   "dataCleared": "Data on this device has been cleared.",
-  "importantTask": "Important",
   "highlightTask": "Highlight this task in your list",
   "taskDeleted": "Task deleted.",
   "deleteTaskQuestion": "Delete task?",
   "taskNotAvailable": "This task is no longer available.",
-  "noDescriptionAdded": "No description added.",
   "markDone": "Mark task as done",
   "markNotDone": "Mark task as not done",
   "guestTasks": "Guest tasks",
@@ -124,7 +120,6 @@
   "taskTitleRequiredError": "Task title is required",
   "nameRequiredError": "Name is required",
   "emailRequiredError": "Email address is required",
-  "validEmailError": "Enter a valid email address",
   "passwordRequiredError": "Password is required",
   "couldNotLoadTasks": "Could not load tasks.",
   "couldNotSaveTask": "Could not save task. Please try again.",
@@ -138,48 +133,99 @@
   "repeatsMonthly": "Repeats monthly",
   "everyDay": "Every day",
   "everyDays": "Every {count, plural, one{# day} other{# days}}",
-  "@everyDays": {"placeholders": {"count": {"type": "int"}}},
+  "@everyDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "everyWeeks": "Every {count, plural, one{# week} other{# weeks}}",
-  "@everyWeeks": {"placeholders": {"count": {"type": "int"}}},
+  "@everyWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "everyMonths": "Every {count, plural, one{# month} other{# months}}",
-  "@everyMonths": {"placeholders": {"count": {"type": "int"}}},
+  "@everyMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "everyWeekday": "Every {day}",
-  "@everyWeekday": {"placeholders": {"day": {"type": "String"}}},
+  "@everyWeekday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "everyWeeksOn": "Every {count, plural, one{# week} other{# weeks}} on {days}",
-  "@everyWeeksOn": {"placeholders": {"count": {"type": "int"}, "days": {"type": "String"}}},
+  "@everyWeeksOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "everyMonthOn": "Every {count, plural, one{month} other{# months}} on day {day}",
-  "@everyMonthOn": {"placeholders": {"count": {"type": "int"}, "day": {"type": "int"}}},
-  "weekdayMonday": "Monday",
-  "weekdayTuesday": "Tuesday",
-  "weekdayWednesday": "Wednesday",
-  "weekdayThursday": "Thursday",
-  "weekdayFriday": "Friday",
-  "weekdaySaturday": "Saturday",
-  "weekdaySunday": "Sunday",
-  "weekdayMondayShort": "Mon",
-  "weekdayTuesdayShort": "Tue",
-  "weekdayWednesdayShort": "Wed",
-  "weekdayThursdayShort": "Thu",
-  "weekdayFridayShort": "Fri",
-  "weekdaySaturdayShort": "Sat",
-  "weekdaySundayShort": "Sun",
+  "@everyMonthOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "lastSynced": "Your account tasks and profile are synchronized. Last synced {date} at {time}.",
-  "@lastSynced": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "@lastSynced": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dayOfMonth": "Day of month",
   "dayOfMonthValue": "Day {day} of each month",
-  "@dayOfMonthValue": {"placeholders": {"day": {"type": "int"}}},
+  "@dayOfMonthValue": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "intervalRange": "Enter a number from {min} to {max}",
-  "@intervalRange": {"placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
+  "@intervalRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "noEndDate": "No end date",
   "every": "Every",
   "unit": "Unit",
   "days": "Days",
   "weeks": "Weeks",
-  "repeatScheduleDescription": "Each scheduled date gets its own task. Missed tasks stay on your list.",
+  "repeatScheduleDescription": "Each scheduled date gets its own task. Missed tasks stay on your list until you complete or handle them.",
   "repeatOn": "Repeat on",
   "saveRepeat": "Save repeat",
   "newestFirst": "Newest first",
-  "addTaskToday": "Add something you'd like to do today. A title is all you need.",
   "preferences": "Preferences",
   "aboutSection": "About",
   "appInformation": "App information",
@@ -189,20 +235,22 @@
   "repeatSeriesDelete": "This deletes the whole repeating series. You can undo this right after.",
   "undoDelete": "You can undo this right after.",
   "newest": "Newest",
-  "importantFirst": "Important first",
   "markComplete": "Mark complete",
   "markToDo": "Mark as to do",
   "deleteTaskAction": "Delete task",
-  "taskDescriptionHint": "Add notes or details",
   "noTasksFilterHint": "Try a different search or show your filters.",
-  "clearSearchAction": "Clear search",
   "tasksFirstOneHint": "Tap Add task to capture your first one.",
-  "guestSignIn": "Sign in",
   "signingIn": "Signing in...",
   "creatingAccount": "Creating your account...",
   "alreadyHaveAccount": "Already have an account? Sign in",
   "atLeastCharacters": "At least {count} characters.",
-  "@atLeastCharacters": {"placeholders": {"count": {"type": "int"}}},
+  "@atLeastCharacters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "captureTask": "Capture a task",
   "updateTask": "Update your task",
   "captureTaskSubtitle": "Write it down now, sort it later.",
@@ -221,7 +269,7 @@
   "goodAfternoon": "Good afternoon",
   "goodMorning": "Good morning",
   "hello": "Hello",
-  "quoteOptional": "Quote Â· optional",
+  "quoteOptional": "Quote · optional",
   "couldNotSaveProfile": "Could not save your profile.",
   "couldNotClearData": "Could not clear data. Please try again.",
   "couldNotRequestNotifications": "Could not request notification permission.",
@@ -236,15 +284,48 @@
   "incorrectCredentials": "Incorrect email or password.",
   "networkTryAgain": "No connection. Check your internet and try again.",
   "nameTooLong": "Name cannot exceed {count} characters.",
-  "@nameTooLong": {"placeholders": {"count": {"type": "int"}}},
+  "@nameTooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "maximumCharacters": "Maximum {count} characters",
-  "@maximumCharacters": {"placeholders": {"count": {"type": "int"}}},
+  "@maximumCharacters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "minimumCharacters": "Use at least {count} characters",
-  "@minimumCharacters": {"placeholders": {"count": {"type": "int"}}},
+  "@minimumCharacters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "maximumCharactersField": "Use at most {count} characters",
-  "@maximumCharactersField": {"placeholders": {"count": {"type": "int"}}},
+  "@maximumCharactersField": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pageOfPages": "Page {current} of {total}",
-  "@pageOfPages": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "@pageOfPages": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "skip": "Skip",
   "onboardingCaptureTitle": "Capture tasks in seconds.",
   "onboardingCaptureDescription": "Start with a title. Add a date, time or repeat schedule only when you need it.",
@@ -263,20 +344,13 @@
   "yourAccount": "Your account",
   "signOutQuestion": "Sign out?",
   "signOutFailed": "Could not sign out.",
-  "signInIntro": "Sign in to sync your tasks and access them across devices.",
   "makeItYours": "Make it yours",
-  "createAccountIntro": "Create an account to keep your tasks in sync.",
-  "passwordLengthHint": "At least {count} characters.",
   "guestTasksFound": "Guest tasks found",
   "importingTasks": "Importing your tasks",
-  "importTasksMessage": "Signing in and moving {count} {taskWord} into your account.",
-  "@importTasksMessage": {"placeholders": {"count": {"type": "int"}, "taskWord": {"type": "String"}}},
   "continuingWithoutImport": "Continuing without import",
-  "importSkippedMessage": "Your guest tasks will remain on this device.",
   "importing": "Importing...",
   "syncPreference": "Sync preference",
   "repeatSummary": "Repeat summary",
-  "dayOfMonthLabel": "Day of month",
   "privacyYourData": "Your data is yours",
   "privacyIntro": "Here is where Tasky keeps your information.",
   "whereDataLives": "Where your data lives",
@@ -286,7 +360,6 @@
   "cloudOptionalDescription": "Only used when you sign in and turn on sync across devices.",
   "manage": "Manage",
   "clearing": "Clearing...",
-  "dataClearedButton": "Clear data on this device",
   "completeFieldsAbove": "Complete the fields above",
   "changePhoto": "Change photo",
   "removePhoto": "Remove photo",
@@ -312,42 +385,109 @@
   "accountCreatedMessage": "Account created. Check your email to confirm it, then sign in.",
   "aboutDescription": "A simple task manager for Android and iOS. Your tasks stay on this device unless you turn on cloud sync.",
   "removeItem": "Remove {item}",
-  "@removeItem": {"placeholders": {"item": {"type": "String"}}},
+  "@removeItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "saveProfile": "Save profile",
   "offlineDescription": "Your changes are saved on this device. Try again when you are back online.",
   "syncDidNotFinish": "Sync didn't finish",
   "syncedTitle": "You're up to date",
   "offlineTitle": "You're offline",
-  "couldNotCompleteRepeat": "Complete the fields above",
-  "noDueTime": "No time",
   "signOutDescription": "You'll return to Home in Guest mode. You can still create and manage tasks without an account.",
   "takeTaskyWithYou": "Take Tasky with you",
   "guestAccountPitch": "Use Tasky without an account. Create one if you'd like to sync across devices.",
   "profileNameLater": "You can change this later in Profile.",
   "offlineNoAccount": "No account needed. You can create and manage tasks offline.",
-  "saveProfileFailed": "Could not save your profile.",
   "guestTasksKept": "Your existing guest tasks and profile will be kept with your new account.",
   "guestTasksKeepDescription": "Add an account to take your profile and tasks with you. Cloud sync is optional.",
   "completedTasks": "Completed tasks",
   "todaysProgress": "Today's progress",
   "progressCompleted": "{done, plural, =0{No tasks completed} one{1 of {total} tasks completed} other{{done} of {total} tasks completed}}",
-  "@progressCompleted": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@progressCompleted": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "addTask": "Add task",
   "shownInGreeting": "Shown in your greeting.",
-  "titleExample": "e.g. Book dentist appointment",
   "guestImportQuestion": "You have {count, plural, one{one task} other{{count} tasks}} on this device. Import them into {email} or keep them separate.",
-  "@guestImportQuestion": {"placeholders": {"count": {"type": "int"}, "email": {"type": "String"}}},
+  "@guestImportQuestion": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "guestImportingMessage": "Signing in and moving {count, plural, one{one task} other{{count} tasks}} into your account.",
-  "@guestImportingMessage": {"placeholders": {"count": {"type": "int"}}},
+  "@guestImportingMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "guestSkippedMessage": "You're signed in. Your {count, plural, one{guest task stays} other{{count} guest tasks stay}} on this device only and are not part of your account.",
-  "@guestSkippedMessage": {"placeholders": {"count": {"type": "int"}}},
+  "@guestSkippedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importTasks": "Import tasks",
   "continueWithoutImport": "Continue without import",
   "continueHome": "Continue to Home",
-  "taskStatusSummary": "{open, plural, =0{No open tasks} one{1 open task} other{{open} open tasks}} Â· {done, plural, =0{no completed tasks} one{1 completed task} other{{done} completed tasks}}",
-  "@taskStatusSummary": {"placeholders": {"open": {"type": "int"}, "done": {"type": "int"}}},
-  "makeAccountIntro": "Create an account to keep your tasks in sync.",
+  "taskStatusSummary": "{open, plural, =0{No open tasks} one{1 open task} other{{open} open tasks}} · {done, plural, =0{no completed tasks} one{1 completed task} other{{done} completed tasks}}",
+  "@taskStatusSummary": {
+    "placeholders": {
+      "open": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      }
+    }
+  },
   "getStarted": "Get started",
   "taskCount": "{count, plural, =0{No tasks} =1{1 task} other{{count} tasks}}",
-  "@taskCount": {"placeholders": {"count": {"type": "int"}}}
+  "@taskCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "edit": "Edit",
+  "homeEmptyTodayDescription": "Add something you'd like to do today. A title is all you need.",
+  "defaultQuote": "Small steps count.",
+  "remindersOffNotice": "Reminders are off, so this task will not notify you.",
+  "emailAlreadyRegistered": "An account with this email already exists. Try signing in.",
+  "weakPassword": "Choose a stronger password.",
+  "emailNotConfirmed": "Confirm your email address first, then sign in.",
+  "tooManyAttempts": "Too many attempts. Please wait a moment and try again.",
+  "notSignedIn": "You are not signed in.",
+  "accountsUnavailable": "Accounts are not available in this build of the app.",
+  "pleaseWait": "Please wait a moment and try again.",
+  "couldNotSelectPhoto": "Could not select photo.",
+  "couldNotSavePhoto": "Could not save selected photo.",
+  "quoteTooLong": "Quote cannot exceed {count} characters",
+  "@quoteTooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

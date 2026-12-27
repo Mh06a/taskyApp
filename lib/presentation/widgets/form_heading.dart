@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/core/extensions/context_extensions.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 
 /// Large title with an optional overline and supporting text, shown at the
@@ -27,7 +28,7 @@ class FormHeading extends StatelessWidget {
             overline!.toUpperCase(),
             style: theme.textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.primary,
-              letterSpacing: 1,
+              letterSpacing: context.tracking(1),
               fontWeight: FontWeight.w700,
             ),
           ),

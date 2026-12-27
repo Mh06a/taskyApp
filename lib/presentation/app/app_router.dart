@@ -4,6 +4,7 @@ import 'package:tasky/core/constants/app_routes.dart';
 import 'package:tasky/domain/entities/recurrence_rule.dart';
 import 'package:tasky/domain/entities/task.dart';
 import 'package:tasky/domain/usecases/notifications/request_notification_permission.dart';
+import 'package:tasky/domain/usecases/notifications/get_notification_permission.dart';
 import 'package:tasky/domain/usecases/onboarding/complete_onboarding.dart';
 import 'package:tasky/domain/usecases/onboarding/get_onboarding_status.dart';
 import 'package:tasky/domain/usecases/profile/delete_avatar_usecase.dart';
@@ -122,6 +123,7 @@ abstract final class AppRouter {
           create: (context) => NotificationsController(
             settingsController: context.read<SettingsController>(),
             requestPermission: context.read<RequestNotificationPermission>(),
+            getPermission: context.read<GetNotificationPermission>(),
             tasksController: context.read<TasksController>(),
           ),
           child: const NotificationsScreen(),

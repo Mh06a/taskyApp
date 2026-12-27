@@ -413,13 +413,13 @@ abstract class AppLocalizations {
   /// No description provided for @descriptionOptional.
   ///
   /// In en, this message translates to:
-  /// **'Description Ãƒâ€šÃ‚Â· optional'**
+  /// **'Description · optional'**
   String get descriptionOptional;
 
   /// No description provided for @titleRequired.
   ///
   /// In en, this message translates to:
-  /// **'Title Ãƒâ€šÃ‚Â· required'**
+  /// **'Title · required'**
   String get titleRequired;
 
   /// No description provided for @addNotes.
@@ -569,7 +569,7 @@ abstract class AppLocalizations {
   /// No description provided for @endDateOptional.
   ///
   /// In en, this message translates to:
-  /// **'End date Ãƒâ€šÃ‚Â· optional'**
+  /// **'End date · optional'**
   String get endDateOptional;
 
   /// No description provided for @removeEndDate.
@@ -577,12 +577,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove end date'**
   String get removeEndDate;
-
-  /// No description provided for @notificationsOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications are off'**
-  String get notificationsOff;
 
   /// No description provided for @allowed.
   ///
@@ -607,12 +601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync now'**
   String get syncNow;
-
-  /// No description provided for @tryAgainSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Try again'**
-  String get tryAgainSync;
 
   /// No description provided for @syncing.
   ///
@@ -740,12 +728,6 @@ abstract class AppLocalizations {
   /// **'Data on this device has been cleared.'**
   String get dataCleared;
 
-  /// No description provided for @importantTask.
-  ///
-  /// In en, this message translates to:
-  /// **'Important'**
-  String get importantTask;
-
   /// No description provided for @highlightTask.
   ///
   /// In en, this message translates to:
@@ -769,12 +751,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This task is no longer available.'**
   String get taskNotAvailable;
-
-  /// No description provided for @noDescriptionAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'No description added.'**
-  String get noDescriptionAdded;
 
   /// No description provided for @markDone.
   ///
@@ -841,12 +817,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email address is required'**
   String get emailRequiredError;
-
-  /// No description provided for @validEmailError.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a valid email address'**
-  String get validEmailError;
 
   /// No description provided for @passwordRequiredError.
   ///
@@ -956,90 +926,6 @@ abstract class AppLocalizations {
   /// **'Every {count, plural, one{month} other{# months}} on day {day}'**
   String everyMonthOn(int count, int day);
 
-  /// No description provided for @weekdayMonday.
-  ///
-  /// In en, this message translates to:
-  /// **'Monday'**
-  String get weekdayMonday;
-
-  /// No description provided for @weekdayTuesday.
-  ///
-  /// In en, this message translates to:
-  /// **'Tuesday'**
-  String get weekdayTuesday;
-
-  /// No description provided for @weekdayWednesday.
-  ///
-  /// In en, this message translates to:
-  /// **'Wednesday'**
-  String get weekdayWednesday;
-
-  /// No description provided for @weekdayThursday.
-  ///
-  /// In en, this message translates to:
-  /// **'Thursday'**
-  String get weekdayThursday;
-
-  /// No description provided for @weekdayFriday.
-  ///
-  /// In en, this message translates to:
-  /// **'Friday'**
-  String get weekdayFriday;
-
-  /// No description provided for @weekdaySaturday.
-  ///
-  /// In en, this message translates to:
-  /// **'Saturday'**
-  String get weekdaySaturday;
-
-  /// No description provided for @weekdaySunday.
-  ///
-  /// In en, this message translates to:
-  /// **'Sunday'**
-  String get weekdaySunday;
-
-  /// No description provided for @weekdayMondayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Mon'**
-  String get weekdayMondayShort;
-
-  /// No description provided for @weekdayTuesdayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Tue'**
-  String get weekdayTuesdayShort;
-
-  /// No description provided for @weekdayWednesdayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Wed'**
-  String get weekdayWednesdayShort;
-
-  /// No description provided for @weekdayThursdayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Thu'**
-  String get weekdayThursdayShort;
-
-  /// No description provided for @weekdayFridayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Fri'**
-  String get weekdayFridayShort;
-
-  /// No description provided for @weekdaySaturdayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Sat'**
-  String get weekdaySaturdayShort;
-
-  /// No description provided for @weekdaySundayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Sun'**
-  String get weekdaySundayShort;
-
   /// No description provided for @lastSynced.
   ///
   /// In en, this message translates to:
@@ -1097,7 +983,7 @@ abstract class AppLocalizations {
   /// No description provided for @repeatScheduleDescription.
   ///
   /// In en, this message translates to:
-  /// **'Each scheduled date gets its own task. Missed tasks stay on your list.'**
+  /// **'Each scheduled date gets its own task. Missed tasks stay on your list until you complete or handle them.'**
   String get repeatScheduleDescription;
 
   /// No description provided for @repeatOn.
@@ -1117,12 +1003,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Newest first'**
   String get newestFirst;
-
-  /// No description provided for @addTaskToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Add something you\'d like to do today. A title is all you need.'**
-  String get addTaskToday;
 
   /// No description provided for @preferences.
   ///
@@ -1178,12 +1058,6 @@ abstract class AppLocalizations {
   /// **'Newest'**
   String get newest;
 
-  /// No description provided for @importantFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Important first'**
-  String get importantFirst;
-
   /// No description provided for @markComplete.
   ///
   /// In en, this message translates to:
@@ -1202,35 +1076,17 @@ abstract class AppLocalizations {
   /// **'Delete task'**
   String get deleteTaskAction;
 
-  /// No description provided for @taskDescriptionHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add notes or details'**
-  String get taskDescriptionHint;
-
   /// No description provided for @noTasksFilterHint.
   ///
   /// In en, this message translates to:
   /// **'Try a different search or show your filters.'**
   String get noTasksFilterHint;
 
-  /// No description provided for @clearSearchAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear search'**
-  String get clearSearchAction;
-
   /// No description provided for @tasksFirstOneHint.
   ///
   /// In en, this message translates to:
   /// **'Tap Add task to capture your first one.'**
   String get tasksFirstOneHint;
-
-  /// No description provided for @guestSignIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
-  String get guestSignIn;
 
   /// No description provided for @signingIn.
   ///
@@ -1367,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteOptional.
   ///
   /// In en, this message translates to:
-  /// **'Quote Â· optional'**
+  /// **'Quote · optional'**
   String get quoteOptional;
 
   /// No description provided for @couldNotSaveProfile.
@@ -1586,29 +1442,11 @@ abstract class AppLocalizations {
   /// **'Could not sign out.'**
   String get signOutFailed;
 
-  /// No description provided for @signInIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in to sync your tasks and access them across devices.'**
-  String get signInIntro;
-
   /// No description provided for @makeItYours.
   ///
   /// In en, this message translates to:
   /// **'Make it yours'**
   String get makeItYours;
-
-  /// No description provided for @createAccountIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Create an account to keep your tasks in sync.'**
-  String get createAccountIntro;
-
-  /// No description provided for @passwordLengthHint.
-  ///
-  /// In en, this message translates to:
-  /// **'At least {count} characters.'**
-  String passwordLengthHint(Object count);
 
   /// No description provided for @guestTasksFound.
   ///
@@ -1622,23 +1460,11 @@ abstract class AppLocalizations {
   /// **'Importing your tasks'**
   String get importingTasks;
 
-  /// No description provided for @importTasksMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Signing in and moving {count} {taskWord} into your account.'**
-  String importTasksMessage(int count, String taskWord);
-
   /// No description provided for @continuingWithoutImport.
   ///
   /// In en, this message translates to:
   /// **'Continuing without import'**
   String get continuingWithoutImport;
-
-  /// No description provided for @importSkippedMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Your guest tasks will remain on this device.'**
-  String get importSkippedMessage;
 
   /// No description provided for @importing.
   ///
@@ -1657,12 +1483,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Repeat summary'**
   String get repeatSummary;
-
-  /// No description provided for @dayOfMonthLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Day of month'**
-  String get dayOfMonthLabel;
 
   /// No description provided for @privacyYourData.
   ///
@@ -1717,12 +1537,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clearing...'**
   String get clearing;
-
-  /// No description provided for @dataClearedButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear data on this device'**
-  String get dataClearedButton;
 
   /// No description provided for @completeFieldsAbove.
   ///
@@ -1904,18 +1718,6 @@ abstract class AppLocalizations {
   /// **'You\'re offline'**
   String get offlineTitle;
 
-  /// No description provided for @couldNotCompleteRepeat.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete the fields above'**
-  String get couldNotCompleteRepeat;
-
-  /// No description provided for @noDueTime.
-  ///
-  /// In en, this message translates to:
-  /// **'No time'**
-  String get noDueTime;
-
   /// No description provided for @signOutDescription.
   ///
   /// In en, this message translates to:
@@ -1945,12 +1747,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No account needed. You can create and manage tasks offline.'**
   String get offlineNoAccount;
-
-  /// No description provided for @saveProfileFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save your profile.'**
-  String get saveProfileFailed;
 
   /// No description provided for @guestTasksKept.
   ///
@@ -1994,12 +1790,6 @@ abstract class AppLocalizations {
   /// **'Shown in your greeting.'**
   String get shownInGreeting;
 
-  /// No description provided for @titleExample.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Book dentist appointment'**
-  String get titleExample;
-
   /// No description provided for @guestImportQuestion.
   ///
   /// In en, this message translates to:
@@ -2039,14 +1829,8 @@ abstract class AppLocalizations {
   /// No description provided for @taskStatusSummary.
   ///
   /// In en, this message translates to:
-  /// **'{open, plural, =0{No open tasks} one{1 open task} other{{open} open tasks}} Â· {done, plural, =0{no completed tasks} one{1 completed task} other{{done} completed tasks}}'**
+  /// **'{open, plural, =0{No open tasks} one{1 open task} other{{open} open tasks}} · {done, plural, =0{no completed tasks} one{1 completed task} other{{done} completed tasks}}'**
   String taskStatusSummary(int open, int done);
-
-  /// No description provided for @makeAccountIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Create an account to keep your tasks in sync.'**
-  String get makeAccountIntro;
 
   /// No description provided for @getStarted.
   ///
@@ -2059,6 +1843,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No tasks} =1{1 task} other{{count} tasks}}'**
   String taskCount(int count);
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @homeEmptyTodayDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add something you\'d like to do today. A title is all you need.'**
+  String get homeEmptyTodayDescription;
+
+  /// No description provided for @defaultQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Small steps count.'**
+  String get defaultQuote;
+
+  /// No description provided for @remindersOffNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are off, so this task will not notify you.'**
+  String get remindersOffNotice;
+
+  /// No description provided for @emailAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists. Try signing in.'**
+  String get emailAlreadyRegistered;
+
+  /// No description provided for @weakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a stronger password.'**
+  String get weakPassword;
+
+  /// No description provided for @emailNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email address first, then sign in.'**
+  String get emailNotConfirmed;
+
+  /// No description provided for @tooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get tooManyAttempts;
+
+  /// No description provided for @notSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not signed in.'**
+  String get notSignedIn;
+
+  /// No description provided for @accountsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts are not available in this build of the app.'**
+  String get accountsUnavailable;
+
+  /// No description provided for @pleaseWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a moment and try again.'**
+  String get pleaseWait;
+
+  /// No description provided for @couldNotSelectPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not select photo.'**
+  String get couldNotSelectPhoto;
+
+  /// No description provided for @couldNotSavePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save selected photo.'**
+  String get couldNotSavePhoto;
+
+  /// No description provided for @quoteTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote cannot exceed {count} characters'**
+  String quoteTooLong(int count);
 }
 
 class _AppLocalizationsDelegate

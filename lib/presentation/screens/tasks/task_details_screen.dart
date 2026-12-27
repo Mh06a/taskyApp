@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/presentation/widgets/app_snack_bar.dart';
+import 'package:tasky/presentation/formatters/message_text.dart';
+import 'package:tasky/presentation/controllers/ui_message.dart';
 import 'package:tasky/l10n/app_localizations.dart';
-import 'package:tasky/presentation/formatters/presentation_message_localizer.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/domain/entities/task_instance.dart';
 import 'package:tasky/presentation/app/app_navigator.dart';
@@ -25,20 +27,16 @@ class TaskDetailsScreen extends StatelessWidget {
     TaskInstance instance,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     final result = await controller.toggleDone(instance);
 
     if (context.mounted && result == TaskActionResult.failed) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            PresentationMessageLocalizer.localize(
-              AppLocalizations.of(context)!,
-              controller.errorMessage ??
-                  AppLocalizations.of(context)!.couldNotUpdateTask,
-            ),
-          ),
-        ),
+      final error = controller.errorMessage ?? UiMessage.couldNotUpdateTask;
+      AppSnackBar.show(
+        messenger,
+        message: error.text(l10n),
+        type: AppSnackBarType.error,
       );
     }
   }
@@ -69,38 +67,31 @@ class TaskDetailsScreen extends StatelessWidget {
     if (!context.mounted) return;
 
     if (!success) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            PresentationMessageLocalizer.localize(
-              AppLocalizations.of(context)!,
-              controller.errorMessage ??
-                  AppLocalizations.of(context)!.couldNotDeleteTask,
-            ),
-          ),
-        ),
+      final error = controller.errorMessage ?? UiMessage.couldNotDeleteTask;
+      AppSnackBar.show(
+        messenger,
+        message: error.text(l10n),
+        type: AppSnackBarType.error,
       );
       return;
     }
 
     navigator.pop();
 
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.taskDeleted),
-        action: SnackBarAction(
-          label: AppLocalizations.of(context)!.undo,
-          onPressed: () async {
-            final restored = await controller.restoreTask(task);
+    AppSnackBar.show(
+      messenger,
+      message: l10n.taskDeleted,
+      type: AppSnackBarType.success,
+      actionLabel: l10n.undo,
+      onAction: () async {
+        if (await controller.restoreTask(task)) return;
 
-            if (!restored) {
-              messenger.showSnackBar(
-                SnackBar(content: Text(l10n.couldNotRestoreTask)),
-              );
-            }
-          },
-        ),
-      ),
+        AppSnackBar.show(
+          messenger,
+          message: l10n.couldNotRestoreTask,
+          type: AppSnackBarType.error,
+        );
+      },
     );
   }
 

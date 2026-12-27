@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/presentation/formatters/message_text.dart';
 import 'package:tasky/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/constants/app_routes.dart';
@@ -64,7 +65,10 @@ class SignInScreen extends StatelessWidget {
             SizedBox(height: AppSizes.s16),
           ],
           if (error != null) ...[
-            InfoBanner(message: error, tone: InfoBannerTone.error),
+            InfoBanner(
+              message: error.text(AppLocalizations.of(context)!),
+              tone: InfoBannerTone.error,
+            ),
             SizedBox(height: AppSizes.s16),
           ],
           LabeledTextField(
@@ -75,7 +79,10 @@ class SignInScreen extends StatelessWidget {
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.email],
             enabled: !controller.isSubmitting,
-            errorText: controller.emailErrorText,
+            errorText: fieldErrorText(
+              AppLocalizations.of(context)!,
+              controller.emailError,
+            ),
           ),
           SizedBox(height: AppSizes.s16),
           LabeledTextField(
@@ -85,7 +92,10 @@ class SignInScreen extends StatelessWidget {
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.password],
             enabled: !controller.isSubmitting,
-            errorText: controller.passwordErrorText,
+            errorText: fieldErrorText(
+              AppLocalizations.of(context)!,
+              controller.passwordError,
+            ),
             onSubmitted: (_) => _submit(context, controller),
           ),
         ],

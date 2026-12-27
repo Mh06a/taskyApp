@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/presentation/formatters/message_text.dart';
 import 'package:tasky/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
@@ -13,9 +14,14 @@ import 'package:tasky/presentation/widgets/bottom_action_bar.dart';
 import 'package:tasky/presentation/widgets/info_banner.dart';
 import 'package:tasky/presentation/widgets/info_banner_tone.dart';
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<NotificationsController>();
@@ -44,7 +50,10 @@ class NotificationsScreen extends StatelessWidget {
           ],
           if (error != null) ...[
             SizedBox(height: AppSizes.s16),
-            InfoBanner(message: error, tone: InfoBannerTone.error),
+            InfoBanner(
+              message: error.text(AppLocalizations.of(context)!),
+              tone: InfoBannerTone.error,
+            ),
           ],
         ],
       ),

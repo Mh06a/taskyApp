@@ -5,7 +5,6 @@ import 'package:tasky/presentation/controllers/auth_controller.dart';
 import 'package:tasky/presentation/screens/auth/models/auth_outcome.dart';
 import 'package:tasky/presentation/controllers/error_message_mixin.dart';
 import 'package:tasky/presentation/controllers/profile_controller.dart';
-import 'package:tasky/presentation/formatters/credential_field_message.dart';
 
 /// Form state of the create-account screen.
 class CreateAccountController extends ChangeNotifier with ErrorMessageMixin {
@@ -34,10 +33,9 @@ class CreateAccountController extends ChangeNotifier with ErrorMessageMixin {
   bool _disposed = false;
 
   bool get isSubmitting => _isSubmitting;
-  String? get nameErrorText => CredentialFieldMessage.name(_nameError);
-  String? get emailErrorText => CredentialFieldMessage.email(_emailError);
-  String? get passwordErrorText =>
-      CredentialFieldMessage.password(_passwordError);
+  ValidationError? get nameError => _nameError;
+  ValidationError? get emailError => _emailError;
+  ValidationError? get passwordError => _passwordError;
 
   /// Validates the form and creates the account. Returns
   /// [AuthOutcome.failed] without a message when a field is invalid.

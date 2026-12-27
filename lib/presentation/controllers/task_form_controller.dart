@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:tasky/core/constants/limits.dart';
+import 'package:tasky/presentation/controllers/ui_message.dart';
 import 'package:tasky/core/enums/validation_error.dart';
 import 'package:tasky/core/validators/validators.dart';
 import 'package:tasky/domain/entities/recurrence_rule.dart';
@@ -62,17 +62,8 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
     return TimeOfDay.fromDateTime(_dueDate!);
   }
 
-  String? get titleErrorText => switch (_titleError) {
-    ValidationError.titleEmpty => 'Task title is required',
-    ValidationError.titleTooLong => 'Maximum ${Limits.taskTitle} characters',
-    _ => null,
-  };
-
-  String? get descriptionErrorText => switch (_descriptionError) {
-    ValidationError.descriptionTooLong =>
-      'Maximum ${Limits.taskDescription} characters',
-    _ => null,
-  };
+  ValidationError? get titleError => _titleError;
+  ValidationError? get descriptionError => _descriptionError;
 
   void setRecurrenceRule(RecurrenceRule? rule) {
     if (_disposed || _dueDate == null || _recurrenceRule == rule) return;
@@ -174,7 +165,8 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
       if (_disposed) return success;
 
       if (!success) {
-        errorMessage = _tasksController.errorMessage ?? 'Could not save task.';
+        errorMessage =
+            _tasksController.errorMessage ?? UiMessage.couldNotSaveTask;
       }
 
       return success;

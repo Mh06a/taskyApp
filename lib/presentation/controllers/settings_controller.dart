@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/presentation/controllers/ui_message.dart';
 import 'package:tasky/core/enums/app_language.dart';
 import 'package:tasky/core/enums/app_theme_mode.dart';
 import 'package:tasky/core/enums/async_status.dart';
@@ -84,14 +85,14 @@ class SettingsController extends ChangeNotifier with ErrorMessageMixin {
         err: (failure) {
           debugPrint('Settings load failed: $failure');
           _loadStatus = AsyncStatus.failure;
-          errorMessage = 'Something went wrong. Please try again.';
+          errorMessage = UiMessage.somethingWentWrong;
         },
       );
     } catch (error) {
       if (_disposed) return;
       debugPrint('Settings load threw an exception: $error');
       _loadStatus = AsyncStatus.failure;
-      errorMessage = 'Something went wrong. Please try again.';
+      errorMessage = UiMessage.somethingWentWrong;
     }
 
     _notify();
@@ -182,7 +183,7 @@ class SettingsController extends ChangeNotifier with ErrorMessageMixin {
           debugPrint('Settings save failed: $failure');
           _settings = previous;
           _saveStatus = AsyncStatus.failure;
-          errorMessage = 'Something went wrong. Please try again.';
+          errorMessage = UiMessage.somethingWentWrong;
         },
       );
     } catch (error) {
@@ -190,7 +191,7 @@ class SettingsController extends ChangeNotifier with ErrorMessageMixin {
       debugPrint('Settings save threw an exception: $error');
       _settings = previous;
       _saveStatus = AsyncStatus.failure;
-      errorMessage = 'Something went wrong. Please try again.';
+      errorMessage = UiMessage.somethingWentWrong;
     }
 
     _notify();

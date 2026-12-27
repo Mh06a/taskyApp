@@ -22,4 +22,26 @@ void main() {
       expect(id, inInclusiveRange(0, 0x7FFFFFFF));
     });
   });
+
+  group('Notification tap payload', () {
+    test('accepts a valid task id', () {
+      expect(
+        NotificationLocalDataSourceImpl.taskIdFromPayload('task_abc-123'),
+        'task_abc-123',
+      );
+    });
+
+    test('rejects missing, malformed, or oversized payloads', () {
+      expect(NotificationLocalDataSourceImpl.taskIdFromPayload(null), isNull);
+      expect(NotificationLocalDataSourceImpl.taskIdFromPayload('  '), isNull);
+      expect(
+        NotificationLocalDataSourceImpl.taskIdFromPayload('{bad json}'),
+        isNull,
+      );
+      expect(
+        NotificationLocalDataSourceImpl.taskIdFromPayload('a' * 129),
+        isNull,
+      );
+    });
+  });
 }

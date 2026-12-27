@@ -165,10 +165,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveChanges => 'Save changes';
 
   @override
-  String get descriptionOptional => 'Description Ãƒâ€šÃ‚Â· optional';
+  String get descriptionOptional => 'Description · optional';
 
   @override
-  String get titleRequired => 'Title Ãƒâ€šÃ‚Â· required';
+  String get titleRequired => 'Title · required';
 
   @override
   String get addNotes => 'Add notes or details';
@@ -243,13 +243,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get custom => 'Custom';
 
   @override
-  String get endDateOptional => 'End date Ãƒâ€šÃ‚Â· optional';
+  String get endDateOptional => 'End date · optional';
 
   @override
   String get removeEndDate => 'Remove end date';
-
-  @override
-  String get notificationsOff => 'Notifications are off';
 
   @override
   String get allowed => 'Allowed';
@@ -262,9 +259,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncNow => 'Sync now';
-
-  @override
-  String get tryAgainSync => 'Try again';
 
   @override
   String get syncing => 'Syncing...';
@@ -331,9 +325,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataCleared => 'Data on this device has been cleared.';
 
   @override
-  String get importantTask => 'Important';
-
-  @override
   String get highlightTask => 'Highlight this task in your list';
 
   @override
@@ -344,9 +335,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskNotAvailable => 'This task is no longer available.';
-
-  @override
-  String get noDescriptionAdded => 'No description added.';
 
   @override
   String get markDone => 'Mark task as done';
@@ -380,9 +368,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailRequiredError => 'Email address is required';
-
-  @override
-  String get validEmailError => 'Enter a valid email address';
 
   @override
   String get passwordRequiredError => 'Password is required';
@@ -481,48 +466,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get weekdayMonday => 'Monday';
-
-  @override
-  String get weekdayTuesday => 'Tuesday';
-
-  @override
-  String get weekdayWednesday => 'Wednesday';
-
-  @override
-  String get weekdayThursday => 'Thursday';
-
-  @override
-  String get weekdayFriday => 'Friday';
-
-  @override
-  String get weekdaySaturday => 'Saturday';
-
-  @override
-  String get weekdaySunday => 'Sunday';
-
-  @override
-  String get weekdayMondayShort => 'Mon';
-
-  @override
-  String get weekdayTuesdayShort => 'Tue';
-
-  @override
-  String get weekdayWednesdayShort => 'Wed';
-
-  @override
-  String get weekdayThursdayShort => 'Thu';
-
-  @override
-  String get weekdayFridayShort => 'Fri';
-
-  @override
-  String get weekdaySaturdayShort => 'Sat';
-
-  @override
-  String get weekdaySundayShort => 'Sun';
-
-  @override
   String lastSynced(String date, String time) {
     return 'Your account tasks and profile are synchronized. Last synced $date at $time.';
   }
@@ -557,7 +500,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repeatScheduleDescription =>
-      'Each scheduled date gets its own task. Missed tasks stay on your list.';
+      'Each scheduled date gets its own task. Missed tasks stay on your list until you complete or handle them.';
 
   @override
   String get repeatOn => 'Repeat on';
@@ -567,10 +510,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newestFirst => 'Newest first';
-
-  @override
-  String get addTaskToday =>
-      'Add something you\'d like to do today. A title is all you need.';
 
   @override
   String get preferences => 'Preferences';
@@ -602,9 +541,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newest => 'Newest';
 
   @override
-  String get importantFirst => 'Important first';
-
-  @override
   String get markComplete => 'Mark complete';
 
   @override
@@ -614,20 +550,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteTaskAction => 'Delete task';
 
   @override
-  String get taskDescriptionHint => 'Add notes or details';
-
-  @override
   String get noTasksFilterHint =>
       'Try a different search or show your filters.';
 
   @override
-  String get clearSearchAction => 'Clear search';
-
-  @override
   String get tasksFirstOneHint => 'Tap Add task to capture your first one.';
-
-  @override
-  String get guestSignIn => 'Sign in';
 
   @override
   String get signingIn => 'Signing in...';
@@ -703,7 +630,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hello => 'Hello';
 
   @override
-  String get quoteOptional => 'Quote Â· optional';
+  String get quoteOptional => 'Quote · optional';
 
   @override
   String get couldNotSaveProfile => 'Could not save your profile.';
@@ -835,20 +762,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOutFailed => 'Could not sign out.';
 
   @override
-  String get signInIntro =>
-      'Sign in to sync your tasks and access them across devices.';
-
-  @override
   String get makeItYours => 'Make it yours';
-
-  @override
-  String get createAccountIntro =>
-      'Create an account to keep your tasks in sync.';
-
-  @override
-  String passwordLengthHint(Object count) {
-    return 'At least $count characters.';
-  }
 
   @override
   String get guestTasksFound => 'Guest tasks found';
@@ -857,16 +771,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importingTasks => 'Importing your tasks';
 
   @override
-  String importTasksMessage(int count, String taskWord) {
-    return 'Signing in and moving $count $taskWord into your account.';
-  }
-
-  @override
   String get continuingWithoutImport => 'Continuing without import';
-
-  @override
-  String get importSkippedMessage =>
-      'Your guest tasks will remain on this device.';
 
   @override
   String get importing => 'Importing...';
@@ -876,9 +781,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repeatSummary => 'Repeat summary';
-
-  @override
-  String get dayOfMonthLabel => 'Day of month';
 
   @override
   String get privacyYourData => 'Your data is yours';
@@ -908,9 +810,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearing => 'Clearing...';
-
-  @override
-  String get dataClearedButton => 'Clear data on this device';
 
   @override
   String get completeFieldsAbove => 'Complete the fields above';
@@ -1017,12 +916,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offlineTitle => 'You\'re offline';
 
   @override
-  String get couldNotCompleteRepeat => 'Complete the fields above';
-
-  @override
-  String get noDueTime => 'No time';
-
-  @override
   String get signOutDescription =>
       'You\'ll return to Home in Guest mode. You can still create and manage tasks without an account.';
 
@@ -1039,9 +932,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offlineNoAccount =>
       'No account needed. You can create and manage tasks offline.';
-
-  @override
-  String get saveProfileFailed => 'Could not save your profile.';
 
   @override
   String get guestTasksKept =>
@@ -1074,9 +964,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shownInGreeting => 'Shown in your greeting.';
-
-  @override
-  String get titleExample => 'e.g. Book dentist appointment';
 
   @override
   String guestImportQuestion(int count, String email) {
@@ -1136,12 +1023,8 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 completed task',
       zero: 'no completed tasks',
     );
-    return '$_temp0 Â· $_temp1';
+    return '$_temp0 · $_temp1';
   }
-
-  @override
-  String get makeAccountIntro =>
-      'Create an account to keep your tasks in sync.';
 
   @override
   String get getStarted => 'Get started';
@@ -1156,5 +1039,55 @@ class AppLocalizationsEn extends AppLocalizations {
       zero: 'No tasks',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get homeEmptyTodayDescription =>
+      'Add something you\'d like to do today. A title is all you need.';
+
+  @override
+  String get defaultQuote => 'Small steps count.';
+
+  @override
+  String get remindersOffNotice =>
+      'Reminders are off, so this task will not notify you.';
+
+  @override
+  String get emailAlreadyRegistered =>
+      'An account with this email already exists. Try signing in.';
+
+  @override
+  String get weakPassword => 'Choose a stronger password.';
+
+  @override
+  String get emailNotConfirmed =>
+      'Confirm your email address first, then sign in.';
+
+  @override
+  String get tooManyAttempts =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get notSignedIn => 'You are not signed in.';
+
+  @override
+  String get accountsUnavailable =>
+      'Accounts are not available in this build of the app.';
+
+  @override
+  String get pleaseWait => 'Please wait a moment and try again.';
+
+  @override
+  String get couldNotSelectPhoto => 'Could not select photo.';
+
+  @override
+  String get couldNotSavePhoto => 'Could not save selected photo.';
+
+  @override
+  String quoteTooLong(int count) {
+    return 'Quote cannot exceed $count characters';
   }
 }

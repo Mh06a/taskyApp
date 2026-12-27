@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/presentation/widgets/app_snack_bar.dart';
 import 'package:tasky/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/constants/app_routes.dart';
@@ -25,8 +26,10 @@ class OnboardingScreen extends StatelessWidget {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.somethingWentWrong)),
+    AppSnackBar.show(
+      ScaffoldMessenger.of(context),
+      message: AppLocalizations.of(context)!.somethingWentWrong,
+      type: AppSnackBarType.error,
     );
   }
 

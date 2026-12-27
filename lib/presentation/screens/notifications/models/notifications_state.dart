@@ -1,5 +1,5 @@
 /// What the notifications screen knows about reminders.
 ///
-/// The app cannot read the operating system's permission, so this reflects
-/// the reminder setting and the answer given in this session.
+/// The app reads the operating system's permission, so this reflects
+/// the reminder setting and the OS permission status.
 enum NotificationsState { notRequested, allowed, disabled }

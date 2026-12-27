@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/presentation/widgets/app_snack_bar.dart';
+import 'package:tasky/presentation/formatters/message_text.dart';
 import 'package:tasky/l10n/app_localizations.dart';
-import 'package:tasky/presentation/formatters/presentation_message_localizer.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/constants/app_routes.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
@@ -16,21 +17,19 @@ class WelcomeScreen extends StatelessWidget {
 
   Future<void> _continue(BuildContext context) async {
     final controller = context.read<WelcomeController>();
-    final success = await controller.continueSave();
+    final success = await controller.continueSave(
+      defaultQuote: AppLocalizations.of(context)!.defaultQuote,
+    );
 
     if (!context.mounted) return;
 
     if (!success) {
-      if (controller.errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              PresentationMessageLocalizer.localize(
-                AppLocalizations.of(context)!,
-                controller.errorMessage!,
-              ),
-            ),
-          ),
+      final error = controller.errorMessage;
+      if (error != null) {
+        AppSnackBar.show(
+          ScaffoldMessenger.of(context),
+          message: error.text(AppLocalizations.of(context)!),
+          type: AppSnackBarType.error,
         );
       }
       return;
@@ -46,34 +45,44 @@ class WelcomeScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSizes.screenHorizontalPadding,
-            vertical: AppSizes.screenVerticalPadding,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: AppSizes.s24),
-              const WelcomeHeader(),
-              SizedBox(height: AppSizes.s32),
-              WelcomeNameInput(
-                controller: controller.nameController,
-                enabled: !profileController.isSaving,
-                errorText: controller.nameError,
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSizes.screenHorizontalPadding,
+                  vertical: AppSizes.screenVerticalPadding,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: AppSizes.s24),
+                    const WelcomeHeader(),
+                    SizedBox(height: AppSizes.s32),
+                    WelcomeNameInput(
+                      controller: controller.nameController,
+                      enabled: !profileController.isSaving,
+                      errorText: fieldErrorText(
+                        AppLocalizations.of(context)!,
+                        controller.nameError,
+                      ),
+                    ),
+                    SizedBox(height: AppSizes.s24),
+                    const WelcomeInfoBox(),
+                    const Spacer(),
+                    AppButton(
+                      text: AppLocalizations.of(context)!.startUsingTasky,
+                      onPressed: profileController.isSaving
+                          ? null
+                          : () => _continue(context),
+                      isLoading: profileController.isSaving,
+                    ),
+                  ],
+                ),
               ),
-              SizedBox(height: AppSizes.s24),
-              const WelcomeInfoBox(),
-              const Spacer(),
-              AppButton(
-                text: AppLocalizations.of(context)!.startUsingTasky,
-                onPressed: profileController.isSaving
-                    ? null
-                    : () => _continue(context),
-                isLoading: profileController.isSaving,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:tasky/presentation/controllers/ui_message.dart';
 import 'package:tasky/core/enums/async_status.dart';
 import 'package:tasky/core/enums/due_group.dart';
 import 'package:tasky/core/enums/task_sort.dart';
@@ -63,9 +64,6 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
        _getTaskStats = getTaskStats,
        _clock = clock;
 
-  /// Recurring tasks are expanded inside this window around today. Missed
-  /// occurrences of the last [_lookBackDays] days stay on the list as overdue.
-  static const int _lookBackDays = 14;
   static const int _lookAheadDays = 30;
 
   final GetCurrentUser _getCurrentUser;
@@ -92,6 +90,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
   int _pendingSaves = 0;
   int _loadRequestId = 0;
   bool _disposed = false;
+  bool _refreshing = false;
 
   List<TaskInstance>? _visibleCache;
 
@@ -261,6 +260,24 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
     }
   }
 
+  /// Brings the list and reminders up to date without a loading state, for
+  /// example when the app returns to the foreground on a later day.
+  Future<void> refresh() async {
+    if (_disposed ||
+        _refreshing ||
+        _loadStatus != AsyncStatus.success ||
+        hasPendingOperations) {
+      return;
+    }
+    _refreshing = true;
+    try {
+      await _reload();
+      await refreshReminders();
+    } finally {
+      _refreshing = false;
+    }
+  }
+
   /// Reconciles OS reminders against the active user's stored tasks.
   /// Reminder failures are logged by the notification use case/repository and
   /// never block task loading or editing.
@@ -309,7 +326,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
 
   void _failLoad() {
     _loadStatus = AsyncStatus.failure;
-    const message = 'Could not load tasks. Please try again.';
+    const message = UiMessage.couldNotLoadTasks;
     final alreadyShowingMessage = errorMessage == message;
     errorMessage = message;
     if (alreadyShowingMessage) _notify();
@@ -321,7 +338,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
     final today = _clock().dateOnly;
     final result = await _getTaskInstances(
       userId: userId,
-      from: today.addCalendarDays(-_lookBackDays),
+      from: DateTime(1),
       to: today.addCalendarDays(_lookAheadDays),
     );
 
@@ -368,7 +385,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
   }) {
     final userId = _userId;
     if (_disposed || userId == null) {
-      errorMessage = 'Could not save task. Please try again.';
+      errorMessage = UiMessage.couldNotSaveTask;
       return Future.value(false);
     }
 
@@ -383,7 +400,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
         recurrenceRule: recurrenceRule,
       ),
       label: 'Task save',
-      failureMessage: 'Could not save task. Please try again.',
+      failureMessage: UiMessage.couldNotSaveTask,
     );
   }
 
@@ -395,7 +412,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
     return _save(
       action: () => _updateTask(task),
       label: 'Task update',
-      failureMessage: 'Could not update task. Please try again.',
+      failureMessage: UiMessage.couldNotUpdateTask,
     );
   }
 
@@ -413,7 +430,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
       final success = await _perform(
         action: () => _toggleAction(instance),
         label: 'Task toggle',
-        failureMessage: 'Could not update task status. Please try again.',
+        failureMessage: UiMessage.couldNotSaveTaskStatus,
       );
 
       return success ? TaskActionResult.success : TaskActionResult.failed;
@@ -449,7 +466,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
       return await _perform(
         action: () => _deleteTask(task.id, task.userId),
         label: 'Task delete',
-        failureMessage: 'Could not delete task. Please try again.',
+        failureMessage: UiMessage.couldNotDeleteTask,
       );
     } finally {
       _busyKeys.remove(task.id);
@@ -469,7 +486,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
       return await _perform(
         action: () => _restoreTask(task),
         label: 'Task restore',
-        failureMessage: 'Could not restore task. Please try again.',
+        failureMessage: UiMessage.couldNotRestoreTask,
       );
     } finally {
       _busyKeys.remove(task.id);
@@ -546,7 +563,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
   Future<bool> _save({
     required Future<Result<Object?>> Function() action,
     required String label,
-    required String failureMessage,
+    required UiMessage failureMessage,
   }) async {
     _pendingSaves++;
     _notify();
@@ -566,7 +583,7 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
   Future<bool> _perform({
     required Future<Result<Object?>> Function() action,
     required String label,
-    required String failureMessage,
+    required UiMessage failureMessage,
   }) async {
     clearError();
 

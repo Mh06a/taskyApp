@@ -1,13 +1,16 @@
+import 'dart:async';
+
 import 'package:tasky/domain/entities/reminder_plan.dart';
-import 'package:tasky/domain/entities/task.dart';
+
 
 abstract interface class NotificationLocalDataSource {
+  Stream<String> get notificationTaskIds;
+
   /// Asks the OS for permission. Returns whether notifications are allowed.
   Future<bool> requestPermission();
 
-  /// Schedules the one pending notification of [task] at [at].
-  /// Does nothing when notifications are disabled in the app settings.
-  Future<void> scheduleReminder(Task task, DateTime at);
+  /// Reads the current operating system notification permission.
+  Future<bool> areNotificationsAllowed();
 
   Future<void> cancelReminder(String taskId);
 

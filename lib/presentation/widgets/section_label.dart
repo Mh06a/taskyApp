@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/core/extensions/context_extensions.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 
 /// Small uppercase caption above a group of rows ("PREFERENCES").
@@ -17,7 +18,7 @@ class SectionLabel extends StatelessWidget {
         text.toUpperCase(),
         style: theme.textTheme.labelSmall?.copyWith(
           color: theme.colorScheme.primary,
-          letterSpacing: 1,
+          letterSpacing: context.tracking(1),
           fontWeight: FontWeight.w700,
         ),
       ),

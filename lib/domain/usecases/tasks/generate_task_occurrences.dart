@@ -16,11 +16,11 @@ final class GenerateTaskOccurrences {
     required Task task,
     required DateTime startDate,
     required DateTime endDate,
-    int maxLimit = 30,
+    int? maxLimit = 30,
   }) {
     final rule = task.recurrenceRule;
     final baseDueDate = task.dueDate;
-    if (rule == null || baseDueDate == null || maxLimit <= 0) return const [];
+    if (rule == null || baseDueDate == null || maxLimit == 0) return const [];
     if (startDate.isAfter(endDate)) return const [];
 
     final occurrences = <DateTime>[];
@@ -89,16 +89,27 @@ final class GenerateTaskOccurrences {
     required DateTime endDay,
     required DateTime? ruleEndDay,
     required int? ruleCount,
-    required int maxLimit,
+    required int? maxLimit,
     required List<DateTime> occurrences,
   }) {
-    DateTime currentDay = baseDueDate.dateOnly;
-    int index = 0;
+    final baseDay = baseDueDate.dateOnly;
+    final firstRelevantDay = startDay.isAfter(baseDay) ? startDay : baseDay;
+    final elapsedCalendarDays = DateTime.utc(
+      firstRelevantDay.year,
+      firstRelevantDay.month,
+      firstRelevantDay.day,
+    ).difference(DateTime.utc(baseDay.year, baseDay.month, baseDay.day)).inDays;
+    int index = elapsedCalendarDays > 0 ? elapsedCalendarDays ~/ interval : 0;
+    DateTime currentDay = baseDay.addCalendarDays(index * interval);
+    if (currentDay.isBefore(firstRelevantDay)) {
+      index++;
+      currentDay = baseDay.addCalendarDays(index * interval);
+    }
 
     while (currentDay.isBefore(endDay) || currentDay == endDay) {
       if (ruleEndDay != null && currentDay.isAfter(ruleEndDay)) break;
       if (ruleCount != null && index >= ruleCount) break;
-      if (occurrences.length >= maxLimit) break;
+      if (maxLimit != null && occurrences.length >= maxLimit) break;
 
       if (currentDay.isAfter(startDay) || currentDay == startDay) {
         occurrences.add(_applyTime(baseDueDate, currentDay, task.hasDueTime));
@@ -118,7 +129,7 @@ final class GenerateTaskOccurrences {
     required DateTime endDay,
     required DateTime? ruleEndDay,
     required int? ruleCount,
-    required int maxLimit,
+    required int? maxLimit,
     required List<DateTime> occurrences,
   }) {
     final validDays = daysOfWeek != null && daysOfWeek.isNotEmpty
@@ -145,7 +156,7 @@ final class GenerateTaskOccurrences {
         if (candidate.isAfter(endDay)) return;
         if (ruleEndDay != null && candidate.isAfter(ruleEndDay)) return;
         if (ruleCount != null && totalCount >= ruleCount) return;
-        if (occurrences.length >= maxLimit) return;
+        if (maxLimit != null && occurrences.length >= maxLimit) return;
 
         if (candidate.isAfter(startDay) || candidate == startDay) {
           occurrences.add(_applyTime(baseDueDate, candidate, task.hasDueTime));
@@ -167,7 +178,7 @@ final class GenerateTaskOccurrences {
     required DateTime endDay,
     required DateTime? ruleEndDay,
     required int? ruleCount,
-    required int maxLimit,
+    required int? maxLimit,
     required List<DateTime> occurrences,
   }) {
     int monthIndex = 0;
@@ -188,7 +199,7 @@ final class GenerateTaskOccurrences {
       if (candidateDay.isAfter(endDay)) break;
       if (ruleEndDay != null && candidateDay.isAfter(ruleEndDay)) break;
       if (ruleCount != null && monthIndex >= ruleCount) break;
-      if (occurrences.length >= maxLimit) break;
+      if (maxLimit != null && occurrences.length >= maxLimit) break;
 
       if (candidateDay.isAfter(startDay) || candidateDay == startDay) {
         occurrences.add(_applyTime(baseDueDate, candidateDay, task.hasDueTime));

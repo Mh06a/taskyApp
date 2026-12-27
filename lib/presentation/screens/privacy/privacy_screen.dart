@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/presentation/widgets/app_snack_bar.dart';
+import 'package:tasky/presentation/formatters/message_text.dart';
 import 'package:tasky/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/constants/app_routes.dart';
@@ -37,9 +39,12 @@ class PrivacyScreen extends StatelessWidget {
 
     if (!cleared) return;
 
+    AppSnackBar.show(
+      messenger,
+      message: l10n.dataCleared,
+      type: AppSnackBarType.success,
+    );
     await navigator.pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
-
-    messenger.showSnackBar(SnackBar(content: Text(l10n.dataCleared)));
   }
 
   @override
@@ -86,7 +91,10 @@ class PrivacyScreen extends StatelessWidget {
           ),
           if (error != null) ...[
             SizedBox(height: AppSizes.s16),
-            InfoBanner(message: error, tone: InfoBannerTone.error),
+            InfoBanner(
+              message: error.text(AppLocalizations.of(context)!),
+              tone: InfoBannerTone.error,
+            ),
           ],
         ],
       ),

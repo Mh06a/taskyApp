@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/presentation/widgets/app_snack_bar.dart';
+import 'package:tasky/presentation/formatters/message_text.dart';
 import 'package:tasky/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/constants/app_routes.dart';
@@ -31,9 +33,7 @@ class CreateAccountScreen extends StatelessWidget {
       case AuthOutcome.success:
         navigator.popUntil((route) => route.settings.name == AppRoutes.main);
       case AuthOutcome.confirmationRequired:
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.accountCreatedMessage)),
-        );
+        AppSnackBar.show(messenger, message: l10n.accountCreatedMessage);
         await navigator.pushReplacementNamed(AppRoutes.signIn);
       case AuthOutcome.failed:
         break;
@@ -66,7 +66,10 @@ class CreateAccountScreen extends StatelessWidget {
             ),
           SizedBox(height: AppSizes.s16),
           if (error != null) ...[
-            InfoBanner(message: error, tone: InfoBannerTone.error),
+            InfoBanner(
+              message: error.text(AppLocalizations.of(context)!),
+              tone: InfoBannerTone.error,
+            ),
             SizedBox(height: AppSizes.s16),
           ],
           LabeledTextField(
@@ -76,18 +79,24 @@ class CreateAccountScreen extends StatelessWidget {
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
             enabled: !controller.isSubmitting,
-            errorText: controller.nameErrorText,
+            errorText: fieldErrorText(
+              AppLocalizations.of(context)!,
+              controller.nameError,
+            ),
           ),
           SizedBox(height: AppSizes.s16),
           LabeledTextField(
             label: AppLocalizations.of(context)!.emailAddress,
             controller: controller.emailController,
-            hintText: 'you@example.com',
+            hintText: AppLocalizations.of(context)!.emailPlaceholder,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.email],
             enabled: !controller.isSubmitting,
-            errorText: controller.emailErrorText,
+            errorText: fieldErrorText(
+              AppLocalizations.of(context)!,
+              controller.emailError,
+            ),
           ),
           SizedBox(height: AppSizes.s16),
           LabeledTextField(
@@ -100,7 +109,10 @@ class CreateAccountScreen extends StatelessWidget {
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.newPassword],
             enabled: !controller.isSubmitting,
-            errorText: controller.passwordErrorText,
+            errorText: fieldErrorText(
+              AppLocalizations.of(context)!,
+              controller.passwordError,
+            ),
             onSubmitted: (_) => _submit(context, controller),
           ),
           SizedBox(height: AppSizes.s16),

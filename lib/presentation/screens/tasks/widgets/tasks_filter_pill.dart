@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 
 /// Selectable pill used for the status tabs and the show options.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/core/extensions/context_extensions.dart';
 import 'package:tasky/l10n/app_localizations.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/presentation/formatters/greeting_helper.dart';
@@ -37,7 +38,7 @@ class HomeHeader extends StatelessWidget {
                 date.toUpperCase(),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.primary,
-                  letterSpacing: 1,
+                  letterSpacing: context.tracking(1),
                   fontWeight: FontWeight.w700,
                 ),
               ),

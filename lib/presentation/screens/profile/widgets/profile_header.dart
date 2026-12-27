@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:tasky/core/constants/app_assets.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/presentation/widgets/app_svg_icon.dart';

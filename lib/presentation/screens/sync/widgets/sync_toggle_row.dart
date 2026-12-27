@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:tasky/l10n/app_localizations.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/presentation/widgets/grouped_card.dart';

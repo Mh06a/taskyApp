@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/core/extensions/context_extensions.dart';
 import 'package:tasky/l10n/app_localizations.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/core/theme/app_colors.dart';
@@ -99,7 +100,7 @@ class SyncStatusCard extends StatelessWidget {
             label.toUpperCase(),
             style: theme.textTheme.labelSmall?.copyWith(
               color: accent,
-              letterSpacing: 1,
+              letterSpacing: context.tracking(1),
               fontWeight: FontWeight.w700,
             ),
           ),

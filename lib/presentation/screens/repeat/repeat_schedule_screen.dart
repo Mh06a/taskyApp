@@ -3,6 +3,7 @@ import 'package:tasky/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/constants/app_assets.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
+import 'package:tasky/core/extensions/date_extensions.dart';
 import 'package:tasky/presentation/controllers/repeat_schedule_controller.dart';
 import 'package:tasky/presentation/formatters/recurrence_formatter.dart';
 import 'package:tasky/presentation/screens/repeat/widgets/repeat_custom_fields.dart';
@@ -28,10 +29,16 @@ class RepeatScheduleScreen extends StatelessWidget {
     BuildContext context,
     RepeatScheduleController controller,
   ) async {
+    final firstDate = controller.dueDate.dateOnly;
+    final currentEndDate = controller.endDate?.dateOnly;
+    final initialDate =
+        currentEndDate != null && !currentEndDate.isBefore(firstDate)
+        ? currentEndDate
+        : firstDate;
     final selected = await showDatePicker(
       context: context,
-      initialDate: controller.endDate ?? controller.dueDate,
-      firstDate: controller.dueDate,
+      initialDate: initialDate,
+      firstDate: firstDate,
       lastDate: DateTime(2100),
     );
 

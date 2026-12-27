@@ -77,8 +77,9 @@ class HomeScreen extends StatelessWidget {
                     now: now,
                     empty: EmptyState(
                       title: AppLocalizations.of(context)!.todayEmptyTitle,
-                      description:
-                          "Add something you'd like to do today. A title is all you need.",
+                      description: AppLocalizations.of(
+                        context,
+                      )!.homeEmptyTodayDescription,
                     ),
                     isBusy: tasksController.isBusy,
                     onTap: (instance) => _open(context, instance),

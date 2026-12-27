@@ -7,6 +7,9 @@ import 'package:tasky/presentation/app/repeat_schedule_arguments.dart';
 import 'package:tasky/presentation/app/task_details_arguments.dart';
 
 abstract final class AppNavigator {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
   static Future<void> openTaskDetails(
     BuildContext context,
     TaskInstance instance,

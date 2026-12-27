@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:tasky/presentation/controllers/ui_message.dart';
 import 'package:tasky/core/enums/sync_status.dart';
 import 'package:tasky/core/errors/failure.dart';
 import 'package:tasky/domain/usecases/sync/sync_tasks.dart';
@@ -50,19 +51,6 @@ class SyncController extends ChangeNotifier with ErrorMessageMixin {
   SyncPhase get phase => _phase;
   DateTime? get lastSyncedAt => _lastSyncedAt;
 
-  /// Short status shown on the profile screen.
-  String get statusLabel {
-    if (!isEnabled) return 'Off';
-
-    return switch (_phase) {
-      SyncPhase.idle => 'Ready to sync',
-      SyncPhase.syncing => 'Syncing...',
-      SyncPhase.upToDate => 'Up to date',
-      SyncPhase.offline => 'Offline',
-      SyncPhase.failed => 'Needs attention',
-    };
-  }
-
   Future<void> setEnabled(bool enabled) async {
     if (_disposed) return;
 
@@ -70,7 +58,7 @@ class SyncController extends ChangeNotifier with ErrorMessageMixin {
     if (_disposed) return;
 
     if (!saved) {
-      errorMessage = 'Could not save your choice. Please try again.';
+      errorMessage = UiMessage.couldNotSaveChoice;
       return;
     }
 
@@ -109,7 +97,7 @@ class SyncController extends ChangeNotifier with ErrorMessageMixin {
       debugPrint('Sync threw an exception: $error');
       if (_disposed) return;
       _phase = SyncPhase.failed;
-      errorMessage = 'Something went wrong. Please try again.';
+      errorMessage = UiMessage.somethingWentWrong;
     }
 
     _notify();
@@ -118,8 +106,17 @@ class SyncController extends ChangeNotifier with ErrorMessageMixin {
   void _syncOnceIfEnabled() {
     final userId = _authController.user?.id;
 
-    if (_disposed || !isEnabled || userId == null) return;
-    if (_authController.isGuest || isSyncing) return;
+    if (_disposed) return;
+
+    // Signed out: the next sign-in, even to the same account, syncs again.
+    if (userId == null || _authController.isGuest) {
+      _autoSyncedUserId = null;
+      _lastSyncedAt = null;
+      _phase = SyncPhase.idle;
+      return;
+    }
+
+    if (!isEnabled || isSyncing) return;
     if (_autoSyncedUserId == userId) return;
 
     unawaited(syncNow());

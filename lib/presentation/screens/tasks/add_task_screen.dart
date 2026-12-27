@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/presentation/widgets/info_banner_tone.dart';
+import 'package:tasky/presentation/controllers/settings_controller.dart';
+import 'package:tasky/core/constants/app_routes.dart';
+import 'package:tasky/presentation/widgets/app_snack_bar.dart';
+import 'package:tasky/presentation/formatters/message_text.dart';
 import 'package:tasky/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
@@ -81,10 +86,14 @@ class AddTaskScreen extends StatelessWidget {
       return;
     }
 
-    final message = controller.errorMessage;
+    final error = controller.errorMessage;
 
-    if (message != null) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
+    if (error != null) {
+      AppSnackBar.show(
+        messenger,
+        message: error.text(AppLocalizations.of(context)!),
+        type: AppSnackBarType.error,
+      );
     }
   }
 
@@ -128,7 +137,10 @@ class AddTaskScreen extends StatelessWidget {
             autofocus: !isEditing,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
-            errorText: controller.titleErrorText,
+            errorText: fieldErrorText(
+              AppLocalizations.of(context)!,
+              controller.titleError,
+            ),
           ),
           SizedBox(height: AppSizes.s16),
           LabeledTextField(
@@ -138,7 +150,10 @@ class AddTaskScreen extends StatelessWidget {
             maxLength: Limits.taskDescription,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
-            errorText: controller.descriptionErrorText,
+            errorText: fieldErrorText(
+              AppLocalizations.of(context)!,
+              controller.descriptionError,
+            ),
           ),
           SizedBox(height: AppSizes.s16),
           SwitchListTile.adaptive(
@@ -164,6 +179,22 @@ class AddTaskScreen extends StatelessWidget {
             onPickTime: () => _pickTime(context, controller),
             onPickRepeat: () => _pickRepeat(context, controller),
           ),
+          if (controller.hasDueTime &&
+              !context.select<SettingsController, bool>(
+                (settings) => settings.notificationsEnabled,
+              )) ...[
+            SizedBox(height: AppSizes.s12),
+            InfoBanner(
+              message: AppLocalizations.of(context)!.remindersOffNotice,
+              icon: Icons.notifications_off_outlined,
+              tone: InfoBannerTone.warning,
+            ),
+            TextButton(
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.notifications),
+              child: Text(AppLocalizations.of(context)!.allowNotifications),
+            ),
+          ],
         ],
       ),
       bottomNavigationBar: BottomActionBar(

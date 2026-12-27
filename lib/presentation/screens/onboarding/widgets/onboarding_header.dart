@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/core/extensions/context_extensions.dart';
 import 'package:tasky/l10n/app_localizations.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 
@@ -41,7 +42,7 @@ class OnboardingHeader extends StatelessWidget {
             style: theme.textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.onPrimaryContainer,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
+              letterSpacing: context.tracking(0.8),
             ),
           ),
         ),

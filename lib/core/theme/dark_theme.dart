@@ -4,7 +4,7 @@ import 'package:tasky/core/theme/app_typography.dart';
 import 'package:tasky/core/theme/theme_factory.dart';
 
 abstract final class DarkTheme {
-  static ThemeData build() {
+  static ThemeData build(Locale locale) {
     final colorScheme =
         ColorScheme.fromSeed(
           seedColor: AppColors.darkPrimary,
@@ -40,7 +40,7 @@ abstract final class DarkTheme {
     return ThemeFactory.create(
       colorScheme: colorScheme,
       background: AppColors.darkBackground,
-      textTheme: AppTypography.dark,
+      textTheme: AppTypography.dark(locale),
       importantBackground: AppColors.darkImportantBackground,
       importantForeground: AppColors.darkImportantForeground,
     );

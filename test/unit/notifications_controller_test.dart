@@ -3,10 +3,11 @@ import 'package:tasky/core/errors/failure.dart';
 import 'package:tasky/core/utils/result.dart';
 import 'package:tasky/domain/entities/app_settings.dart';
 import 'package:tasky/domain/entities/reminder_plan.dart';
-import 'package:tasky/domain/entities/task.dart';
+
 import 'package:tasky/domain/repositories/notification_repository.dart';
 import 'package:tasky/domain/repositories/settings_repository.dart';
 import 'package:tasky/domain/usecases/notifications/request_notification_permission.dart';
+import 'package:tasky/domain/usecases/notifications/get_notification_permission.dart';
 import 'package:tasky/domain/usecases/settings/get_settings.dart';
 import 'package:tasky/domain/usecases/settings/save_settings.dart';
 import 'package:tasky/presentation/controllers/notifications_controller.dart';
@@ -31,20 +32,22 @@ class _SettingsRepository implements SettingsRepository {
 }
 
 class _NotificationRepository implements NotificationRepository {
+  @override
+  Stream<String> get notificationTaskIds => const Stream<String>.empty();
   Result<bool> permissionResult = const Ok(true);
+  Result<bool> permissionStatus = const Ok(true);
 
   @override
   Future<Result<bool>> requestPermission() async => permissionResult;
+
+  @override
+  Future<Result<bool>> areNotificationsAllowed() async => permissionStatus;
 
   @override
   Future<Result<void>> cancelReminder(String taskId) async => const Ok(null);
 
   @override
   Future<Result<void>> rescheduleAllReminders(List<ReminderPlan> plans) async =>
-      const Ok(null);
-
-  @override
-  Future<Result<void>> scheduleReminder(Task task, DateTime at) async =>
       const Ok(null);
 }
 
@@ -66,6 +69,7 @@ void main() {
     controller = NotificationsController(
       settingsController: settingsController,
       requestPermission: RequestNotificationPermission(notificationRepository),
+      getPermission: GetNotificationPermission(notificationRepository),
     );
   }
 
@@ -90,6 +94,33 @@ void main() {
   );
 
   test(
+    'OS denial is reflected without changing the in-app preference',
+    () async {
+      await createController(
+        settings: const AppSettings(notificationsEnabled: true),
+      );
+      await controller.refreshPermissionStatus();
+      notificationRepository.permissionStatus = const Ok(false);
+
+      await controller.refreshPermissionStatus();
+
+      expect(controller.state, NotificationsState.disabled);
+      expect(settingsController.notificationsEnabled, isTrue);
+    },
+  );
+
+  test('OS grant does not override a disabled in-app preference', () async {
+    await createController(
+      settings: const AppSettings(notificationsEnabled: false),
+    );
+
+    await controller.refreshPermissionStatus();
+
+    expect(controller.state, NotificationsState.disabled);
+    expect(settingsController.notificationsEnabled, isFalse);
+  });
+
+  test(
     'permission request failure preserves settings and clears busy state',
     () async {
       await createController(
@@ -105,21 +136,17 @@ void main() {
     },
   );
 
-  test(
-    'denied permission does not report disabled when saving fails',
-    () async {
-      await createController(
-        settings: const AppSettings(notificationsEnabled: true),
-      );
-      notificationRepository.permissionResult = const Ok(false);
-      settingsRepository.failSave = true;
+  test('denied permission leaves the in-app preference unchanged', () async {
+    await createController(
+      settings: const AppSettings(notificationsEnabled: true),
+    );
+    notificationRepository.permissionResult = const Ok(false);
 
-      await controller.allow();
+    await controller.allow();
 
-      expect(controller.state, NotificationsState.notRequested);
-      expect(controller.errorMessage, isNotNull);
-      expect(controller.isBusy, isFalse);
-      expect(settingsController.notificationsEnabled, isTrue);
-    },
-  );
+    expect(controller.state, NotificationsState.disabled);
+    expect(controller.errorMessage, isNull);
+    expect(controller.isBusy, isFalse);
+    expect(settingsController.notificationsEnabled, isTrue);
+  });
 }

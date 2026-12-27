@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:tasky/l10n/app_localizations.dart';
-import 'package:tasky/presentation/formatters/presentation_message_localizer.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 
 /// A text field with its label above it, as used by every form in the app.
@@ -78,21 +76,13 @@ class LabeledTextField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hintText,
             counterText: '',
-            errorText: errorText == null
-                ? null
-                : PresentationMessageLocalizer.localize(
-                    AppLocalizations.of(context)!,
-                    errorText!,
-                  ),
+            errorText: errorText,
           ),
         ),
         if (helperText != null && errorText == null) ...[
           SizedBox(height: AppSizes.s4),
           Text(
-            PresentationMessageLocalizer.localize(
-              AppLocalizations.of(context)!,
-              helperText!,
-            ),
+            helperText!,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

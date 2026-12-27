@@ -249,9 +249,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get removeEndDate => 'إزالة تاريخ الانتهاء';
 
   @override
-  String get notificationsOff => 'الإشعارات متوقفة';
-
-  @override
   String get allowed => 'مسموح';
 
   @override
@@ -262,9 +259,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get syncNow => 'زامن الآن';
-
-  @override
-  String get tryAgainSync => 'حاول مرة أخرى';
 
   @override
   String get syncing => 'جارٍ المزامنة...';
@@ -330,9 +324,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dataCleared => 'تم مسح البيانات من هذا الجهاز.';
 
   @override
-  String get importantTask => 'مهمة مهمة';
-
-  @override
   String get highlightTask => 'إبراز المهمة في قائمتك';
 
   @override
@@ -343,9 +334,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get taskNotAvailable => 'لم تعد هذه المهمة متاحة.';
-
-  @override
-  String get noDescriptionAdded => 'لم تتم إضافة وصف.';
 
   @override
   String get markDone => 'تحديد المهمة كمكتملة';
@@ -379,9 +367,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get emailRequiredError => 'البريد الإلكتروني مطلوب';
-
-  @override
-  String get validEmailError => 'أدخل بريدًا إلكترونيًا صالحًا';
 
   @override
   String get passwordRequiredError => 'كلمة المرور مطلوبة';
@@ -496,48 +481,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get weekdayMonday => 'الاثنين';
-
-  @override
-  String get weekdayTuesday => 'الثلاثاء';
-
-  @override
-  String get weekdayWednesday => 'الأربعاء';
-
-  @override
-  String get weekdayThursday => 'الخميس';
-
-  @override
-  String get weekdayFriday => 'الجمعة';
-
-  @override
-  String get weekdaySaturday => 'السبت';
-
-  @override
-  String get weekdaySunday => 'الأحد';
-
-  @override
-  String get weekdayMondayShort => 'اثن';
-
-  @override
-  String get weekdayTuesdayShort => 'ثلا';
-
-  @override
-  String get weekdayWednesdayShort => 'أرب';
-
-  @override
-  String get weekdayThursdayShort => 'خمي';
-
-  @override
-  String get weekdayFridayShort => 'جمع';
-
-  @override
-  String get weekdaySaturdayShort => 'سبت';
-
-  @override
-  String get weekdaySundayShort => 'أحد';
-
-  @override
   String lastSynced(String date, String time) {
     return 'تمت مزامنة مهام الحساب والملف الشخصي. آخر مزامنة $date الساعة $time.';
   }
@@ -572,7 +515,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get repeatScheduleDescription =>
-      'يُنشأ لكل تاريخ مجدول مهمة مستقلة. وتبقى المهام الفائتة في قائمتك.';
+      'لكل موعد مهمة مستقلة. تبقى المهام الفائتة في قائمتك حتى تُكملها أو تتعامل معها.';
 
   @override
   String get repeatOn => 'التكرار في';
@@ -582,9 +525,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newestFirst => 'الأحدث أولًا';
-
-  @override
-  String get addTaskToday => 'أضف ما تود إنجازه اليوم. يكفي إدخال عنوان.';
 
   @override
   String get preferences => 'التفضيلات';
@@ -616,9 +556,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newest => 'الأحدث';
 
   @override
-  String get importantFirst => 'الأكثر أهمية أولًا';
-
-  @override
   String get markComplete => 'تحديد كمكتملة';
 
   @override
@@ -628,19 +565,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteTaskAction => 'حذف المهمة';
 
   @override
-  String get taskDescriptionHint => 'أضف ملاحظات أو تفاصيل';
-
-  @override
   String get noTasksFilterHint => 'جرّب بحثًا مختلفًا أو اعرض عوامل التصفية.';
 
   @override
-  String get clearSearchAction => 'مسح البحث';
-
-  @override
   String get tasksFirstOneHint => 'اضغط على إضافة مهمة لتسجيل أول مهمة.';
-
-  @override
-  String get guestSignIn => 'تسجيل الدخول';
 
   @override
   String get signingIn => 'جارٍ تسجيل الدخول...';
@@ -841,19 +769,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOutFailed => 'تعذر تسجيل الخروج.';
 
   @override
-  String get signInIntro =>
-      'سجّل الدخول لمزامنة مهامك والوصول إليها عبر أجهزتك.';
-
-  @override
   String get makeItYours => 'اجعل التطبيق يناسبك';
-
-  @override
-  String get createAccountIntro => 'أنشئ حسابًا لمزامنة مهامك.';
-
-  @override
-  String passwordLengthHint(Object count) {
-    return '$count أحرف على الأقل.';
-  }
 
   @override
   String get guestTasksFound => 'عُثر على مهام للضيف';
@@ -862,15 +778,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importingTasks => 'جارٍ استيراد مهامك';
 
   @override
-  String importTasksMessage(int count, String taskWord) {
-    return 'جارٍ تسجيل الدخول ونقل $count $taskWord إلى حسابك.';
-  }
-
-  @override
   String get continuingWithoutImport => 'المتابعة دون استيراد';
-
-  @override
-  String get importSkippedMessage => 'ستبقى مهام الضيف على هذا الجهاز.';
 
   @override
   String get importing => 'جارٍ الاستيراد...';
@@ -880,9 +788,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get repeatSummary => 'ملخص التكرار';
-
-  @override
-  String get dayOfMonthLabel => 'يوم من الشهر';
 
   @override
   String get privacyYourData => 'بياناتك ملكك';
@@ -912,9 +817,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get clearing => 'جارٍ المسح...';
-
-  @override
-  String get dataClearedButton => 'مسح البيانات من هذا الجهاز';
 
   @override
   String get completeFieldsAbove => 'أكمل الحقول أعلاه';
@@ -1021,12 +923,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get offlineTitle => 'أنت غير متصل';
 
   @override
-  String get couldNotCompleteRepeat => 'أكمل الحقول أعلاه';
-
-  @override
-  String get noDueTime => 'بلا وقت';
-
-  @override
   String get signOutDescription =>
       'ستعود إلى الرئيسية بوضع الضيف. ويمكنك متابعة إنشاء المهام وإدارتها دون حساب.';
 
@@ -1043,9 +939,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get offlineNoAccount =>
       'لا حاجة إلى حساب. يمكنك إنشاء المهام وإدارتها دون اتصال.';
-
-  @override
-  String get saveProfileFailed => 'تعذر حفظ ملفك الشخصي.';
 
   @override
   String get guestTasksKept =>
@@ -1081,9 +974,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shownInGreeting => 'يظهر في تحيتك.';
-
-  @override
-  String get titleExample => 'مثال: حجز موعد طبيب الأسنان';
 
   @override
   String guestImportQuestion(int count, String email) {
@@ -1165,9 +1055,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get makeAccountIntro => 'أنشئ حسابًا لمزامنة مهامك.';
-
-  @override
   String get getStarted => 'ابدأ الآن';
 
   @override
@@ -1183,5 +1070,53 @@ class AppLocalizationsAr extends AppLocalizations {
       zero: 'لا توجد مهام',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get homeEmptyTodayDescription =>
+      'أضف شيئاً تود إنجازه اليوم. يكفي أن تكتب العنوان.';
+
+  @override
+  String get defaultQuote => 'خطوة صغيرة تصنع الفرق.';
+
+  @override
+  String get remindersOffNotice =>
+      'التذكيرات متوقفة، لذلك لن يصلك تنبيه لهذه المهمة.';
+
+  @override
+  String get emailAlreadyRegistered =>
+      'يوجد حساب بهذا البريد. جرّب تسجيل الدخول.';
+
+  @override
+  String get weakPassword => 'اختر كلمة مرور أقوى.';
+
+  @override
+  String get emailNotConfirmed => 'أكّد بريدك الإلكتروني أولاً ثم سجّل الدخول.';
+
+  @override
+  String get tooManyAttempts => 'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.';
+
+  @override
+  String get notSignedIn => 'لم تسجّل الدخول.';
+
+  @override
+  String get accountsUnavailable =>
+      'الحسابات غير متاحة في هذه النسخة من التطبيق.';
+
+  @override
+  String get pleaseWait => 'انتظر قليلاً ثم حاول مرة أخرى.';
+
+  @override
+  String get couldNotSelectPhoto => 'تعذر اختيار الصورة.';
+
+  @override
+  String get couldNotSavePhoto => 'تعذر حفظ الصورة المختارة.';
+
+  @override
+  String quoteTooLong(int count) {
+    return 'يجب ألا تتجاوز العبارة $count حرفاً';
   }
 }

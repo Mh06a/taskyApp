@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:tasky/presentation/controllers/ui_message.dart';
 import 'package:tasky/presentation/controllers/error_message_mixin.dart';
 import 'package:tasky/presentation/controllers/profile_controller.dart';
 import 'package:tasky/presentation/controllers/tasks_controller.dart';
@@ -23,7 +24,7 @@ class PrivacyController extends ChangeNotifier with ErrorMessageMixin {
     if (_disposed || _isClearing) return false;
 
     if (_tasksController.hasPendingOperations) {
-      errorMessage = 'Please wait a moment and try again.';
+      errorMessage = UiMessage.pleaseWait;
       return false;
     }
 
@@ -37,7 +38,7 @@ class PrivacyController extends ChangeNotifier with ErrorMessageMixin {
 
       if (!cleared) {
         errorMessage =
-            _profileController.errorMessage ?? 'Could not clear data.';
+            _profileController.errorMessage ?? UiMessage.couldNotClearData;
         return false;
       }
 

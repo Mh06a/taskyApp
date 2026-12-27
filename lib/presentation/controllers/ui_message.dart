@@ -1,0 +1,28 @@
+/// What a controller wants to tell the user. Controllers hold only the code;
+/// the screen words it in the current language.
+enum UiMessage {
+  somethingWentWrong,
+  pleaseWait,
+  noConnection,
+  accountsUnavailable,
+  incorrectCredentials,
+  emailAlreadyRegistered,
+  weakPassword,
+  invalidEmail,
+  emailNotConfirmed,
+  tooManyAttempts,
+  notSignedIn,
+  couldNotLoadProfile,
+  couldNotSaveProfile,
+  couldNotClearData,
+  couldNotSelectPhoto,
+  couldNotSavePhoto,
+  couldNotSaveChoice,
+  couldNotRequestNotifications,
+  couldNotLoadTasks,
+  couldNotSaveTask,
+  couldNotUpdateTask,
+  couldNotSaveTaskStatus,
+  couldNotDeleteTask,
+  couldNotRestoreTask,
+}

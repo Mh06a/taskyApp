@@ -7,7 +7,6 @@ import 'package:tasky/presentation/screens/auth/models/auth_outcome.dart';
 import 'package:tasky/presentation/controllers/error_message_mixin.dart';
 import 'package:tasky/presentation/screens/auth/models/sign_in_step.dart';
 import 'package:tasky/presentation/controllers/tasks_controller.dart';
-import 'package:tasky/presentation/formatters/credential_field_message.dart';
 
 /// Form state of the sign-in screen.
 class SignInController extends ChangeNotifier with ErrorMessageMixin {
@@ -32,9 +31,8 @@ class SignInController extends ChangeNotifier with ErrorMessageMixin {
   bool _disposed = false;
 
   bool get isSubmitting => _isSubmitting;
-  String? get emailErrorText => CredentialFieldMessage.email(_emailError);
-  String? get passwordErrorText =>
-      CredentialFieldMessage.password(_passwordError);
+  ValidationError? get emailError => _emailError;
+  ValidationError? get passwordError => _passwordError;
 
   String get email => emailController.text.trim();
   String get password => passwordController.text;

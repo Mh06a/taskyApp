@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:tasky/presentation/controllers/ui_message.dart';
 import 'package:tasky/core/constants/limits.dart';
 import 'package:tasky/core/enums/async_status.dart';
 import 'package:tasky/core/enums/validation_error.dart';
@@ -35,8 +36,8 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
   String? _avatarPath;
   String? _originalAvatarPath;
   String? _pendingAvatarPath;
-  String? _nameError;
-  String? _quoteError;
+  ValidationError? _nameError;
+  ValidationError? _quoteError;
   AsyncStatus _saveStatus = AsyncStatus.initial;
   bool _isPickingAvatar = false;
   bool _validated = false;
@@ -47,8 +48,8 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
   String get quote => _quote;
   String? get avatarPath => _avatarPath;
   bool get hasAvatar => _avatarPath != null;
-  String? get nameError => _nameError;
-  String? get quoteError => _quoteError;
+  ValidationError? get nameError => _nameError;
+  ValidationError? get quoteError => _quoteError;
   AsyncStatus get saveStatus => _saveStatus;
   bool get isPickingAvatar => _isPickingAvatar;
   bool get isSaving => _saveStatus == AsyncStatus.loading;
@@ -94,22 +95,11 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
   }
 
   void _validateName() {
-    _nameError = switch (Validators.userName(_name.trim())) {
-      null => null,
-      ValidationError.nameEmpty => 'Name is required',
-      ValidationError.nameTooLong =>
-        'Name cannot exceed ${Limits.userName} characters',
-      _ => null,
-    };
+    _nameError = Validators.userName(_name.trim());
   }
 
   void _validateQuote() {
-    _quoteError = switch (Validators.quote(_quote.trim())) {
-      null => null,
-      ValidationError.quoteTooLong =>
-        'Quote cannot exceed ${Limits.quote} characters',
-      _ => null,
-    };
+    _quoteError = Validators.quote(_quote.trim());
   }
 
   // Avatar
@@ -140,7 +130,7 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
           debugPrint('Avatar save failed: $failure');
 
           if (!_disposed) {
-            errorMessage = 'Could not save selected photo.';
+            errorMessage = UiMessage.couldNotSavePhoto;
           }
 
           return null;
@@ -169,7 +159,7 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
       debugPrint('Avatar selection failed: $error');
 
       if (!_disposed) {
-        errorMessage = 'Could not select photo.';
+        errorMessage = UiMessage.couldNotSelectPhoto;
       }
     } finally {
       if (savedPath != null) {
@@ -227,7 +217,7 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
 
       if (!success && !_disposed) {
         errorMessage =
-            _profileController.errorMessage ?? 'Could not save profile.';
+            _profileController.errorMessage ?? UiMessage.couldNotSaveProfile;
       }
 
       if (!_disposed) {
@@ -245,7 +235,7 @@ class EditProfileController extends ChangeNotifier with ErrorMessageMixin {
       if (_disposed) {
         await _cleanupPendingAvatar();
       } else {
-        errorMessage = 'Could not save profile.';
+        errorMessage = UiMessage.couldNotSaveProfile;
         notifyListeners();
       }
 

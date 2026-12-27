@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/presentation/formatters/message_text.dart';
+import 'package:tasky/presentation/widgets/app_snack_bar.dart';
 import 'package:tasky/l10n/app_localizations.dart';
-import 'package:tasky/presentation/formatters/presentation_message_localizer.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/constants/app_assets.dart';
 import 'package:tasky/core/constants/app_routes.dart';
@@ -35,15 +36,11 @@ class ProfileScreen extends StatelessWidget {
     if (!context.mounted) return;
 
     if (!signedOut) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            PresentationMessageLocalizer.localize(
-              AppLocalizations.of(context)!,
-              auth.errorMessage ?? AppLocalizations.of(context)!.signOutFailed,
-            ),
-          ),
-        ),
+      final l10n = AppLocalizations.of(context)!;
+      AppSnackBar.show(
+        messenger,
+        message: auth.errorMessage?.text(l10n) ?? l10n.signOutFailed,
+        type: AppSnackBarType.error,
       );
     }
   }
