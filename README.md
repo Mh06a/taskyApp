@@ -4,28 +4,33 @@ A simple and focused task management app built with Flutter to help users organi
 
 ## Screenshots
 
-| Onboarding | Home |
-|:---:|:---:|
-| ![Onboarding](assets/screenshots/onboarding.png) | ![Home](assets/screenshots/home.png) |
+| Onboarding | Sign In | Home |
+|:---:|:---:|:---:|
+| <img src="assets/screenshots/onboarding.png" alt="Onboarding" width="240"> | <img src="assets/screenshots/sign_in.png" alt="Sign In" width="240"> | <img src="assets/screenshots/home.png" alt="Home" width="240"> |
 
 | Tasks | Profile |
 |:---:|:---:|
-| ![Tasks](assets/screenshots/tasks.png) | ![Profile](assets/screenshots/profile.png) |
+| <img src="assets/screenshots/tasks.png" alt="Tasks" width="240"> | <img src="assets/screenshots/profile.png" alt="Profile" width="240"> |
 
 ## Features
 
 - Onboarding experience for new users.
 - Create, edit, delete, and restore tasks.
 - Mark tasks as completed or pending.
-- Set task priorities.
+- Highlight important tasks.
 - Add due dates and specific times.
+- Repeat tasks daily, weekly, monthly, or on a custom schedule.
+- Get reminders through local notifications.
 - Search, filter, and sort tasks.
 - Organize tasks by due date.
 - Track task progress through statistics.
 - Manage personal profile and avatar.
 - Customize app appearance with Light, Dark, or System themes.
 - Switch between Arabic and English.
-- Local data persistence.
+- Use the app offline as a guest, with no account needed.
+- Create an account to sync tasks and profile across devices (optional).
+- Reset a forgotten password with a code sent by email.
+- Sign out on all devices, or delete the account and its data from the app.
 
 ## Tech Stack
 
@@ -34,6 +39,9 @@ A simple and focused task management app built with Flutter to help users organi
 - **Clean Architecture** – Project architecture
 - **SQLite (sqflite)** – Local database
 - **SharedPreferences** – Local settings and onboarding state
+- **Supabase** – Authentication, cloud sync, and avatar storage
+- **Flutter Secure Storage** – Encrypted storage for the sign-in session
+- **Flutter Local Notifications** – Task reminders
 - **UUID** – Unique task identifiers
 - **Flutter ScreenUtil** – Responsive UI
 - **Flutter SVG** – SVG assets
@@ -62,7 +70,8 @@ lib/
 ├── data/
 │   ├── constants/
 │   ├── datasources/
-│   │   └── local/
+│   │   ├── local/
+│   │   └── remote/
 │   ├── models/
 │   ├── repositories/
 │   └── services/
@@ -71,21 +80,33 @@ lib/
 │   ├── entities/
 │   ├── repositories/
 │   └── usecases/
+│       ├── auth/
+│       ├── notifications/
 │       ├── onboarding/
 │       ├── profile/
 │       ├── settings/
+│       ├── sync/
 │       └── tasks/
+│
+├── l10n/
 │
 └── presentation/
     ├── app/
     ├── controllers/
     ├── formatters/
     ├── screens/
+    │   ├── about/
+    │   ├── auth/
     │   ├── home/
     │   ├── main/
+    │   ├── notifications/
     │   ├── onboarding/
+    │   ├── privacy/
     │   ├── profile/
+    │   ├── repeat/
+    │   ├── settings/
     │   ├── splash/
+    │   ├── sync/
     │   ├── tasks/
     │   └── welcome/
     └── widgets/
@@ -94,22 +115,26 @@ lib/
 ### Layer Responsibilities
 
 - **Core:** Shared utilities, constants, themes, enums, validation, and error handling.
-- **Data:** Local data sources, models, database operations, and repository implementations.
+- **Data:** Local and remote data sources, models, database operations, and repository implementations.
 - **Domain:** Business entities, repository contracts, and use cases.
 - **Presentation:** Screens, widgets, controllers, and UI state management.
 - **App:** Dependency injection and application setup.
+- **L10n:** Arabic and English translations.
 
 ## Data Storage
 
-Tasky stores data locally on the device.
+Tasky works offline first: data is stored on the device. When a signed-in user turns on sync, their tasks, profile, and avatar are also stored in Supabase.
 
-| Data | Storage |
-|---|---|
-| Tasks | SQLite |
-| User Profile | SQLite |
-| App Settings | SharedPreferences |
-| Onboarding Status | SharedPreferences |
-| Profile Avatar | Local file storage |
+| Data | On the device | In the cloud (with sync) |
+|---|---|---|
+| Tasks | SQLite | Supabase database |
+| User Profile | SQLite | Supabase database |
+| Profile Avatar | Local file storage | Supabase private storage |
+| Sign-in Session | Secure storage | – |
+| App Settings | SharedPreferences | – |
+| Onboarding Status | SharedPreferences | – |
+
+Each account can only access its own data.
 
 ## Getting Started
 
@@ -124,13 +149,13 @@ Tasky stores data locally on the device.
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/Mh06a/Tasky.git
+git clone https://github.com/Mh06a/taskyApp.git
 ```
 
 2. Navigate to the project directory:
 
 ```bash
-cd Tasky
+cd taskyApp
 ```
 
 3. Install dependencies:
@@ -147,7 +172,7 @@ flutter run
 
 ## Project Status
 
-Completed — Tasky is a personal project built to practice Flutter development, application architecture, state management, local storage, and UI development.
+Version 3.0.0, currently in testing. Tasky is a personal project built to practice Flutter development, application architecture, state management, local storage, cloud sync, and UI development.
 
 ## Author
 
