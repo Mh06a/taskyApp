@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:tasky/core/constants/limits.dart';
-import 'package:tasky/core/enums/priority.dart';
+import 'package:tasky/presentation/controllers/ui_message.dart';
 import 'package:tasky/core/enums/validation_error.dart';
 import 'package:tasky/core/validators/validators.dart';
+import 'package:tasky/domain/entities/recurrence_rule.dart';
 import 'package:tasky/domain/entities/task.dart';
 import 'package:tasky/presentation/controllers/error_message_mixin.dart';
 import 'package:tasky/presentation/controllers/tasks_controller.dart';
@@ -11,15 +11,16 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
   TaskFormController({
     required TasksController tasksController,
     Task? editingTask,
-  })  : _tasksController = tasksController,
-        _editingTask = editingTask,
-        titleController = TextEditingController(text: editingTask?.title),
-        descriptionController = TextEditingController(
-          text: editingTask?.description,
-        ),
-        _priority = editingTask?.priority ?? Priority.normal,
-        _dueDate = editingTask?.dueDate,
-        _hasDueTime = editingTask?.hasDueTime ?? false {
+  }) : _tasksController = tasksController,
+       _editingTask = editingTask,
+       titleController = TextEditingController(text: editingTask?.title),
+       descriptionController = TextEditingController(
+         text: editingTask?.description,
+       ),
+       _isImportant = editingTask?.isImportant ?? false,
+       _dueDate = editingTask?.dueDate,
+       _hasDueTime = editingTask?.hasDueTime ?? false,
+       _recurrenceRule = editingTask?.recurrenceRule {
     titleController.addListener(_clearTitleError);
     descriptionController.addListener(_clearDescriptionError);
   }
@@ -30,19 +31,28 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
   final TextEditingController titleController;
   final TextEditingController descriptionController;
 
-  Priority _priority;
+  bool _isImportant;
   DateTime? _dueDate;
   bool _hasDueTime;
+  RecurrenceRule? _recurrenceRule;
   bool _isSaving = false;
+  bool _disposed = false;
 
   ValidationError? _titleError;
   ValidationError? _descriptionError;
 
   bool get isEditing => _editingTask != null;
-  Priority get priority => _priority;
   DateTime? get dueDate => _dueDate;
   bool get hasDueTime => _hasDueTime && _dueDate != null;
+  RecurrenceRule? get recurrenceRule => _recurrenceRule;
   bool get isSaving => _isSaving;
+  bool get isImportant => _isImportant;
+
+  void setImportant(bool value) {
+    if (_disposed || _isImportant == value) return;
+    _isImportant = value;
+    notifyListeners();
+  }
 
   DateTime get now => _tasksController.currentTime;
 
@@ -52,27 +62,18 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
     return TimeOfDay.fromDateTime(_dueDate!);
   }
 
-  String? get titleErrorText => switch (_titleError) {
-    ValidationError.titleEmpty => 'Task title is required',
-    ValidationError.titleTooLong =>
-    'Maximum ${Limits.taskTitle} characters',
-    _ => null,
-  };
+  ValidationError? get titleError => _titleError;
+  ValidationError? get descriptionError => _descriptionError;
 
-  String? get descriptionErrorText => switch (_descriptionError) {
-    ValidationError.descriptionTooLong =>
-    'Maximum ${Limits.taskDescription} characters',
-    _ => null,
-  };
+  void setRecurrenceRule(RecurrenceRule? rule) {
+    if (_disposed || _dueDate == null || _recurrenceRule == rule) return;
 
-  void setPriority(Priority value) {
-    if (_priority == value) return;
-
-    _priority = value;
+    _recurrenceRule = rule;
     notifyListeners();
   }
 
   void setDate(DateTime selected) {
+    if (_disposed) return;
     final current = _dueDate;
 
     _dueDate = DateTime(
@@ -87,6 +88,7 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
   }
 
   void setTime(TimeOfDay value) {
+    if (_disposed) return;
     final current = _dueDate;
     if (current == null) return;
 
@@ -103,14 +105,11 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
   }
 
   void removeTime() {
+    if (_disposed) return;
     final current = _dueDate;
 
     if (current != null) {
-      _dueDate = DateTime(
-        current.year,
-        current.month,
-        current.day,
-      );
+      _dueDate = DateTime(current.year, current.month, current.day);
     }
 
     _hasDueTime = false;
@@ -118,15 +117,17 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
   }
 
   void removeDate() {
+    if (_disposed) return;
     _dueDate = null;
     _hasDueTime = false;
+    _recurrenceRule = null;
     notifyListeners();
   }
 
   /// Validates and saves the task.
   /// Returns true when the operation succeeds.
   Future<bool> submit() async {
-    if (_isSaving) return false;
+    if (_disposed || _isSaving) return false;
 
     clearError();
 
@@ -145,28 +146,33 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
           ? await _tasksController.addNewTask(
               title: title,
               description: description,
-              priority: _priority,
+              isImportant: _isImportant,
               dueDate: _dueDate,
               hasDueTime: hasDueTime,
+              recurrenceRule: _recurrenceRule,
             )
           : await _tasksController.updateExistingTask(
               editingTask.copyWith(
                 title: title,
                 description: description,
-                priority: _priority,
+                isImportant: _isImportant,
                 dueDate: _dueDate,
                 hasDueTime: hasDueTime,
+                recurrenceRule: _recurrenceRule,
               ),
             );
 
+      if (_disposed) return success;
+
       if (!success) {
-        errorMessage = _tasksController.errorMessage ?? 'Could not save task.';
+        errorMessage =
+            _tasksController.errorMessage ?? UiMessage.couldNotSaveTask;
       }
 
       return success;
     } finally {
       _isSaving = false;
-      notifyListeners();
+      _notify();
     }
   }
 
@@ -176,29 +182,35 @@ class TaskFormController extends ChangeNotifier with ErrorMessageMixin {
       descriptionController.text.trim(),
     );
 
-    notifyListeners();
+    _notify();
 
     return _titleError == null && _descriptionError == null;
   }
 
   void _clearTitleError() {
-    if (_titleError == null) return;
+    if (_disposed || _titleError == null) return;
 
     _titleError = null;
-    notifyListeners();
+    _notify();
   }
 
   void _clearDescriptionError() {
-    if (_descriptionError == null) return;
+    if (_disposed || _descriptionError == null) return;
 
     _descriptionError = null;
-    notifyListeners();
+    _notify();
   }
 
   @override
   void dispose() {
+    _disposed = true;
+    disposeErrorMessages();
     titleController.dispose();
     descriptionController.dispose();
     super.dispose();
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
   }
 }

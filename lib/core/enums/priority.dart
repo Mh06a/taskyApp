@@ -1,1 +1,0 @@
-enum Priority { normal, high }

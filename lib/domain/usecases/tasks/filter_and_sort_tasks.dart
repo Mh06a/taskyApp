@@ -1,6 +1,8 @@
 import 'package:tasky/core/enums/task_sort.dart';
 import 'package:tasky/core/enums/task_status_filter.dart';
+import 'package:tasky/core/extensions/date_extensions.dart';
 import 'package:tasky/domain/entities/task.dart';
+import 'package:tasky/domain/entities/task_instance.dart';
 import 'package:tasky/domain/entities/task_query.dart';
 
 final class FilterAndSortTasks {
@@ -9,66 +11,95 @@ final class FilterAndSortTasks {
   List<Task> call(List<Task> tasks, TaskQuery query) {
     final search = query.searchText.trim().toLowerCase();
 
-    final result = tasks.where((task) {
-      final statusMatches = switch (query.status) {
-        TaskStatusFilter.all => true,
-        TaskStatusFilter.todo => !task.isDone,
-        TaskStatusFilter.done => task.isDone,
-      };
-      if (!statusMatches) return false;
-
-      if (query.onlyHighPriority && !task.isHighPriority) return false;
-
-      if (search.isEmpty) return true;
-      return task.title.toLowerCase().contains(search) ||
-          task.description.toLowerCase().contains(search);
-    }).toList();
+    final result = tasks
+        .where((task) => _matches(task, task.isDone, query, search))
+        .toList();
 
     result.sort(_comparatorFor(query.sort));
     return result;
+  }
+
+  /// Same filtering and sorting for instances. "Done" is the state of the
+  /// instance itself, so each occurrence of a recurring task counts on its own.
+  List<TaskInstance> forInstances(
+    List<TaskInstance> instances,
+    TaskQuery query,
+  ) {
+    final search = query.searchText.trim().toLowerCase();
+
+    final result = instances
+        .where((i) => _matches(i.task, i.isDone, query, search))
+        .toList();
+
+    result.sort(_instanceComparatorFor(query.sort));
+    return result;
+  }
+
+  bool _matches(Task task, bool isDone, TaskQuery query, String search) {
+    if (task.isDeleted) return false;
+
+    final statusMatches = switch (query.status) {
+      TaskStatusFilter.all => true,
+      TaskStatusFilter.todo => !isDone,
+      TaskStatusFilter.done => isDone,
+    };
+    if (!statusMatches) return false;
+
+    if (search.isEmpty) return true;
+    return task.title.toLowerCase().contains(search) ||
+        task.description.toLowerCase().contains(search);
   }
 
   Comparator<Task> _comparatorFor(TaskSort sort) {
     return switch (sort) {
       TaskSort.newest => _byNewest,
       TaskSort.dueDate => _byDueDate,
-      TaskSort.priority => _byPriority,
     };
   }
 
-  // Newest first. The id is the final tie-breaker so the order is always the
-  // same, because Dart's List.sort is not guaranteed to be stable.
+  Comparator<TaskInstance> _instanceComparatorFor(TaskSort sort) {
+    return switch (sort) {
+      TaskSort.newest => _instanceByNewest,
+      TaskSort.dueDate => _instanceByDueDate,
+    };
+  }
+
   int _byNewest(Task a, Task b) {
     final byDate = b.createdAt.compareTo(a.createdAt);
     return byDate != 0 ? byDate : a.id.compareTo(b.id);
   }
 
-  // Earliest due day first; tasks without a due date go last.
   int _byDueDate(Task a, Task b) {
-    final dueA = a.dueDate;
-    final dueB = b.dueDate;
-    if (dueA != null && dueB != null) {
-      final dateA = DateTime(dueA.year, dueA.month, dueA.day);
-      final dateB = DateTime(dueB.year, dueB.month, dueB.day);
-      final byDay = dateA.compareTo(dateB);
-      if (byDay != 0) return byDay;
-      if (a.hasDueTime && b.hasDueTime) {
-        final byTime = dueA.compareTo(dueB);
-        if (byTime != 0) return byTime;
-      }
-    } else if (dueA != null) {
-      return -1;
-    } else if (dueB != null) {
-      return 1;
-    }
-    return _byNewest(a, b);
+    final byDue = _compareDue(a.dueDate, a.hasDueTime, b.dueDate, b.hasDueTime);
+    return byDue != 0 ? byDue : _byNewest(a, b);
   }
 
-  // High priority first, then newest.
-  int _byPriority(Task a, Task b) {
-    if (a.isHighPriority != b.isHighPriority) {
-      return a.isHighPriority ? -1 : 1;
-    }
-    return _byNewest(a, b);
+  int _instanceByNewest(TaskInstance a, TaskInstance b) {
+    final byTask = _byNewest(a.task, b.task);
+    if (byTask != 0) return byTask;
+    return _compareDue(a.date, a.task.hasDueTime, b.date, b.task.hasDueTime);
+  }
+
+  int _instanceByDueDate(TaskInstance a, TaskInstance b) {
+    final byDue = _compareDue(
+      a.date,
+      a.task.hasDueTime,
+      b.date,
+      b.task.hasDueTime,
+    );
+    return byDue != 0 ? byDue : _instanceByNewest(a, b);
+  }
+
+  /// Dated items first, earliest day first; on the same day, items with a time
+  /// are ordered by that time. Returns 0 when nothing separates the two.
+  int _compareDue(DateTime? dueA, bool timeA, DateTime? dueB, bool timeB) {
+    if (dueA == null && dueB == null) return 0;
+    if (dueA == null) return 1;
+    if (dueB == null) return -1;
+
+    final byDay = dueA.dateOnly.compareTo(dueB.dateOnly);
+    if (byDay != 0) return byDay;
+    if (timeA && timeB) return dueA.compareTo(dueB);
+    return 0;
   }
 }

@@ -1,7 +1,9 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:tasky/core/errors/exceptions.dart';
 
 class AvatarStorageDataSource {
   static const String _avatarDirectoryName = 'avatars';
@@ -41,18 +43,61 @@ class AvatarStorageDataSource {
       throw const FileSystemException('Source image does not exist.');
     }
 
-    final avatarDirectory = await _getAvatarDirectory();
-    final fileName =
-        'avatar_${DateTime.now().microsecondsSinceEpoch}'
-        '${_safeExtension(sourcePath)}';
-
-    final savedFile = await sourceFile.copy(
-      p.join(avatarDirectory.path, fileName),
+    final pixels = await reencodeWithoutMetadata(
+      await sourceFile.readAsBytes(),
     );
-
-    return savedFile.path;
+    return saveAvatarBytes(pixels, '.png');
   }
 
+  /// Longest side of a saved avatar, in pixels.
+  static const int _maxSide = 512;
+
+  /// Draws the photo again from its pixels, so location, camera model and
+  /// other metadata in the original file are never stored or uploaded.
+  @visibleForTesting
+  static Future<Uint8List> reencodeWithoutMetadata(Uint8List source) async {
+    ui.Codec? codec;
+    ui.Image? image;
+    try {
+      final buffer = await ui.ImmutableBuffer.fromUint8List(source);
+      codec = await ui.instantiateImageCodecWithSize(
+        buffer,
+        getTargetSize: (width, height) {
+          final longest = width > height ? width : height;
+          if (longest <= _maxSide) return const ui.TargetImageSize();
+          // Setting one side keeps the aspect ratio.
+          return width > height
+              ? const ui.TargetImageSize(width: _maxSide)
+              : const ui.TargetImageSize(height: _maxSide);
+        },
+      );
+      image = (await codec.getNextFrame()).image;
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (data == null) {
+        throw const StorageException('The photo could not be encoded.');
+      }
+      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    } on StorageException {
+      rethrow;
+    } catch (_) {
+      throw const StorageException('The file is not a readable image.');
+    } finally {
+      image?.dispose();
+      codec?.dispose();
+    }
+  }
+
+  Future<String> saveAvatarBytes(Uint8List bytes, String extension) async {
+    final avatarDirectory = await _getAvatarDirectory();
+    final ext = _allowedExtensions.contains(extension.toLowerCase())
+        ? extension.toLowerCase()
+        : '.jpg';
+    final fileName = 'avatar_${DateTime.now().microsecondsSinceEpoch}$ext';
+    final filePath = p.join(avatarDirectory.path, fileName);
+    final file = File(filePath);
+    await file.writeAsBytes(bytes);
+    return file.path;
+  }
 
   Future<String?> resolve(String fileName) async {
     if (!isValidFileName(fileName)) return null;
@@ -66,7 +111,6 @@ class AvatarStorageDataSource {
 
     return joinedPath;
   }
-
 
   Future<String?> fileNameIfOwned(String path) async {
     if (path.isEmpty) return null;
@@ -108,11 +152,5 @@ class AvatarStorageDataSource {
     }
 
     return p.canonicalize(path);
-  }
-
-  String _safeExtension(String path) {
-    final extension = p.extension(path).toLowerCase();
-
-    return _allowedExtensions.contains(extension) ? extension : '.jpg';
   }
 }

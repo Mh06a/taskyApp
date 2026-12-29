@@ -4,12 +4,19 @@ import 'package:tasky/core/extensions/enum_extensions.dart';
 import 'package:tasky/domain/entities/app_settings.dart';
 
 final class AppSettingsModel extends AppSettings {
-  const AppSettingsModel({super.themeMode, super.language});
+  const AppSettingsModel({
+    super.themeMode,
+    super.language,
+    super.notificationsEnabled,
+    super.autoSyncUserIds,
+  });
 
   factory AppSettingsModel.fromEntity(AppSettings settings) {
     return AppSettingsModel(
       themeMode: settings.themeMode,
       language: settings.language,
+      notificationsEnabled: settings.notificationsEnabled,
+      autoSyncUserIds: settings.autoSyncUserIds,
     );
   }
 
@@ -23,10 +30,21 @@ final class AppSettingsModel extends AppSettings {
         json['language'] as String?,
         orElse: AppLanguage.system,
       ),
+      notificationsEnabled: (json['notificationsEnabled'] as bool?) ?? false,
+      // The old device-wide 'autoSyncEnabled' is ignored on purpose: it does
+      // not say which account agreed to sync.
+      autoSyncUserIds: {
+        ...?(json['autoSyncUserIds'] as List<dynamic>?)?.cast<String>(),
+      },
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {'themeMode': themeMode.name, 'language': language.name};
+    return {
+      'themeMode': themeMode.name,
+      'language': language.name,
+      'notificationsEnabled': notificationsEnabled,
+      'autoSyncUserIds': autoSyncUserIds.toList(),
+    };
   }
 }

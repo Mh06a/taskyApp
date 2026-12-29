@@ -1,6 +1,6 @@
 {
-    "name": "second_project",
-    "short_name": "second_project",
+    "name": "Tasky",
+    "short_name": "Tasky",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

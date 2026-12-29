@@ -11,8 +11,11 @@ final class ProfileRepositoryImpl implements ProfileRepository {
   final ProfileLocalDataSource _dataSource;
 
   @override
-  Future<Result<UserProfile?>> getProfile() {
-    return guard<UserProfile?>(_dataSource.getProfile);
+  Future<Result<UserProfile?>> getProfile(String userId) {
+    return guard<UserProfile?>(() async {
+      final model = await _dataSource.getProfile(userId);
+      return model?.toEntity();
+    });
   }
 
   @override
@@ -23,12 +26,7 @@ final class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
-  Future<Result<void>> clearProfile() {
-    return guard<void>(_dataSource.clearProfile);
-  }
-
-  @override
-  Future<Result<void>> clearUserData() {
-    return guard<void>(_dataSource.clearUserData);
+  Future<Result<void>> clearProfile(String userId) {
+    return guard<void>(() => _dataSource.clearProfile(userId));
   }
 }

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:tasky/presentation/widgets/app_button.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
+import 'package:tasky/l10n/app_localizations.dart';
+import 'package:tasky/presentation/app/app_navigator.dart';
 import 'package:tasky/presentation/controllers/splash_controller.dart';
-import 'package:tasky/presentation/screens/splash/splash_destination.dart';
+import 'package:tasky/presentation/screens/splash/widgets/splash_logo.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -12,6 +15,8 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  bool _failed = false;
+
   @override
   void initState() {
     super.initState();
@@ -33,49 +38,38 @@ class _SplashScreenState extends State<SplashScreen> {
       if (!mounted) return;
 
       navigator.pushReplacementNamed(destination.routeName);
-    } catch (_) {
+      AppNavigator.markStarted();
+    } catch (error) {
+      debugPrint('Start-up failed: $error');
       if (!mounted) return;
-      navigator.pushReplacementNamed(SplashDestination.onboarding.routeName);
+      setState(() => _failed = true);
     }
+  }
+
+  void _retry() {
+    setState(() => _failed = false);
+    _start();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: AppSizes.splashLogo,
-              height: AppSizes.splashLogo,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                borderRadius: BorderRadius.circular(AppSizes.r24),
+        child: !_failed
+            ? const SplashLogo()
+            : Padding(
+                padding: EdgeInsets.all(AppSizes.screenHorizontalPadding),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l10n.somethingWentWrong, textAlign: TextAlign.center),
+                    SizedBox(height: AppSizes.s16),
+                    AppButton(text: l10n.tryAgain, onPressed: _retry),
+                  ],
+                ),
               ),
-              child: Icon(
-                Icons.check_rounded,
-                color: theme.colorScheme.onPrimary,
-                size: AppSizes.icon32,
-              ),
-            ),
-            SizedBox(height: AppSizes.s16),
-            Text(
-              'tasky',
-              style: theme.textTheme.headlineLarge?.copyWith(
-                fontSize: AppSizes.font32,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            SizedBox(height: AppSizes.s8),
-            Text(
-              'A little focus. A lighter day.',
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -7,5 +7,6 @@ final class GetProfile {
 
   final ProfileRepository _repository;
 
-  Future<Result<UserProfile?>> call() => _repository.getProfile();
+  Future<Result<UserProfile?>> call(String userId) =>
+      _repository.getProfile(userId);
 }

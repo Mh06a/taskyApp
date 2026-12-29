@@ -1,20 +1,28 @@
 import 'package:flutter/foundation.dart';
+import 'package:tasky/presentation/controllers/ui_message.dart';
 
 mixin ErrorMessageMixin on ChangeNotifier {
-  String? _errorMessage;
+  UiMessage? _errorMessage;
+  bool _errorMessagesDisposed = false;
 
-  String? get errorMessage => _errorMessage;
+  UiMessage? get errorMessage => _errorMessage;
 
-  set errorMessage(String? value) {
+  set errorMessage(UiMessage? value) {
+    if (_errorMessagesDisposed) return;
     if (_errorMessage == value) return;
     _errorMessage = value;
     notifyListeners();
   }
 
   void clearError() {
+    if (_errorMessagesDisposed) return;
     if (_errorMessage == null) return;
 
     _errorMessage = null;
     notifyListeners();
+  }
+
+  void disposeErrorMessages() {
+    _errorMessagesDisposed = true;
   }
 }

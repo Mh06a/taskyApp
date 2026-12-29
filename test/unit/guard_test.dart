@@ -12,13 +12,16 @@ void main() {
       expect(result.failureOrNull, isA<StorageFailure>());
     });
 
-    test('guard catches Error (e.g. StateError) and returns UnexpectedFailure', () async {
-      final result = await guard(() async {
-        throw StateError('bad state');
-      });
-      expect(result.isErr, true);
-      expect(result.failureOrNull, isA<UnexpectedFailure>());
-    });
+    test(
+      'guard catches Error (e.g. StateError) and returns UnexpectedFailure',
+      () async {
+        final result = await guard(() async {
+          throw StateError('bad state');
+        });
+        expect(result.isErr, true);
+        expect(result.failureOrNull, isA<UnexpectedFailure>());
+      },
+    );
 
     test('guardSync catches Exception and returns StorageFailure', () {
       final result = guardSync(() {
@@ -28,12 +31,15 @@ void main() {
       expect(result.failureOrNull, isA<StorageFailure>());
     });
 
-    test('guardSync catches Error (e.g. TypeError) and returns UnexpectedFailure', () {
-      final result = guardSync(() {
-        throw TypeError();
-      });
-      expect(result.isErr, true);
-      expect(result.failureOrNull, isA<UnexpectedFailure>());
-    });
+    test(
+      'guardSync catches Error (e.g. TypeError) and returns UnexpectedFailure',
+      () {
+        final result = guardSync(() {
+          throw TypeError();
+        });
+        expect(result.isErr, true);
+        expect(result.failureOrNull, isA<UnexpectedFailure>());
+      },
+    );
   });
 }
