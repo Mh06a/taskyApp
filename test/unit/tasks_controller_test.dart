@@ -145,7 +145,19 @@ class _FakeAuthRepository implements AuthRepository {
     required String password,
   }) => throw UnimplementedError();
   @override
-  Future<Result<void>> signOut() async => const Ok(null);
+  Future<Result<void>> signOut({bool everywhere = false}) async =>
+      const Ok(null);
+  @override
+  Future<Result<void>> requestPasswordReset(String email) async =>
+      const Ok(null);
+  @override
+  Future<Result<void>> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async => const Ok(null);
+  @override
+  Future<Result<void>> deleteAccount() async => const Ok(null);
 }
 
 class _FakeIdGenerator implements IdGenerator {

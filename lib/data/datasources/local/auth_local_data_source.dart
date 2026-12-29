@@ -26,5 +26,15 @@ abstract interface class AuthLocalDataSource {
     required String password,
   });
 
-  Future<void> signOut();
+  Future<void> signOut({bool everywhere = false});
+
+  Future<void> requestPasswordReset(String email);
+
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  });
+
+  Future<void> deleteAccount();
 }

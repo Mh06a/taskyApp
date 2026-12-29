@@ -164,10 +164,42 @@ final class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   }
 
   @override
-  Future<void> signOut() async {
+  Future<void> requestPasswordReset(String email) =>
+      _requireRemote().requestPasswordReset(email);
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) {
+    final remote = _requireRemote();
+    return _runAuthOperation(
+      () => remote.resetPassword(
+        email: email,
+        code: code,
+        newPassword: newPassword,
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteAccount() {
+    final remote = _requireRemote();
+    return _runAuthOperation(() async {
+      await remote.deleteAccount();
+      _authController.add(_guestUser());
+    });
+  }
+
+  @override
+  Future<void> signOut({bool everywhere = false}) async {
     return _runAuthOperation(() async {
       final remote = _configuredRemote;
       if (remote != null) {
+        // Must surface: the user believes the other devices are signed out.
+        // This device stays signed in, so they can try again.
+        if (everywhere) await remote.signOutOtherDevices();
         try {
           await remote.signOut();
         } catch (_) {
@@ -211,6 +243,12 @@ final class AuthLocalDataSourceImpl implements AuthLocalDataSource {
     return AuthSuccess(user.toEntity());
   }
 
+  static const String _visibleGuestOccurrences =
+      '${TaskOccurrencesTable.userId} = ? AND '
+      '${TaskOccurrencesTable.parentTaskId} IN ('
+      'SELECT ${TasksTable.id} FROM ${TasksTable.name} '
+      'WHERE ${TasksTable.userId} = ? AND ${TasksTable.isDeleted} = 0)';
+
   Future<void> _handleGuestDataStrategy(
     GuestDataMergeStrategy strategy, {
     required String newUserId,
@@ -221,9 +259,12 @@ final class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       switch (strategy) {
         case GuestDataMergeStrategy.merge:
           // Conflict preflight: Check if any guest task ID conflicts with an existing account task ID
+          //
+          // Deleted guest tasks are invisible in the app, so the user never
+          // agreed to move them. They stay with the guest.
           final guestTasks = await txn.query(
             TasksTable.name,
-            where: '${TasksTable.userId} = ?',
+            where: '${TasksTable.userId} = ? AND ${TasksTable.isDeleted} = 0',
             whereArgs: [ProfileTable.guestUserId],
           );
 
@@ -246,8 +287,8 @@ final class AuthLocalDataSourceImpl implements AuthLocalDataSource {
           // Conflict preflight: Check occurrences
           final guestOccurrences = await txn.query(
             TaskOccurrencesTable.name,
-            where: '${TaskOccurrencesTable.userId} = ?',
-            whereArgs: [ProfileTable.guestUserId],
+            where: _visibleGuestOccurrences,
+            whereArgs: [ProfileTable.guestUserId, ProfileTable.guestUserId],
           );
 
           for (final guestOccurrence in guestOccurrences) {
@@ -288,16 +329,17 @@ final class AuthLocalDataSourceImpl implements AuthLocalDataSource {
           }
 
           // Transfer tasks and occurrences
-          await txn.update(
-            TasksTable.name,
-            {TasksTable.userId: newUserId},
-            where: '${TasksTable.userId} = ?',
-            whereArgs: [ProfileTable.guestUserId],
-          );
+          // Occurrences first: the filter looks at the owner of their tasks.
           await txn.update(
             TaskOccurrencesTable.name,
             {TaskOccurrencesTable.userId: newUserId},
-            where: '${TaskOccurrencesTable.userId} = ?',
+            where: _visibleGuestOccurrences,
+            whereArgs: [ProfileTable.guestUserId, ProfileTable.guestUserId],
+          );
+          await txn.update(
+            TasksTable.name,
+            {TasksTable.userId: newUserId},
+            where: '${TasksTable.userId} = ? AND ${TasksTable.isDeleted} = 0',
             whereArgs: [ProfileTable.guestUserId],
           );
 

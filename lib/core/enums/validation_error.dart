@@ -11,6 +11,7 @@ enum ValidationError {
   passwordEmpty,
   passwordTooShort,
   passwordTooLong,
+  resetCodeInvalid,
   recurrenceRequiresDueDate,
   recurrenceEndsBeforeStart,
   notAnOccurrenceDate,

@@ -489,5 +489,24 @@
         "type": "int"
       }
     }
-  }
+  },
+  "forgotPassword": "Forgot password?",
+  "resetPassword": "Reset password",
+  "resetPasswordIntro": "Enter your email address and we'll send you a code.",
+  "resetCodeSent": "If an account uses this address, a code is on its way. Enter it with your new password.",
+  "resetCode": "Code from the email",
+  "resetCodeInvalid": "The code is wrong or has expired.",
+  "newPassword": "New password",
+  "sendCode": "Send code",
+  "resendCode": "Send a new code",
+  "changePassword": "Change password",
+  "passwordChanged": "Password changed. Sign in with the new one.",
+  "signOutDataNotice": "You'll return to Guest mode. Your account's tasks stay on this device unless you remove them. Tasks you haven't synced can't be recovered after that.",
+  "signOutEverywhere": "Sign out on all devices",
+  "signOutRemoveData": "Sign out and remove data",
+  "dataExplanationAccount": "This removes your tasks and profile from this device and signs you out. Tasks you haven't synced will be lost. Data you have synced to your account is not deleted.",
+  "deleteAccount": "Delete account",
+  "deleteAccountQuestion": "Delete your account?",
+  "deleteAccountExplanation": "This permanently deletes your account, tasks, profile and photo from the cloud and from this device. It can't be undone.",
+  "accountDeleted": "Your account has been deleted."
 }

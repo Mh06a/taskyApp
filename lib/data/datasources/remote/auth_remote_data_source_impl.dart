@@ -140,6 +140,94 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
   }
 
+  sb.SupabaseClient _requireClient() {
+    final client = _client;
+    if (client == null || !isConfigured) {
+      throw const tasky_exceptions.ConfigurationException(
+        'Supabase authentication is not configured. Missing credentials.',
+      );
+    }
+    return client;
+  }
+
+  @override
+  Future<void> signOutOtherDevices() async {
+    final client = _requireClient();
+    try {
+      await client.auth.signOut(scope: sb.SignOutScope.others);
+    } catch (e) {
+      throw _translate(e);
+    }
+  }
+
+  @override
+  Future<void> requestPasswordReset(String email) async {
+    final client = _requireClient();
+    try {
+      await client.auth.resetPasswordForEmail(email);
+    } catch (e) {
+      throw _translate(e);
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    final client = _requireClient();
+    try {
+      // A valid code opens a session, which is only used to set the password.
+      await client.auth.verifyOTP(
+        email: email,
+        token: code,
+        type: sb.OtpType.recovery,
+      );
+      await client.auth.updateUser(sb.UserAttributes(password: newPassword));
+      // Whoever knew the old password must lose access as well.
+      await client.auth.signOut(scope: sb.SignOutScope.others);
+    } catch (e) {
+      throw _translate(e);
+    } finally {
+      try {
+        await client.auth.signOut();
+      } catch (_) {
+        // The SDK drops the local session before it contacts the server.
+      }
+    }
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final client = _requireClient();
+    final userId = client.auth.currentSession?.user.id;
+    if (userId == null) {
+      throw const tasky_exceptions.AuthException(
+        'No active session.',
+        code: AuthErrorCode.notSignedIn,
+      );
+    }
+
+    try {
+      // Files are not covered by the database function.
+      final bucket = client.storage.from('tasky-avatars');
+      final files = await bucket.list(path: userId);
+      if (files.isNotEmpty) {
+        await bucket.remove([for (final f in files) '$userId/${f.name}']);
+      }
+      await client.rpc<void>('delete_own_account');
+    } catch (e) {
+      throw _translate(e);
+    }
+
+    try {
+      await client.auth.signOut();
+    } catch (_) {
+      // The account is gone; the local session is already dropped.
+    }
+  }
+
   /// Converts anything the SDK throws into a typed exception. Server text is
   /// never forwarded: the UI shows its own localized message for each code.
   Object _translate(Object e) {
@@ -175,6 +263,11 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
                 message.contains('too many requests') ||
                 status == 429 =>
           AuthErrorCode.rateLimited,
+        _
+            when message.contains('token has expired') ||
+                message.contains('otp_expired') ||
+                e.code == 'otp_expired' =>
+          AuthErrorCode.invalidCode,
         _
             when message.contains('invalid email') ||
                 message.contains('unable to validate email') =>

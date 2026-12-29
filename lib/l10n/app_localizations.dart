@@ -1927,6 +1927,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quote cannot exceed {count} characters'**
   String quoteTooLong(int count);
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPassword;
+
+  /// No description provided for @resetPasswordIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address and we\'ll send you a code.'**
+  String get resetPasswordIntro;
+
+  /// No description provided for @resetCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account uses this address, a code is on its way. Enter it with your new password.'**
+  String get resetCodeSent;
+
+  /// No description provided for @resetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the email'**
+  String get resetCode;
+
+  /// No description provided for @resetCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or has expired.'**
+  String get resetCodeInvalid;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get resendCode;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Sign in with the new one.'**
+  String get passwordChanged;
+
+  /// No description provided for @signOutDataNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll return to Guest mode. Your account\'s tasks stay on this device unless you remove them. Tasks you haven\'t synced can\'t be recovered after that.'**
+  String get signOutDataNotice;
+
+  /// No description provided for @signOutEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out on all devices'**
+  String get signOutEverywhere;
+
+  /// No description provided for @signOutRemoveData.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out and remove data'**
+  String get signOutRemoveData;
+
+  /// No description provided for @dataExplanationAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes your tasks and profile from this device and signs you out. Tasks you haven\'t synced will be lost. Data you have synced to your account is not deleted.'**
+  String get dataExplanationAccount;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountQuestion;
+
+  /// No description provided for @deleteAccountExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your account, tasks, profile and photo from the cloud and from this device. It can\'t be undone.'**
+  String get deleteAccountExplanation;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get accountDeleted;
 }
 
 class _AppLocalizationsDelegate

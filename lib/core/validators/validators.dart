@@ -4,6 +4,7 @@ import 'package:tasky/core/enums/validation_error.dart';
 import 'package:tasky/core/extensions/date_extensions.dart';
 
 abstract final class Validators {
+  static final RegExp _resetCodePattern = RegExp(r'^\d{6,10}$');
   static final RegExp _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
   static ValidationError? taskTitle(String value) {
@@ -60,6 +61,13 @@ abstract final class Validators {
   /// For signing in: existing accounts may predate the current password rules.
   static ValidationError? signInPassword(String value) {
     return value.isEmpty ? ValidationError.passwordEmpty : null;
+  }
+
+  /// The one-time code from the reset email. [value] must already be trimmed.
+  static ValidationError? resetCode(String value) {
+    return _resetCodePattern.hasMatch(value)
+        ? null
+        : ValidationError.resetCodeInvalid;
   }
 
   /// A recurring task needs a first date to repeat from, and the rule must not

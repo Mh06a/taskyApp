@@ -20,6 +20,7 @@ abstract final class AuthFailureMessage {
       AuthErrorCode.emailAlreadyRegistered => UiMessage.emailAlreadyRegistered,
       AuthErrorCode.weakPassword => UiMessage.weakPassword,
       AuthErrorCode.invalidEmail => UiMessage.invalidEmail,
+      AuthErrorCode.invalidCode => UiMessage.invalidCode,
       AuthErrorCode.emailNotConfirmed => UiMessage.emailNotConfirmed,
       AuthErrorCode.rateLimited => UiMessage.tooManyAttempts,
       AuthErrorCode.notSignedIn => UiMessage.notSignedIn,

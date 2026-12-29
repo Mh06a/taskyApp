@@ -8,11 +8,12 @@ import 'package:tasky/core/constants/app_routes.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/presentation/controllers/auth_controller.dart';
 import 'package:tasky/presentation/controllers/profile_controller.dart';
+import 'package:tasky/presentation/controllers/sync_controller.dart';
 import 'package:tasky/presentation/screens/profile/widgets/profile_guest_card.dart';
 import 'package:tasky/presentation/screens/profile/widgets/profile_header.dart';
 import 'package:tasky/presentation/screens/profile/widgets/profile_sync_row.dart';
+import 'package:tasky/presentation/screens/profile/widgets/sign_out_dialog.dart';
 import 'package:tasky/presentation/widgets/app_svg_icon.dart';
-import 'package:tasky/presentation/widgets/confirm_dialog.dart';
 import 'package:tasky/presentation/widgets/grouped_card.dart';
 import 'package:tasky/presentation/widgets/nav_row.dart';
 import 'package:tasky/presentation/widgets/section_label.dart';
@@ -21,18 +22,27 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   Future<void> _signOut(BuildContext context, AuthController auth) async {
-    final confirmed = await ConfirmDialog.show(
-      context,
-      title: AppLocalizations.of(context)!.signOutQuestion,
-      message: AppLocalizations.of(context)!.signOutDescription,
-      confirmLabel: AppLocalizations.of(context)!.signOut,
-    );
+    final choice = await SignOutDialog.show(context);
 
-    if (!confirmed || !context.mounted) return;
+    if (choice == null || !context.mounted) return;
 
     final messenger = ScaffoldMessenger.of(context);
+    final removeData = choice == SignOutChoice.removeData;
 
-    final signedOut = await auth.signOut();
+    // A running sync would write the removed rows again.
+    if (removeData && context.read<SyncController>().isSyncing) {
+      AppSnackBar.show(
+        messenger,
+        message: AppLocalizations.of(context)!.pleaseWait,
+        type: AppSnackBarType.error,
+      );
+      return;
+    }
+
+    final signedOut = await auth.signOut(
+      everywhere: choice == SignOutChoice.everywhere,
+      removeLocalData: removeData,
+    );
     if (!context.mounted) return;
 
     if (!signedOut) {

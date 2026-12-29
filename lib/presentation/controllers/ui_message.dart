@@ -9,6 +9,7 @@ enum UiMessage {
   emailAlreadyRegistered,
   weakPassword,
   invalidEmail,
+  invalidCode,
   emailNotConfirmed,
   tooManyAttempts,
   notSignedIn,

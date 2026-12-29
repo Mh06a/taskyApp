@@ -14,6 +14,7 @@ extension UiMessageText on UiMessage {
     UiMessage.emailAlreadyRegistered => l10n.emailAlreadyRegistered,
     UiMessage.weakPassword => l10n.weakPassword,
     UiMessage.invalidEmail => l10n.emailInvalid,
+    UiMessage.invalidCode => l10n.resetCodeInvalid,
     UiMessage.emailNotConfirmed => l10n.emailNotConfirmed,
     UiMessage.tooManyAttempts => l10n.tooManyAttempts,
     UiMessage.notSignedIn => l10n.notSignedIn,
@@ -53,6 +54,7 @@ String? fieldErrorText(AppLocalizations l10n, ValidationError? error) {
     ValidationError.passwordTooLong => l10n.maximumCharactersField(
       Limits.passwordMax,
     ),
+    ValidationError.resetCodeInvalid => l10n.resetCodeInvalid,
     _ => null,
   };
 }

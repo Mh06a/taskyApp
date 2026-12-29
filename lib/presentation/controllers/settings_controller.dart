@@ -31,7 +31,8 @@ class SettingsController extends ChangeNotifier with ErrorMessageMixin {
   AppThemeMode get themeMode => _settings.themeMode;
   AppLanguage get language => _settings.language;
   bool get notificationsEnabled => _settings.notificationsEnabled;
-  bool get autoSyncEnabled => _settings.autoSyncEnabled;
+  bool isAutoSyncEnabledFor(String userId) =>
+      _settings.autoSyncUserIds.contains(userId);
 
   AsyncStatus get loadStatus => _loadStatus;
   AsyncStatus get saveStatus => _saveStatus;
@@ -144,16 +145,18 @@ class SettingsController extends ChangeNotifier with ErrorMessageMixin {
 
   // Update cloud sync
 
-  Future<bool> changeAutoSync(bool enabled) {
+  Future<bool> changeAutoSync(String userId, bool enabled) {
     if (_disposed || isLoading || isSaving) {
       return Future.value(false);
     }
 
-    if (_settings.autoSyncEnabled == enabled) {
+    if (isAutoSyncEnabledFor(userId) == enabled) {
       return Future.value(true);
     }
 
-    return _save(_settings.copyWith(autoSyncEnabled: enabled));
+    final userIds = {..._settings.autoSyncUserIds};
+    enabled ? userIds.add(userId) : userIds.remove(userId);
+    return _save(_settings.copyWith(autoSyncUserIds: userIds));
   }
 
   // Save

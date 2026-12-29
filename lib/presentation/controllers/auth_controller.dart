@@ -6,6 +6,9 @@ import 'package:tasky/core/enums/guest_data_merge_strategy.dart';
 import 'package:tasky/core/utils/result.dart';
 import 'package:tasky/domain/entities/auth_result.dart';
 import 'package:tasky/domain/entities/user.dart';
+import 'package:tasky/domain/usecases/auth/delete_account.dart';
+import 'package:tasky/domain/usecases/auth/request_password_reset.dart';
+import 'package:tasky/domain/usecases/auth/reset_password.dart';
 import 'package:tasky/domain/usecases/auth/sign_in_with_email.dart';
 import 'package:tasky/domain/usecases/auth/sign_out.dart';
 import 'package:tasky/domain/usecases/auth/sign_up_with_email.dart';
@@ -27,11 +30,17 @@ class AuthController extends ChangeNotifier with ErrorMessageMixin {
     required SignInWithEmail signInWithEmail,
     required SignUpWithEmail signUpWithEmail,
     required SignOut signOut,
+    required RequestPasswordReset requestPasswordReset,
+    required ResetPassword resetPassword,
+    required DeleteAccount deleteAccount,
     required ProfileController profileController,
     required TasksController tasksController,
   }) : _signInWithEmail = signInWithEmail,
        _signUpWithEmail = signUpWithEmail,
        _signOut = signOut,
+       _requestPasswordReset = requestPasswordReset,
+       _resetPassword = resetPassword,
+       _deleteAccount = deleteAccount,
        _profileController = profileController,
        _tasksController = tasksController {
     _subscription = watchAuthState().listen(_onAuthState);
@@ -40,6 +49,9 @@ class AuthController extends ChangeNotifier with ErrorMessageMixin {
   final SignInWithEmail _signInWithEmail;
   final SignUpWithEmail _signUpWithEmail;
   final SignOut _signOut;
+  final RequestPasswordReset _requestPasswordReset;
+  final ResetPassword _resetPassword;
+  final DeleteAccount _deleteAccount;
   final ProfileController _profileController;
   final TasksController _tasksController;
 
@@ -94,26 +106,83 @@ class AuthController extends ChangeNotifier with ErrorMessageMixin {
     return outcome;
   }
 
-  Future<bool> signOut() async {
+  /// [everywhere] also ends the sessions on the user's other devices.
+  /// [removeLocalData] deletes the account's tasks and profile from this
+  /// device; it happens first, so a failure leaves the user signed in and able
+  /// to try again.
+  Future<bool> signOut({
+    bool everywhere = false,
+    bool removeLocalData = false,
+  }) {
+    return _run('Sign out', () async {
+      if (removeLocalData && !await _profileController.clearUserData()) {
+        errorMessage = UiMessage.couldNotClearData;
+        return false;
+      }
+      if (!_succeeded(await _signOut(everywhere: everywhere))) return false;
+
+      await _reloadData();
+      return true;
+    });
+  }
+
+  Future<bool> requestPasswordReset(String email) {
+    return _run(
+      'Password reset request',
+      () async => _succeeded(await _requestPasswordReset(email)),
+    );
+  }
+
+  Future<bool> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) {
+    return _run(
+      'Password reset',
+      () async => _succeeded(
+        await _resetPassword(
+          email: email,
+          code: code,
+          newPassword: newPassword,
+        ),
+      ),
+    );
+  }
+
+  /// Deletes the account in the cloud, then its data on this device.
+  Future<bool> deleteAccount() {
+    return _run('Account deletion', () async {
+      if (!_succeeded(await _deleteAccount())) return false;
+
+      // The account is gone either way, so a failure here is not an error of
+      // the deletion itself.
+      if (!await _profileController.clearUserData()) {
+        debugPrint('Local data of the deleted account could not be removed.');
+      }
+      await _reloadData();
+      return true;
+    });
+  }
+
+  bool _succeeded(Result<void> result) {
+    if (_disposed) return false;
+    final failure = result.failureOrNull;
+    if (failure == null) return true;
+    errorMessage = AuthFailureMessage.of(failure);
+    return false;
+  }
+
+  Future<bool> _run(String label, Future<bool> Function() action) async {
     if (_disposed || _isBusy) return false;
 
     _setBusy(true);
     clearError();
 
     try {
-      final result = await _signOut();
-      if (_disposed) return false;
-
-      final failure = result.failureOrNull;
-      if (failure != null) {
-        errorMessage = AuthFailureMessage.of(failure);
-        return false;
-      }
-
-      await _reloadData();
-      return true;
+      return await action();
     } catch (error) {
-      debugPrint('Sign out threw an exception: $error');
+      debugPrint('$label threw an exception: $error');
       errorMessage = UiMessage.somethingWentWrong;
       return false;
     } finally {

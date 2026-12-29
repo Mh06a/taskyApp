@@ -7,25 +7,28 @@ class AppSettings extends Equatable {
     this.themeMode = AppThemeMode.system,
     this.language = AppLanguage.system,
     this.notificationsEnabled = false,
-    this.autoSyncEnabled = false,
+    this.autoSyncUserIds = const {},
   });
 
   final AppThemeMode themeMode;
   final AppLanguage language;
   final bool notificationsEnabled;
-  final bool autoSyncEnabled;
+
+  /// Accounts that turned cloud sync on. Kept per account so that one person's
+  /// choice never uploads the data of someone else using the same device.
+  final Set<String> autoSyncUserIds;
 
   AppSettings copyWith({
     AppThemeMode? themeMode,
     AppLanguage? language,
     bool? notificationsEnabled,
-    bool? autoSyncEnabled,
+    Set<String>? autoSyncUserIds,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
       language: language ?? this.language,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
-      autoSyncEnabled: autoSyncEnabled ?? this.autoSyncEnabled,
+      autoSyncUserIds: autoSyncUserIds ?? this.autoSyncUserIds,
     );
   }
 
@@ -34,6 +37,6 @@ class AppSettings extends Equatable {
     themeMode,
     language,
     notificationsEnabled,
-    autoSyncEnabled,
+    autoSyncUserIds,
   ];
 }

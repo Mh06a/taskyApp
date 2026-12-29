@@ -1090,4 +1090,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String quoteTooLong(int count) {
     return 'Quote cannot exceed $count characters';
   }
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get resetPasswordIntro =>
+      'Enter your email address and we\'ll send you a code.';
+
+  @override
+  String get resetCodeSent =>
+      'If an account uses this address, a code is on its way. Enter it with your new password.';
+
+  @override
+  String get resetCode => 'Code from the email';
+
+  @override
+  String get resetCodeInvalid => 'The code is wrong or has expired.';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get resendCode => 'Send a new code';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get passwordChanged => 'Password changed. Sign in with the new one.';
+
+  @override
+  String get signOutDataNotice =>
+      'You\'ll return to Guest mode. Your account\'s tasks stay on this device unless you remove them. Tasks you haven\'t synced can\'t be recovered after that.';
+
+  @override
+  String get signOutEverywhere => 'Sign out on all devices';
+
+  @override
+  String get signOutRemoveData => 'Sign out and remove data';
+
+  @override
+  String get dataExplanationAccount =>
+      'This removes your tasks and profile from this device and signs you out. Tasks you haven\'t synced will be lost. Data you have synced to your account is not deleted.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountQuestion => 'Delete your account?';
+
+  @override
+  String get deleteAccountExplanation =>
+      'This permanently deletes your account, tasks, profile and photo from the cloud and from this device. It can\'t be undone.';
+
+  @override
+  String get accountDeleted => 'Your account has been deleted.';
 }

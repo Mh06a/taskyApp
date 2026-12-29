@@ -98,6 +98,18 @@ class SignInScreen extends StatelessWidget {
             ),
             onSubmitted: (_) => _submit(context, controller),
           ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: controller.isSubmitting
+                  ? null
+                  : () => Navigator.of(context).pushNamed(
+                      AppRoutes.resetPassword,
+                      arguments: controller.email,
+                    ),
+              child: Text(AppLocalizations.of(context)!.forgotPassword),
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: BottomActionBar(

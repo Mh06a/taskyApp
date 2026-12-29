@@ -26,7 +26,9 @@ class PrivacyScreen extends StatelessWidget {
     final confirmed = await ConfirmDialog.show(
       context,
       title: l10n.clearDataQuestion,
-      message: l10n.dataExplanation,
+      message: controller.canDeleteAccount
+          ? l10n.dataExplanationAccount
+          : l10n.dataExplanation,
       confirmLabel: l10n.clearData,
     );
 
@@ -44,7 +46,40 @@ class PrivacyScreen extends StatelessWidget {
       message: l10n.dataCleared,
       type: AppSnackBarType.success,
     );
-    await navigator.pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
+    await navigator.pushNamedAndRemoveUntil(
+      controller.needsWelcome ? AppRoutes.welcome : AppRoutes.main,
+      (_) => false,
+    );
+  }
+
+  Future<void> _deleteAccount(
+    BuildContext context,
+    PrivacyController controller,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: l10n.deleteAccountQuestion,
+      message: l10n.deleteAccountExplanation,
+      confirmLabel: l10n.deleteAccount,
+    );
+
+    if (!confirmed || !context.mounted) return;
+
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    if (!await controller.deleteAccount()) return;
+
+    AppSnackBar.show(
+      messenger,
+      message: l10n.accountDeleted,
+      type: AppSnackBarType.success,
+    );
+    await navigator.pushNamedAndRemoveUntil(
+      controller.needsWelcome ? AppRoutes.welcome : AppRoutes.main,
+      (_) => false,
+    );
   }
 
   @override
@@ -89,6 +124,15 @@ class PrivacyScreen extends StatelessWidget {
                 ? null
                 : () => _clearData(context, controller),
           ),
+          if (controller.canDeleteAccount) ...[
+            SizedBox(height: AppSizes.s16),
+            AppDestructiveButton(
+              text: AppLocalizations.of(context)!.deleteAccount,
+              onPressed: controller.isClearing
+                  ? null
+                  : () => _deleteAccount(context, controller),
+            ),
+          ],
           if (error != null) ...[
             SizedBox(height: AppSizes.s16),
             InfoBanner(

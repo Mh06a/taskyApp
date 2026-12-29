@@ -1119,4 +1119,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String quoteTooLong(int count) {
     return 'يجب ألا تتجاوز العبارة $count حرفاً';
   }
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get resetPassword => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get resetPasswordIntro => 'أدخل بريدك الإلكتروني وسنرسل إليك رمزاً.';
+
+  @override
+  String get resetCodeSent =>
+      'إذا كان هناك حساب بهذا البريد فسيصله رمز. أدخله مع كلمة المرور الجديدة.';
+
+  @override
+  String get resetCode => 'الرمز المرسل إلى البريد';
+
+  @override
+  String get resetCodeInvalid => 'الرمز غير صحيح أو انتهت صلاحيته.';
+
+  @override
+  String get newPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get sendCode => 'إرسال الرمز';
+
+  @override
+  String get resendCode => 'إرسال رمز جديد';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get passwordChanged =>
+      'تم تغيير كلمة المرور. سجّل الدخول بالكلمة الجديدة.';
+
+  @override
+  String get signOutDataNotice =>
+      'ستعود إلى وضع الضيف. ستبقى مهام حسابك على هذا الجهاز ما لم تُزلها، ولا يمكن بعد إزالتها استعادة المهام التي لم تُزامن.';
+
+  @override
+  String get signOutEverywhere => 'تسجيل الخروج من كل الأجهزة';
+
+  @override
+  String get signOutRemoveData => 'تسجيل الخروج وإزالة البيانات';
+
+  @override
+  String get dataExplanationAccount =>
+      'سيؤدي هذا إلى إزالة مهامك وملفك الشخصي من هذا الجهاز وتسجيل خروجك. ستفقد المهام التي لم تُزامن. لن تُحذف البيانات التي زامنتها مع حسابك.';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountQuestion => 'هل تريد حذف حسابك؟';
+
+  @override
+  String get deleteAccountExplanation =>
+      'سيُحذف حسابك ومهامك وملفك الشخصي وصورتك نهائياً من السحابة ومن هذا الجهاز. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get accountDeleted => 'تم حذف حسابك.';
 }

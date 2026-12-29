@@ -62,7 +62,8 @@ class SignInController extends ChangeNotifier with ErrorMessageMixin {
     final outcome = await _authController.signIn(
       email: email,
       password: password,
-      strategy: GuestDataMergeStrategy.merge,
+      // Nothing was shown to the user, so nothing may be moved.
+      strategy: GuestDataMergeStrategy.keepSeparate,
     );
 
     if (_disposed) return SignInStep.failed;

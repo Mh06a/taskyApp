@@ -45,16 +45,23 @@ class SyncController extends ChangeNotifier with ErrorMessageMixin {
   String? _autoSyncedUserId;
   bool _disposed = false;
 
-  bool get isEnabled => _settingsController.autoSyncEnabled;
+  bool get isEnabled {
+    final user = _authController.user;
+    return user != null &&
+        !user.isGuest &&
+        _settingsController.isAutoSyncEnabledFor(user.id);
+  }
+
   bool get isSignedIn => !_authController.isGuest;
   bool get isSyncing => _phase == SyncPhase.syncing;
   SyncPhase get phase => _phase;
   DateTime? get lastSyncedAt => _lastSyncedAt;
 
   Future<void> setEnabled(bool enabled) async {
-    if (_disposed) return;
+    final userId = _authController.user?.id;
+    if (_disposed || userId == null || _authController.isGuest) return;
 
-    final saved = await _settingsController.changeAutoSync(enabled);
+    final saved = await _settingsController.changeAutoSync(userId, enabled);
     if (_disposed) return;
 
     if (!saved) {

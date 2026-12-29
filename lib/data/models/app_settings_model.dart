@@ -8,7 +8,7 @@ final class AppSettingsModel extends AppSettings {
     super.themeMode,
     super.language,
     super.notificationsEnabled,
-    super.autoSyncEnabled,
+    super.autoSyncUserIds,
   });
 
   factory AppSettingsModel.fromEntity(AppSettings settings) {
@@ -16,7 +16,7 @@ final class AppSettingsModel extends AppSettings {
       themeMode: settings.themeMode,
       language: settings.language,
       notificationsEnabled: settings.notificationsEnabled,
-      autoSyncEnabled: settings.autoSyncEnabled,
+      autoSyncUserIds: settings.autoSyncUserIds,
     );
   }
 
@@ -31,7 +31,11 @@ final class AppSettingsModel extends AppSettings {
         orElse: AppLanguage.system,
       ),
       notificationsEnabled: (json['notificationsEnabled'] as bool?) ?? false,
-      autoSyncEnabled: (json['autoSyncEnabled'] as bool?) ?? false,
+      // The old device-wide 'autoSyncEnabled' is ignored on purpose: it does
+      // not say which account agreed to sync.
+      autoSyncUserIds: {
+        ...?(json['autoSyncUserIds'] as List<dynamic>?)?.cast<String>(),
+      },
     );
   }
 
@@ -40,7 +44,7 @@ final class AppSettingsModel extends AppSettings {
       'themeMode': themeMode.name,
       'language': language.name,
       'notificationsEnabled': notificationsEnabled,
-      'autoSyncEnabled': autoSyncEnabled,
+      'autoSyncUserIds': autoSyncUserIds.toList(),
     };
   }
 }

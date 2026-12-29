@@ -12,6 +12,7 @@ abstract final class AppRoutes {
   static const about = '/about';
   static const privacy = '/privacy';
   static const signIn = '/sign-in';
+  static const resetPassword = '/reset-password';
   static const createAccount = '/create-account';
   static const guestTasks = '/guest-tasks';
   static const cloudSync = '/cloud-sync';

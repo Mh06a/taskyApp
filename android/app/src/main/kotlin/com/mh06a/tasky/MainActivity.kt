@@ -1,4 +1,4 @@
-package com.example.tasky
+package com.mh06a.tasky
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine

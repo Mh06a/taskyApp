@@ -22,15 +22,18 @@ import 'package:tasky/presentation/controllers/onboarding_controller.dart';
 import 'package:tasky/presentation/controllers/privacy_controller.dart';
 import 'package:tasky/presentation/controllers/profile_controller.dart';
 import 'package:tasky/presentation/controllers/repeat_schedule_controller.dart';
+import 'package:tasky/presentation/controllers/reset_password_controller.dart';
 import 'package:tasky/presentation/controllers/settings_controller.dart';
 import 'package:tasky/presentation/controllers/sign_in_controller.dart';
 import 'package:tasky/presentation/controllers/splash_controller.dart';
+import 'package:tasky/presentation/controllers/sync_controller.dart';
 import 'package:tasky/presentation/controllers/task_form_controller.dart';
 import 'package:tasky/presentation/controllers/tasks_controller.dart';
 import 'package:tasky/presentation/controllers/welcome_controller.dart';
 import 'package:tasky/presentation/screens/about/about_screen.dart';
 import 'package:tasky/presentation/screens/auth/create_account_screen.dart';
 import 'package:tasky/presentation/screens/auth/guest_tasks_screen.dart';
+import 'package:tasky/presentation/screens/auth/reset_password_screen.dart';
 import 'package:tasky/presentation/screens/auth/sign_in_screen.dart';
 import 'package:tasky/presentation/screens/main/main_screen.dart';
 import 'package:tasky/presentation/screens/notifications/notifications_screen.dart';
@@ -134,6 +137,8 @@ abstract final class AppRouter {
           create: (context) => PrivacyController(
             profileController: context.read<ProfileController>(),
             tasksController: context.read<TasksController>(),
+            authController: context.read<AuthController>(),
+            syncController: context.read<SyncController>(),
           ),
           child: const PrivacyScreen(),
         );
@@ -145,6 +150,16 @@ abstract final class AppRouter {
             tasksController: context.read<TasksController>(),
           ),
           child: const SignInScreen(),
+        );
+
+      case AppRoutes.resetPassword:
+        final email = settings.arguments;
+        return ChangeNotifierProvider<ResetPasswordController>(
+          create: (context) => ResetPasswordController(
+            authController: context.read<AuthController>(),
+            initialEmail: email is String ? email : '',
+          ),
+          child: const ResetPasswordScreen(),
         );
 
       case AppRoutes.createAccount:

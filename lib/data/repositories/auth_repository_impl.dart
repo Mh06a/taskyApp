@@ -82,7 +82,32 @@ final class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Result<void>> signOut() {
-    return guard<void>(_dataSource.signOut);
+  Future<Result<void>> signOut({bool everywhere = false}) {
+    return guard<void>(() => _dataSource.signOut(everywhere: everywhere));
+  }
+
+  @override
+  Future<Result<void>> requestPasswordReset(String email) {
+    return guard<void>(() => _dataSource.requestPasswordReset(email));
+  }
+
+  @override
+  Future<Result<void>> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) {
+    return guard<void>(
+      () => _dataSource.resetPassword(
+        email: email,
+        code: code,
+        newPassword: newPassword,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<void>> deleteAccount() {
+    return guard<void>(_dataSource.deleteAccount);
   }
 }

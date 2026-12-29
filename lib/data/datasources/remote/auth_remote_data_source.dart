@@ -17,5 +17,22 @@ abstract interface class AuthRemoteDataSource {
     required String password,
   });
 
+  /// Signs out this device only.
   Future<void> signOut();
+
+  /// Revokes the sessions of every other device; this one stays signed in.
+  Future<void> signOutOtherDevices();
+
+  /// Emails a one-time code to [email].
+  Future<void> requestPasswordReset(String email);
+
+  /// Sets a new password with the emailed [code] and ends every session.
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  });
+
+  /// Deletes the signed-in account and its cloud data for good.
+  Future<void> deleteAccount();
 }

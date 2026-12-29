@@ -1,0 +1,5 @@
+# Copy to key.properties (ignored by git) and fill in. Never commit the real file.
+storeFile=C:/keys/tasky-release.jks
+storePassword=
+keyAlias=tasky
+keyPassword=

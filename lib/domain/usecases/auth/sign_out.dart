@@ -6,5 +6,6 @@ final class SignOut {
 
   final AuthRepository _repository;
 
-  Future<Result<void>> call() => _repository.signOut();
+  Future<Result<void>> call({bool everywhere = false}) =>
+      _repository.signOut(everywhere: everywhere);
 }

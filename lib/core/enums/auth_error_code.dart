@@ -5,6 +5,7 @@ enum AuthErrorCode {
   emailAlreadyRegistered,
   weakPassword,
   invalidEmail,
+  invalidCode,
   emailNotConfirmed,
   rateLimited,
   notSignedIn,

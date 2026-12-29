@@ -25,7 +25,10 @@ import 'package:tasky/data/services/supabase_service.dart';
 import 'package:tasky/domain/repositories/auth_repository.dart';
 import 'package:tasky/domain/repositories/sync_repository.dart';
 import 'package:tasky/domain/usecases/onboarding/complete_onboarding.dart';
+import 'package:tasky/domain/usecases/auth/delete_account.dart';
 import 'package:tasky/domain/usecases/auth/get_current_user.dart';
+import 'package:tasky/domain/usecases/auth/request_password_reset.dart';
+import 'package:tasky/domain/usecases/auth/reset_password.dart';
 import 'package:tasky/domain/usecases/auth/sign_in_with_email.dart';
 import 'package:tasky/domain/usecases/auth/sign_out.dart';
 import 'package:tasky/domain/usecases/auth/sign_up_with_email.dart';
@@ -252,6 +255,9 @@ class AppDependencies {
       signInWithEmail: SignInWithEmail(authRepository),
       signUpWithEmail: SignUpWithEmail(authRepository),
       signOut: SignOut(authRepository),
+      requestPasswordReset: RequestPasswordReset(authRepository),
+      resetPassword: ResetPassword(authRepository),
+      deleteAccount: DeleteAccount(authRepository),
       profileController: profileController,
       tasksController: tasksController,
     );
