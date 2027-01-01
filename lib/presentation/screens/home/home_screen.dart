@@ -12,7 +12,7 @@ import 'package:tasky/presentation/screens/home/widgets/home_completed_link.dart
 import 'package:tasky/presentation/screens/home/widgets/home_header.dart';
 import 'package:tasky/presentation/screens/home/widgets/home_progress_card.dart';
 import 'package:tasky/presentation/screens/home/widgets/home_task_section.dart';
-import 'package:tasky/presentation/screens/home/widgets/home_upcoming_empty.dart';
+import 'package:tasky/presentation/screens/home/widgets/home_section_note.dart';
 import 'package:tasky/presentation/widgets/empty_state.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -30,6 +30,7 @@ class HomeScreen extends StatelessWidget {
       builder: (context, tasksController, child) {
         final now = tasksController.currentTime;
         final stats = tasksController.todayStatsFor(now);
+        final undated = tasksController.undatedInstances;
 
         return Scaffold(
           body: SafeArea(
@@ -75,17 +76,35 @@ class HomeScreen extends StatelessWidget {
                     title: AppLocalizations.of(context)!.today,
                     instances: tasksController.todayInstancesFor(now),
                     now: now,
-                    empty: EmptyState(
-                      title: AppLocalizations.of(context)!.todayEmptyTitle,
-                      description: AppLocalizations.of(
-                        context,
-                      )!.homeEmptyTodayDescription,
-                    ),
+                    empty: tasksController.hasTasks
+                        ? HomeSectionNote(
+                            AppLocalizations.of(context)!.nothingDueToday,
+                          )
+                        : EmptyState(
+                            title: AppLocalizations.of(
+                              context,
+                            )!.todayEmptyTitle,
+                            description: AppLocalizations.of(
+                              context,
+                            )!.homeEmptyTodayDescription,
+                          ),
                     isBusy: tasksController.isBusy,
                     onTap: (instance) => _open(context, instance),
                     onToggle: tasksController.toggleDone,
                   ),
                   SizedBox(height: AppSizes.s20),
+                  if (undated.isNotEmpty) ...[
+                    HomeTaskSection(
+                      title: AppLocalizations.of(context)!.noDate,
+                      instances: undated.take(3).toList(),
+                      now: now,
+                      empty: const SizedBox.shrink(),
+                      isBusy: tasksController.isBusy,
+                      onTap: (instance) => _open(context, instance),
+                      onToggle: tasksController.toggleDone,
+                    ),
+                    SizedBox(height: AppSizes.s20),
+                  ],
                   HomeTaskSection(
                     title: AppLocalizations.of(context)!.upcoming,
                     instances: tasksController
@@ -93,7 +112,9 @@ class HomeScreen extends StatelessWidget {
                         .take(3)
                         .toList(),
                     now: now,
-                    empty: const HomeUpcomingEmpty(),
+                    empty: HomeSectionNote(
+                      AppLocalizations.of(context)!.nothingScheduled,
+                    ),
                     isBusy: tasksController.isBusy,
                     onTap: (instance) => _open(context, instance),
                     onToggle: tasksController.toggleDone,

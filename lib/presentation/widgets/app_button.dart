@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
+import 'package:tasky/presentation/widgets/button_label.dart';
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -33,16 +34,18 @@ class AppButton extends StatelessWidget {
         children: [
           Icon(iconData, size: AppSizes.icon20),
           SizedBox(width: AppSizes.s8),
-          Text(text),
+          Flexible(child: ButtonLabel(text)),
         ],
       );
     } else {
-      child = Text(text);
+      child = ButtonLabel(text);
     }
 
-    return SizedBox(
-      width: double.infinity,
-      height: AppSizes.buttonHeight,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: AppSizes.buttonHeight,
+      ),
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         child: child,

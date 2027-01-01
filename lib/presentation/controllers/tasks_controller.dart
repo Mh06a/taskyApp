@@ -114,17 +114,34 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
 
   // Tasks screen
 
-  /// Counts for the Tasks header. Occurrences in the future are not counted,
-  /// so a daily task does not add a month of "open" items.
+  /// Counts for the Tasks header. A repeating task counts as one open task,
+  /// however many of its future occurrences are listed.
   TaskStats get stats {
     final now = _clock();
     final today = now.dateOnly;
-    final current = _instances.where((instance) {
+    bool isFutureRepeat(TaskInstance instance) {
       final date = instance.date;
-      return date == null || !date.dateOnly.isAfter(today);
-    }).toList();
+      return instance.isRecurring &&
+          !instance.isDone &&
+          date != null &&
+          date.dateOnly.isAfter(today);
+    }
 
-    return _getTaskStats.forInstances(current, now);
+    final countedSeries = {
+      for (final instance in _instances)
+        if (instance.isRecurring &&
+            !instance.isDone &&
+            !isFutureRepeat(instance))
+          instance.task.id,
+    };
+    final counted = _instances
+        .where(
+          (instance) =>
+              !isFutureRepeat(instance) || countedSeries.add(instance.task.id),
+        )
+        .toList();
+
+    return _getTaskStats.forInstances(counted, now);
   }
 
   /// Open items for the active tab, grouped by when they are due.
@@ -198,6 +215,15 @@ class TasksController extends ChangeNotifier with ErrorMessageMixin {
     return _filterAndSortTasks.forInstances(
       items,
       const TaskQuery(sort: TaskSort.dueDate),
+    );
+  }
+
+  /// Open tasks without a date, newest first, so a task saved with only a
+  /// title shows up on Home right away.
+  List<TaskInstance> get undatedInstances {
+    return _filterAndSortTasks.forInstances(
+      _instances.where((i) => !i.isDone && i.date == null).toList(),
+      const TaskQuery(sort: TaskSort.newest),
     );
   }
 

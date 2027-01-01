@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:tasky/l10n/app_localizations.dart';
 
-class HomeUpcomingEmpty extends StatelessWidget {
-  const HomeUpcomingEmpty({super.key});
+/// A short line shown in place of a Home section that has no tasks.
+class HomeSectionNote extends StatelessWidget {
+  const HomeSectionNote(this.text, {super.key});
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Text(
-      AppLocalizations.of(context)!.nothingScheduled,
+      text,
       style: theme.textTheme.bodyMedium?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
       ),

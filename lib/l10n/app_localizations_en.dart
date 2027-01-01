@@ -282,6 +282,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nothingScheduled => 'Nothing scheduled yet.';
 
   @override
+  String get nothingDueToday => 'Nothing due today.';
+
+  @override
   String get startUsingTasky => 'Start using Tasky';
 
   @override

@@ -79,7 +79,10 @@ void main() {
     await tester.tap(find.text(l10n.sendCode));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(1), '123456');
-    await tester.enterText(find.byType(TextField).at(2), 'new-password');
+    // The last field is below the fold on a screen this small.
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'new-password');
     await tester.tap(find.text(l10n.changePassword));
     await tester.pumpAndSettle();
     expect(find.text(l10n.resetCodeInvalid), findsOneWidget);

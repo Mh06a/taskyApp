@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
+import 'package:tasky/presentation/widgets/button_label.dart';
 
 /// Secondary full-width action, e.g. cancel next to a primary [AppButton].
 class AppOutlinedButton extends StatelessWidget {
@@ -14,10 +15,12 @@ class AppOutlinedButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: AppSizes.buttonHeight,
-      child: OutlinedButton(onPressed: onPressed, child: Text(text)),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: AppSizes.buttonHeight,
+      ),
+      child: OutlinedButton(onPressed: onPressed, child: ButtonLabel(text)),
     );
   }
 }

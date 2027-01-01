@@ -23,10 +23,15 @@ import 'package:tasky/presentation/widgets/section_label.dart';
 class AddTaskScreen extends StatelessWidget {
   const AddTaskScreen({super.key});
 
+  /// Drops the focus before another route opens. Otherwise the text field
+  /// gets it back on return and the keyboard covers the schedule and Save.
+  void _closeKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
+
   Future<void> _pickDate(
     BuildContext context,
     TaskFormController controller,
   ) async {
+    _closeKeyboard();
     final selected = await showDatePicker(
       context: context,
       initialDate: controller.dueDate ?? controller.now,
@@ -43,6 +48,7 @@ class AddTaskScreen extends StatelessWidget {
     BuildContext context,
     TaskFormController controller,
   ) async {
+    _closeKeyboard();
     final selected = await showTimePicker(
       context: context,
       initialTime: controller.time ?? TimeOfDay.fromDateTime(controller.now),
@@ -59,6 +65,7 @@ class AddTaskScreen extends StatelessWidget {
   ) async {
     final dueDate = controller.dueDate;
     if (dueDate == null) return;
+    _closeKeyboard();
 
     final rule = await AppNavigator.openRepeatSchedule(
       context,

@@ -51,16 +51,19 @@ class OnboardingScreen extends StatelessWidget {
     final controller = context.watch<OnboardingController>();
     final isLastPage = controller.isLastPage;
     final l10n = AppLocalizations.of(context)!;
+    final imagePaths = OnboardingData.imagePathsFor(
+      Localizations.localeOf(context),
+    );
     final pages = [
       OnboardingItem(
         title: l10n.onboardingCaptureTitle,
         description: l10n.onboardingCaptureDescription,
-        imagePath: OnboardingData.imagePaths[0],
+        imagePath: imagePaths[0],
       ),
       OnboardingItem(
         title: l10n.onboardingOverviewTitle,
         description: l10n.onboardingOverviewDescription,
-        imagePath: OnboardingData.imagePaths[1],
+        imagePath: imagePaths[1],
       ),
     ];
 

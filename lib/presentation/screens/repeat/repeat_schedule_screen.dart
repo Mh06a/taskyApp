@@ -29,6 +29,8 @@ class RepeatScheduleScreen extends StatelessWidget {
     BuildContext context,
     RepeatScheduleController controller,
   ) async {
+    // Keeps the keyboard from reopening when the picker closes.
+    FocusManager.instance.primaryFocus?.unfocus();
     final firstDate = controller.dueDate.dateOnly;
     final currentEndDate = controller.endDate?.dateOnly;
     final initialDate =

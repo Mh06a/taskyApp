@@ -5,9 +5,11 @@ import 'package:tasky/core/enums/async_status.dart';
 import 'package:tasky/core/errors/failure.dart';
 import 'package:tasky/core/services/id_generator.dart';
 import 'package:tasky/core/enums/guest_data_merge_strategy.dart';
+import 'package:tasky/core/enums/recurrence_frequency.dart';
 import 'package:tasky/core/enums/task_sort.dart';
 import 'package:tasky/core/utils/result.dart';
 import 'package:tasky/domain/entities/auth_result.dart';
+import 'package:tasky/domain/entities/recurrence_rule.dart';
 import 'package:tasky/domain/entities/task.dart';
 import 'package:tasky/domain/entities/task_occurrence.dart';
 import 'package:tasky/domain/entities/user.dart';
@@ -339,6 +341,53 @@ void main() {
         expect(notifications, 2);
       },
     );
+
+    test('header counts a repeating task once and every future task', () async {
+      Task task(String id, DateTime? due, {bool repeats = false}) => Task(
+        id: id,
+        userId: 'guest',
+        title: id,
+        dueDate: due,
+        recurrenceRule: repeats
+            ? RecurrenceRule(frequency: RecurrenceFrequency.daily)
+            : null,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final tomorrow = DateTime(2025, 1, 2);
+
+      repository.tasks.add(task('repeats later', tomorrow, repeats: true));
+      await controller.loadTasks();
+      expect(controller.instances.length, greaterThan(1));
+      expect(controller.stats.todo, 1);
+
+      repository.tasks.addAll([
+        task('repeats now', now, repeats: true),
+        task('tomorrow', tomorrow),
+      ]);
+      await controller.loadTasks();
+      expect(controller.stats.todo, 3);
+    });
+
+    test('lists open undated tasks, newest first', () async {
+      Task task(String id, int day, {DateTime? due, bool done = false}) => Task(
+        id: id,
+        userId: 'guest',
+        title: id,
+        dueDate: due,
+        completedAt: done ? now : null,
+        createdAt: DateTime(2024, 12, day),
+        updatedAt: now,
+      );
+      repository.tasks.addAll([
+        task('old', 1),
+        task('new', 2),
+        task('dated', 3, due: now),
+        task('done', 4, done: true),
+      ]);
+      await controller.loadTasks();
+      expect(controller.undatedInstances.map((i) => i.task.id), ['new', 'old']);
+    });
 
     test('tracks a pending add and exposes the saved task', () async {
       await controller.loadTasks();

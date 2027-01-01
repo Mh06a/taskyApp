@@ -5,8 +5,7 @@ import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:tasky/core/enums/task_sort.dart';
 import 'package:tasky/presentation/controllers/tasks_controller.dart';
 import 'package:tasky/presentation/screens/tasks/models/tasks_tab.dart';
-import 'package:tasky/presentation/formatters/tasks_tab_label.dart';
-import 'package:tasky/presentation/screens/tasks/widgets/tasks_filter_pill.dart';
+import 'package:tasky/presentation/screens/tasks/widgets/task_status_tabs.dart';
 import 'package:tasky/presentation/widgets/app_button.dart';
 import 'package:tasky/presentation/widgets/app_outlined_button.dart';
 import 'package:tasky/presentation/widgets/radio_option_tile.dart';
@@ -25,6 +24,7 @@ class TasksFilterSheet extends StatefulWidget {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => ChangeNotifierProvider<TasksController>.value(
         value: controller,
         child: const TasksFilterSheet(),
@@ -68,7 +68,7 @@ class _TasksFilterSheetState extends State<TasksFilterSheet> {
       (TaskSort.newest, AppLocalizations.of(context)!.newestFirst),
     ];
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           AppSizes.screenHorizontalPadding,
           AppSizes.s4,
@@ -90,19 +90,9 @@ class _TasksFilterSheetState extends State<TasksFilterSheet> {
               ),
             SizedBox(height: AppSizes.s12),
             SectionLabel(AppLocalizations.of(context)!.show),
-            Row(
-              children: [
-                for (final tab in TasksTab.values) ...[
-                  Expanded(
-                    child: TasksFilterPill(
-                      label: tab.label(AppLocalizations.of(context)!),
-                      selected: _tab == tab,
-                      onTap: () => setState(() => _tab = tab),
-                    ),
-                  ),
-                  if (tab != TasksTab.values.last) SizedBox(width: AppSizes.s8),
-                ],
-              ],
+            TaskStatusTabs(
+              selected: _tab,
+              onChanged: (tab) => setState(() => _tab = tab),
             ),
             SizedBox(height: AppSizes.s20),
             AppButton(

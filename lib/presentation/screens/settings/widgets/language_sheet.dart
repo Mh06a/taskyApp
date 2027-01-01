@@ -19,6 +19,8 @@ class LanguageSheet extends StatelessWidget {
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => ChangeNotifierProvider<SettingsController>.value(
         value: controller,
         child: const LanguageSheet(),
@@ -31,7 +33,7 @@ class LanguageSheet extends StatelessWidget {
     final controller = context.watch<SettingsController>();
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           AppSizes.s20,
           0,

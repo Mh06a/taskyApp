@@ -91,6 +91,7 @@
   "needsAttention": "Needs attention",
   "todayEmptyTitle": "Start with one task",
   "nothingScheduled": "Nothing scheduled yet.",
+  "nothingDueToday": "Nothing due today.",
   "startUsingTasky": "Start using Tasky",
   "welcomeTasky": "Welcome to Tasky.",
   "welcomeBack": "Welcome back",

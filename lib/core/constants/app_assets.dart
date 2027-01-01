@@ -13,4 +13,6 @@ abstract final class AppAssets {
   /// Images
   static const onboarding1 = 'assets/images/onboarding1.png';
   static const onboarding2 = 'assets/images/onboarding2.png';
+  static const onboarding1Ar = 'assets/images/onboarding1_ar.png';
+  static const onboarding2Ar = 'assets/images/onboarding2_ar.png';
 }

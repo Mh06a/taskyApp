@@ -644,6 +644,12 @@ abstract class AppLocalizations {
   /// **'Nothing scheduled yet.'**
   String get nothingScheduled;
 
+  /// No description provided for @nothingDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due today.'**
+  String get nothingDueToday;
+
   /// No description provided for @startUsingTasky.
   ///
   /// In en, this message translates to:

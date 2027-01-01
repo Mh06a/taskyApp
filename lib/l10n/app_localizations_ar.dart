@@ -69,7 +69,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get repeat => 'التكرار';
 
   @override
-  String get important => 'مهمة مهمة';
+  String get important => 'مهمة ذات أولوية';
 
   @override
   String get cancel => 'إلغاء';
@@ -280,6 +280,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nothingScheduled => 'لا توجد مواعيد بعد.';
+
+  @override
+  String get nothingDueToday => 'لا توجد مهام لليوم.';
 
   @override
   String get startUsingTasky => 'ابدأ باستخدام تاسكي';

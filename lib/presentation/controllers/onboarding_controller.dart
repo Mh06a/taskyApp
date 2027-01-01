@@ -15,7 +15,7 @@ class OnboardingController extends ChangeNotifier {
 
   int get currentPage => _currentPage;
   bool get isFinishing => _isFinishing;
-  bool get isLastPage => _currentPage == OnboardingData.imagePaths.length - 1;
+  bool get isLastPage => _currentPage == OnboardingData.pageCount - 1;
 
   // Update the current onboarding page.
   void updatePage(int index) {
